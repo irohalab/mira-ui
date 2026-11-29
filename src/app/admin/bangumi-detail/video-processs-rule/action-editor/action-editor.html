@@ -15,7 +15,7 @@
         </ng-template>
         <ng-template #nodeTemplate let-node>
           <svg:g class="node">
-            <svg:foreignObject width="200" [attr.height]="nodeHeightDict[node.data.type]">
+            <svg:foreignObject width="200" [attr.height]="getNodeHeight(node.data)">
               <xhtml:div class="action-card" [ngClass]="node.data.type" (click)="selectNode(node.id, $event, node.meta)">
                 <xhtml:div class="action-label"><xhtml:i class="icon" [ngClass]="nodeIconClassDict[node.data.type]"></xhtml:i>{{node.label}}</xhtml:div>
                   @if (node.data.type === eActionType.Convert) {
@@ -30,6 +30,15 @@
                           }
                           @if (!!node.data.profileExtraData && node.data.profileExtraData.selectDefault !== undefined) {
                             <xhtml:div class="profile-extra"><xhtml:span class="property-name">extra.selectDefault:</xhtml:span>{{node.data.profileExtraData.selectDefault}}</xhtml:div>
+                          }
+                          @if (!!node.data.profileExtraData && !!node.data.profileExtraData.audioPropertyName) {
+                            <xhtml:div class="profile-extra"><xhtml:span class="property-name">extra.audioPropertyName:</xhtml:span>{{node.data.profileExtraData.audioPropertyName}}</xhtml:div>
+                          }
+                          @if (!!node.data.profileExtraData && !!node.data.profileExtraData.audioPropertyValueRegex) {
+                            <xhtml:div class="profile-extra"><xhtml:span class="property-name">extra.audioPropertyValueRegex:</xhtml:span>{{node.data.profileExtraData.audioPropertyValueRegex}}</xhtml:div>
+                          }
+                          @if (!!node.data.profileExtraData && node.data.profileExtraData.audioSelectDefault !== undefined) {
+                            <xhtml:div class="profile-extra"><xhtml:span class="property-name">extra.audioSelectDefault:</xhtml:span>{{node.data.profileExtraData.audioSelectDefault}}</xhtml:div>
                           }
                         } @else {
                           <xhtml:div class="font"><xhtml:span class="property-name">forceFontName:</xhtml:span>{{node.data.forceFontName}}</xhtml:div>
@@ -69,7 +78,7 @@
                                                   </xhtml:div>
                                                   </svg:foreignObject>
                                                   @if (node.meta.disabled) {
-                                                    <svg:rect width="200" [attr.height]="nodeHeightDict[node.data.type]"
+                                                    <svg:rect width="200" [attr.height]="getNodeHeight(node.data)"
                                                       fill="#ffffff" fill-opacity="0.4"></svg:rect>
                                                     }
                                                     @if (selectedActionId === node.id && linkMode == eLinkMode.None && node.meta.allowInput) {
@@ -220,6 +229,33 @@
                                                                       (ngModelChange)="updateNode()"
                                                                       name="profileSelectDefault"/>
                                                                     <label>profileExtraData.selectDefault</label>
+                                                                  </div>
+                                                                </div>
+                                                                <div class="field">
+                                                                  <label>profileExtraData.audioPropertyName</label>
+                                                                  <input type="text"
+                                                                    [(ngModel)]="$any(actions[selectedActionId]).profileExtraData.audioPropertyName"
+                                                                    (ngModelChange)="updateNode()"
+                                                                    [ngModelOptions]="{updateOn: 'blur'}"
+                                                                    name="profileAudioPropertyName"
+                                                                    placeholder="property name of the audio stream info to match"/>
+                                                                </div>
+                                                                <div class="field">
+                                                                  <label>profileExtraData.audioPropertyValueRegex</label>
+                                                                  <input type="text"
+                                                                    [(ngModel)]="$any(actions[selectedActionId]).profileExtraData.audioPropertyValueRegex"
+                                                                    (ngModelChange)="updateNode()"
+                                                                    [ngModelOptions]="{updateOn: 'blur'}"
+                                                                    name="profileAudioPropertyValueRegex"
+                                                                    placeholder="regular expression of the property of audio stream info"/>
+                                                                </div>
+                                                                <div class="field">
+                                                                  <div class="ui checkbox">
+                                                                    <input type="checkbox"
+                                                                      [(ngModel)]="$any(actions[selectedActionId]).profileExtraData.audioSelectDefault"
+                                                                      (ngModelChange)="updateNode()"
+                                                                      name="profileAudioSelectDefault"/>
+                                                                    <label>profileExtraData.audioSelectDefault</label>
                                                                   </div>
                                                                 </div>
                                                               }

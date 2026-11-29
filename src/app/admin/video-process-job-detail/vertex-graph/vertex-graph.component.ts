@@ -57,6 +57,13 @@ export class VertexGraphComponent implements AfterViewInit, OnInit, OnChanges {
         [ActionType.Validate]: 80,
     }
 
+    getNodeHeight(vertex: Vertex): number {
+        if (vertex.actionType === ActionType.Convert && (vertex.action as any)?.profile === ProfileType.ImageSubtitle) {
+            return 165;
+        }
+        return this.nodeHeightDict[vertex.actionType];
+    }
+
     readonly nodeIconClassDict: {[key: string]: string} = {
         [ActionType.Convert]: 'cogs',
         [ActionType.Extract]: 'envelope outline open',

@@ -66,6 +66,13 @@ export class ActionEditorComponent implements OnInit, AfterViewInit, OnDestroy {
         [ActionType.Extract]: 120
     }
 
+    getNodeHeight(action: Action): number {
+        if (action.type === ActionType.Convert && (action as ConvertAction).profile === ProfileType.ImageSubtitle) {
+            return 165;
+        }
+        return this.nodeHeightDict[action.type];
+    }
+
     readonly nodeIconClassDict: {[key: string]: string} = {
         [ActionType.Convert]: 'cogs',
         [ActionType.Extract]: 'envelope outline open'
