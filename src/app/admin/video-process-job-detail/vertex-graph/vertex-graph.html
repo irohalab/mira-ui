@@ -30,7 +30,7 @@
         </ng-template>
         <ng-template #nodeTemplate let-node>
           <svg:g class="vertex">
-            <svg:foreignObject width="240" [attr.height]="nodeHeightDict[node.data.actionType]">
+            <svg:foreignObject width="240" [attr.height]="getNodeHeight(node.data)">
               <xhtml:div class="action-card" [ngClass]="node.data.status" (click)="selectNode(node.id, $event)">
                 <xhtml:div class="action-label"><xhtml:i class="icon" [ngClass]="nodeIconClassDict[node.data.actionType]"></xhtml:i>{{node.label}}</xhtml:div>
                   @if (node.data.actionType === eActionType.Convert) {
@@ -45,6 +45,15 @@
                           }
                           @if (!!node.data.action.profileExtraData && node.data.action.profileExtraData.selectDefault !== undefined) {
                             <xhtml:div class="profile-extra"><xhtml:span class="property-name">extra.selectDefault:</xhtml:span>{{node.data.action.profileExtraData.selectDefault}}</xhtml:div>
+                          }
+                          @if (!!node.data.action.profileExtraData && !!node.data.action.profileExtraData.audioPropertyName) {
+                            <xhtml:div class="profile-extra"><xhtml:span class="property-name">extra.audioPropertyName:</xhtml:span>{{node.data.action.profileExtraData.audioPropertyName}}</xhtml:div>
+                          }
+                          @if (!!node.data.action.profileExtraData && !!node.data.action.profileExtraData.audioPropertyValueRegex) {
+                            <xhtml:div class="profile-extra"><xhtml:span class="property-name">extra.audioPropertyValueRegex:</xhtml:span>{{node.data.action.profileExtraData.audioPropertyValueRegex}}</xhtml:div>
+                          }
+                          @if (!!node.data.action.profileExtraData && node.data.action.profileExtraData.audioSelectDefault !== undefined) {
+                            <xhtml:div class="profile-extra"><xhtml:span class="property-name">extra.audioSelectDefault:</xhtml:span>{{node.data.action.profileExtraData.audioSelectDefault}}</xhtml:div>
                           }
                         } @else {
                           <xhtml:div class="font"><xhtml:span class="property-name">forceFontName:</xhtml:span>{{node.data.action.forceFontName}}</xhtml:div>
@@ -89,7 +98,7 @@
                                                     </svg:foreignObject>
                                                     @if (node.id === selectedNodeId) {
                                                       <svg:rect width="240"
-                                                        [attr.height]="nodeHeightDict[node.data.actionType]"
+                                                        [attr.height]="getNodeHeight(node.data)"
                                                         fill="None"
                                                         stroke-width="2"
                                                         stroke="purple"></svg:rect>

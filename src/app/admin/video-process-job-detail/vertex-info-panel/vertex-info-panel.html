@@ -44,6 +44,16 @@
               <td>profileExtraData.selectDefault</td>
               <td colspan="3">{{$any(vertex.action).profileExtraData.selectDefault}}</td>
             </tr>
+            <tr>
+              <td>profileExtraData.audioPropertyName</td>
+              <td>{{$any(vertex.action).profileExtraData.audioPropertyName || 'N/A'}}</td>
+              <td>profileExtraData.audioPropertyValueRegex</td>
+              <td>{{$any(vertex.action).profileExtraData.audioPropertyValueRegex || 'N/A'}}</td>
+            </tr>
+            <tr>
+              <td>profileExtraData.audioSelectDefault</td>
+              <td colspan="3">{{$any(vertex.action).profileExtraData.audioSelectDefault}}</td>
+            </tr>
           }
         }
         @if (vertex.actionType === eActionType.Convert && $any(vertex.action).profile !== eProfileType.ImageSubtitle) {
