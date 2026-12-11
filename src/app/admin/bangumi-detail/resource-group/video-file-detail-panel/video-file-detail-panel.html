@@ -344,7 +344,15 @@
                   <dl class="job-facts">
                     <div><dt>Job ID</dt><dd>{{videoProcessJob.id}}</dd></div>
                     <div><dt>Action</dt><dd>{{videoProcessJob.progress + 1}} / {{videoProcessJob.jobMessage?.actions?.length || 0}}</dd></div>
-                    <div><dt>Type</dt><dd>{{videoProcessJob.jobMessage?.jobType || 'N/A'}}</dd></div>
+                    <div>
+                      <dt>Type</dt>
+                      <dd>
+                        {{videoProcessJob.jobMessage?.jobType || 'N/A'}}
+                        @if (videoProcessJob.jobMessage?.useAgent) {
+                          <span class="ui mini teal label">AI Agent</span>
+                        }
+                      </dd>
+                    </div>
                     <div><dt>Version</dt><dd>{{videoProcessJob.jobMessage?.version || 'N/A'}}</dd></div>
                     <div><dt>Executor</dt><dd>{{videoProcessJob.jobExecutorId || 'N/A'}}</dd></div>
                     <div><dt>Created</dt><dd>{{videoProcessJob.createTime | date:'medium'}}</dd></div>

@@ -3,9 +3,9 @@ import { AbstractControl, AsyncValidatorFn, FormBuilder, FormControl, FormGroup,
 import { VideoProcessRuleService } from '../video-process-rule.service';
 import { ActionType } from '../../../../entity/action-type';
 import { ProfileType } from '../../../../entity/ProfileType';
-import { UIDialogRef, UIToast, UIToastComponent, UIToastRef, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
+import { UIDialogRef, UIToast, UIToastComponent, UIToastRef, UIToggle, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { Observable, Subscription } from 'rxjs';
-import { VideoProcessRule } from '../../../../entity/VideoProcessRule';
+import { AgentConfig, VideoProcessRule } from '../../../../entity/VideoProcessRule';
 import { map } from 'rxjs/operators';
 import { ActionMap } from '../../../../entity/action-map';
 import { ActionEditorComponent } from '../action-editor/action-editor.component';
@@ -15,7 +15,7 @@ import { NgClass } from '@angular/common';
     selector: 'video-process-rule-editor',
     templateUrl: './video-process-rule-editor.html',
     styleUrls: ['./video-process-rule-editor.less'],
-    imports: [FormsModule, ReactiveFormsModule, NgClass, ActionEditorComponent]
+    imports: [FormsModule, ReactiveFormsModule, NgClass, UIToggle, ActionEditorComponent]
 })
 export class VideoProcessRuleEditorComponent implements OnInit, OnDestroy {
     private _subscription = new Subscription();
@@ -37,6 +37,8 @@ export class VideoProcessRuleEditorComponent implements OnInit, OnDestroy {
     saveOnClose: boolean = false;
 
     basicInfoForm: FormGroup;
+    agentConfigForm: FormGroup;
+    useAgent = false;
 
     actions: ActionMap;
 
@@ -45,7 +47,7 @@ export class VideoProcessRuleEditorComponent implements OnInit, OnDestroy {
     eProfileType = ProfileType;
     fontList: string[];
 
-    @ViewChild(ActionEditorComponent) _actionEditor!: ActionEditorComponent;
+    @ViewChild(ActionEditorComponent) _actionEditor?: ActionEditorComponent;
 
     constructor(private _fb: FormBuilder,
                 private _videoProcessRuleService: VideoProcessRuleService,
@@ -73,32 +75,85 @@ export class VideoProcessRuleEditorComponent implements OnInit, OnDestroy {
                 name: [this.rule.name],
                 condition: new FormControl(this.rule.condition, {asyncValidators: this.ruleConditionValidator()})
             }, {updateOn: 'blur'});
+            this.useAgent = Boolean(this.rule.useAgent);
             this.actions = this.rule.actions;
             this.bangumiId = this.rule.bangumiId;
             this.videoId = this.rule.videoFileId;
+            const cfg = this.rule.agentConfig || {};
+            this.agentConfigForm = this._fb.group({
+                targetSubtitleLanguage: [cfg.targetSubtitleLanguage || ''],
+                subtitleRequired: [Boolean(cfg.subtitleRequired)],
+                preferredAudioLanguage: [cfg.preferredAudioLanguage || ''],
+                requirement: [cfg.requirement || '']
+            });
         } else {
             this.basicInfoForm = this._fb.group({
                 name: [''],
                 condition: new FormControl('', {asyncValidators: this.ruleConditionValidator()})
             }, {updateOn: 'blur'});
+            this.agentConfigForm = this._fb.group({
+                targetSubtitleLanguage: [''],
+                subtitleRequired: [false],
+                preferredAudioLanguage: [''],
+                requirement: ['']
+            });
         }
+    }
+
+    onUseAgentChange(enabled: boolean): void {
+        if (enabled && this._actionEditor) {
+            this.actions = this._actionEditor.actions;
+        }
+        this.useAgent = enabled;
+    }
+
+    private buildAgentConfig(): AgentConfig {
+        const raw = this.agentConfigForm.value;
+        const cfg: AgentConfig = {
+            subtitleRequired: Boolean(raw.subtitleRequired)
+        };
+        if (raw.targetSubtitleLanguage?.trim()) {
+            cfg.targetSubtitleLanguage = raw.targetSubtitleLanguage.trim();
+        }
+        if (raw.preferredAudioLanguage?.trim()) {
+            cfg.preferredAudioLanguage = raw.preferredAudioLanguage.trim();
+        }
+        if (raw.requirement?.trim()) {
+            cfg.requirement = raw.requirement.trim();
+        }
+        return cfg;
     }
 
     save(): void {
         let condition: string|null = this.videoId ? null : this.basicInfoForm.value.condition;
         const name = this.basicInfoForm.value.name;
-        const actions = this._actionEditor.actions;
+        const useAgent = Boolean(this.useAgent);
+        const actions = useAgent ? null : (this._actionEditor?.actions ?? this.actions);
+        const agentConfig = useAgent ? this.buildAgentConfig() : null;
+
+        if (!useAgent && (!actions || Object.keys(actions).length === 0)) {
+            this._toastRef.show('Please add at least one action or enable AI Agent Mode');
+            return;
+        }
+
         if (this.rule) {
             this.rule.name = name;
             this.rule.condition = condition;
+            this.rule.useAgent = useAgent;
             this.rule.actions = actions;
+            this.rule.agentConfig = agentConfig;
             if (this.saveOnClose) {
                 this._subscription.add(
                     this._videoProcessRuleService
                         .editRule(this.rule)
-                        .subscribe((rule) => {
-                            this._toastRef.show('Update Successful');
-                            this._dialogRef.close(rule);
+                        .subscribe({
+                            next: (rule) => {
+                                this._toastRef.show('Update Successful');
+                                this._dialogRef.close(rule);
+                            },
+                            error: (err) => {
+                                this._toastRef.show(err?.message || 'Failed to update rule');
+                            }
                         })
                 );
             } else {
@@ -110,15 +165,22 @@ export class VideoProcessRuleEditorComponent implements OnInit, OnDestroy {
                 bangumiId: this.bangumiId,
                 videoFileId: this.videoId,
                 condition: condition,
+                useAgent: useAgent,
                 actions: actions,
+                agentConfig: agentConfig,
                 priority: 0
             } as VideoProcessRule;
             if (this.saveOnClose) {
                 this._subscription.add(
                     this._videoProcessRuleService.addRule(rule)
-                        .subscribe((rule) => {
-                            this._toastRef.show('Add Successful');
-                            this._dialogRef.close(rule);
+                        .subscribe({
+                            next: (rule) => {
+                                this._toastRef.show('Add Successful');
+                                this._dialogRef.close(rule);
+                            },
+                            error: (err) => {
+                                this._toastRef.show(err?.message || 'Failed to add rule');
+                            }
                         })
                 );
             } else {

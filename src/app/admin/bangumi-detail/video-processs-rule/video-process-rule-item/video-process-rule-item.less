@@ -39,6 +39,36 @@
   margin-bottom: 1em;
 }
 
+.agent-summary-container {
+  margin: 0.5em 1em 1em 1em;
+  padding: 0.9rem 1.1rem;
+  border-radius: 4px;
+  background-color: #fafbfc;
+  border: 1px solid #eceff1;
+  .agent-summary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+  }
+  .summary-label {
+    font-size: 0.82rem;
+    color: #666;
+    margin-right: 0.4rem;
+  }
+  .summary-value {
+    font-weight: 600;
+  }
+  .summary-requirement {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed #e0e0e0;
+    .requirement-text {
+      margin: 0.3rem 0 0 0;
+      white-space: pre-wrap;
+    }
+  }
+}
+
 .buttons-wrapper {
   position: absolute;
   top: 5px;
@@ -50,5 +80,15 @@
   color: @darkForeground;
   .title-bar .entry > .entry-key {
     color: lighten(@fontColor, 60%);
+  }
+  .agent-summary-container {
+    background-color: darken(@darkPanelBg, 2%);
+    border-color: @darkBorderColor;
+    .summary-label {
+      color: lighten(@fontColor, 55%);
+    }
+    .summary-requirement {
+      border-top-color: @darkBorderColor;
+    }
   }
 }

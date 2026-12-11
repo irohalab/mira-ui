@@ -21,21 +21,24 @@ import { AdminNavbar } from '../admin-navbar/admin-navbar.component';
 import { ConfirmDialogDirective } from '../../confirm-dialog/confirm-dialog.directive';
 import { VertexGraphComponent } from './vertex-graph/vertex-graph.component';
 import { StreamLogViewerComponent } from './stream-log-viewer/stream-log-viewer.component';
-import { NgClass } from '@angular/common';
+import { JsonPipe, NgClass } from '@angular/common';
 import { ResourceGroup } from '../../entity/ResourceGroup';
 import { VideoFile } from '../../entity/video-file';
 import { BangumiAdminEntity } from '../../entity/admin/BangumiAdminEntity';
 import { EpisodeAdminEntity } from '../../entity/admin/EpisodeAdminEntity';
 import { VideoFileAdminEntity } from '../../entity/admin/VideoFileAdminEntity';
+import { AgentLogStreamEvent, AgentPlanningLog, AgentToolExecutionRecord } from '../../entity/AgentPlanningLog';
+import { JobType } from '../../entity/JobType';
 
 @Component({
     selector: 'video-process-job-detail',
     templateUrl: './video-process-job-detail.html',
     styleUrls: ['./video-process-job-detail.less'],
-    imports: [AdminNavbar, ConfirmDialogDirective, VertexGraphComponent, StreamLogViewerComponent, NgClass]
+    imports: [AdminNavbar, ConfirmDialogDirective, VertexGraphComponent, StreamLogViewerComponent, NgClass, JsonPipe]
 })
 export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterViewInit {
     private _subscription = new Subscription();
+    private _agentLogSubscription?: Subscription;
     private _toastRef: UIToastRef<UIToastComponent>;
     private jobContainerMaxCharacter: number;
     private vertexDetailDialogRef: UIDialogRef<VertexInfoPanelComponent>;
@@ -43,11 +46,14 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
     private jobIdInput = new ReplaySubject<string>(1);
 
     eJobStatus = VideoProcessJobStatus;
+    eJobType = JobType;
 
     job: VideoProcessJob;
     vertices: Vertex[];
     bangumi: BangumiAdminEntity;
     episode: EpisodeAdminEntity;
+    agentLog: AgentPlanningLog | null = null;
+    agentLogStreaming = false;
 
     shouldShowJobLog = false;
     jobLogLines = new Subject<LogType>();
@@ -117,8 +123,16 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
                 .subscribe({
                     next: (bangumi: BangumiAdminEntity) => {
                         this.bangumi = bangumi;
+                        this.errorInfo = undefined;
+                        this.agentLog = null;
                         this.getEpisode();
                         this.getVertices();
+                        if (this.job?.jobMessage?.useAgent) {
+                            this.startStreamingAgentLog();
+                        } else {
+                            this._agentLogSubscription?.unsubscribe();
+                            this._agentLogSubscription = undefined;
+                        }
                         this.updateJobAndVertexInfo();
                     },
                     error: (error) => {
@@ -129,6 +143,7 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
     }
 
     ngOnDestroy(): void {
+        this._agentLogSubscription?.unsubscribe();
         this._subscription.unsubscribe();
         this._dialogSubscription.unsubscribe();
         if (this.vertexDetailDialogRef) {
@@ -262,6 +277,100 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
                     },
                 })
         );
+    }
+
+    startStreamingAgentLog(): void {
+        if (!this.job?.id || !this.job.jobMessage?.useAgent) {
+            return;
+        }
+        this._agentLogSubscription?.unsubscribe();
+        this.agentLog = null;
+        this.agentLogStreaming = true;
+        this._agentLogSubscription = this._videoProcessManagerService
+            .streamingAgentLog(this.job.id)
+            .subscribe({
+                next: (event) => this.applyAgentLogEvent(event),
+                error: () => {
+                    this.agentLogStreaming = false;
+                },
+                complete: () => {
+                    this.agentLogStreaming = false;
+                }
+            });
+    }
+
+    private applyAgentLogEvent(event: AgentLogStreamEvent): void {
+        if (!event || !event.type) {
+            return;
+        }
+        if (event.type === 'start') {
+            this.agentLog = {
+                model: event.model,
+                startedAt: event.timestamp,
+                status: 'running',
+                initialPrompt: event.initialPrompt,
+                turns: []
+            };
+            return;
+        }
+        if (!this.agentLog) {
+            this.agentLog = {
+                model: 'unknown',
+                startedAt: event.timestamp,
+                status: 'running',
+                initialPrompt: '',
+                turns: []
+            };
+        }
+        if (event.type === 'assistant_turn') {
+            if (event.totalUsage) {
+                this.agentLog.totalUsage = event.totalUsage;
+            }
+            this.agentLog.turns.push({
+                turn: event.turn,
+                timestamp: event.timestamp,
+                assistantContent: event.assistantContent,
+                reasoningSummary: event.reasoningSummary,
+                usage: event.usage,
+                toolCalls: (event.toolCalls || []).map((tc): AgentToolExecutionRecord => ({
+                    toolCallId: tc.toolCallId,
+                    toolName: tc.toolName,
+                    arguments: tc.arguments,
+                    durationMs: null,
+                    pending: true
+                }))
+            });
+            return;
+        }
+        if (event.type === 'tool_result') {
+            const turnEntry = this.agentLog.turns.find(t => t.turn === event.turn);
+            const toolEntry = turnEntry?.toolCalls.find(tc => tc.toolCallId === event.toolCallId);
+            if (toolEntry) {
+                toolEntry.pending = false;
+                toolEntry.durationMs = event.durationMs;
+                toolEntry.output = event.output;
+                toolEntry.error = event.error;
+            }
+            return;
+        }
+        if (event.type === 'finish') {
+            this.agentLog.status = event.status;
+            this.agentLog.finishedAt = event.timestamp;
+            this.agentLog.summary = event.summary;
+            if (event.totalUsage) {
+                this.agentLog.totalUsage = event.totalUsage;
+            }
+            this.agentLog.abortCode = event.abortCode;
+            this.agentLog.errorMessage = event.errorMessage;
+            this.agentLog.errorEvidence = event.errorEvidence;
+            if (!this.errorInfo && (event.status === 'aborted' || event.status === 'failed')) {
+                this.errorInfo = {
+                    errorType: event.abortCode || 'AGENT_PLANNING_FAILED',
+                    message: event.errorMessage || 'Job failed during AI Agent planning',
+                    stack: event.errorEvidence || undefined
+                };
+            }
+        }
     }
 
     private getVertices(): void {

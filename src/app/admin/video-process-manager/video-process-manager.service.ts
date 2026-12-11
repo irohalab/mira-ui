@@ -7,6 +7,7 @@ import { VideoProcessJob } from '../../entity/VideoProcessJob';
 import { Injectable } from '@angular/core';
 import { io } from 'socket.io-client';
 import { Vertex } from '../../entity/Vertex';
+import { AgentLogStreamEvent } from '../../entity/AgentPlanningLog';
 import { LogType } from './LogType';
 import { environment } from '../../../environments/environment';
 
@@ -135,10 +136,16 @@ export class VideoProcessManagerService extends BaseService {
         return this.streamingLog('/vertex-log', {
             jobId,
             vertexId
-        }, true)
+        }, true);
     }
 
-    private streamingLog(namespace: string, payload: any, disconnectAtLogEnd: boolean): Observable<LogType> {
+    public streamingAgentLog(jobId: string): Observable<AgentLogStreamEvent> {
+        return this.streamingLog<AgentLogStreamEvent>('/agent-log', {
+            jobId
+        }, true);
+    }
+
+    private streamingLog<T = LogType>(namespace: string, payload: any, disconnectAtLogEnd: boolean): Observable<T> {
         let sessionObservable: Observable<string>;
         if (!this._sessionId) {
             sessionObservable = this.createSocketSession()
@@ -152,7 +159,7 @@ export class VideoProcessManagerService extends BaseService {
             switchMap((sessionId) => {
                 console.log(sessionId);
                 payload.sessionId = sessionId;
-                return new Observable<LogType>(function subscribe(subscriber) {
+                return new Observable<T>(function subscribe(subscriber) {
                     const socket = io(namespace,{
                         path: '/rt-log/'
                     });
@@ -173,11 +180,11 @@ export class VideoProcessManagerService extends BaseService {
                     socket.on('log:line', (data) => {
                         try {
                             if (data && data.trim()) {
-                                const log = JSON.parse(data) as LogType;
-                                if (!disconnectAtLogEnd && log.msg === 'LOG_END') {
+                                const log = JSON.parse(data);
+                                if (log && log.msg === 'LOG_END') {
                                     return;
                                 }
-                                subscriber.next(log);
+                                subscriber.next(log as T);
                             }
                         } catch (e) {
                             console.log('error when parsing line: ' + e);

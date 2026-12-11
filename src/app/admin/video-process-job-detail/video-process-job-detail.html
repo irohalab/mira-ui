@@ -64,6 +64,21 @@
             <td>Finished Time: </td>
             <td>{{job.finishedTime || 'N/A'}}</td>
           </tr>
+          <tr>
+            <td>Mode:</td>
+            <td colspan="3">
+              @if (job.jobMessage?.useAgent) {
+                <span class="ui mini teal label">AI Agent</span>
+                @if (job.jobMessage?.agentConfig?.requirement) {
+                  <span class="agent-rule-note">{{job.jobMessage.agentConfig.requirement}}</span>
+                }
+              } @else if (job.jobMessage?.jobType === eJobType.META_JOB) {
+                <span class="ui mini grey label">Meta</span>
+              } @else {
+                <span class="ui mini basic label">Rule Graph</span>
+              }
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -75,9 +90,135 @@
         <div class="error-info">
           <div class="error-type ui orange label">{{errorInfo.errorType}}</div>
           <div class="error-message ui basic label">Message: <div class="detail">{{errorInfo.message}}</div></div>
-          <div class="error-vertex-id ui label">Vertex Id: <div class="detail">{{errorInfo.vertexId}}</div></div>
+          @if (errorInfo.vertexId) {
+            <div class="error-vertex-id ui label">Vertex Id: <div class="detail">{{errorInfo.vertexId}}</div></div>
+          }
           @if (errorInfo.stack) {
             <pre class="error-stack">{{errorInfo.stack}}</pre>
+          }
+        </div>
+      }
+    </div>
+  }
+  @if (job?.jobMessage?.useAgent) {
+    <div class="ui segment section-card agent-log-card" [ngClass]="{inverted: isDarkTheme}">
+      <div class="agent-log-header">
+        <div class="agent-log-title-group">
+          <div class="ui header">AI Agent Chat Log</div>
+          @if (agentLogStreaming) {
+            <span class="ui mini teal label"><i class="notched circle loading icon"></i>Live WebSocket</span>
+          }
+          @if (agentLog) {
+            <span class="ui mini basic label">Model: {{agentLog.model}}</span>
+            <span class="ui mini label" [ngClass]="{
+              teal: agentLog.status === 'running',
+              green: agentLog.status === 'succeeded',
+              orange: agentLog.status === 'aborted',
+              red: agentLog.status === 'failed'
+            }">{{agentLog.status}}</span>
+            <span class="ui mini basic label">Turns: {{agentLog.turns.length}}</span>
+            @if (agentLog.totalUsage?.totalTokens) {
+              <span class="ui mini basic label">
+                Tokens: {{agentLog.totalUsage.promptTokens || 0}} in / {{agentLog.totalUsage.completionTokens || 0}} out ({{agentLog.totalUsage.totalTokens}} total)
+              </span>
+            }
+          }
+        </div>
+        @if (!agentLogStreaming) {
+          <button class="ui mini button" type="button" (click)="startStreamingAgentLog()">
+            <i class="sync icon"></i> Reconnect
+          </button>
+        }
+      </div>
+
+      @if (!agentLog) {
+        <div class="agent-log-empty">
+          @if (agentLogStreaming) {
+            Waiting for AI Agent planning stream to start (media files may still be downloading)...
+          } @else {
+            No AI Agent planning log recorded for this job.
+          }
+        </div>
+      }
+
+      @if (agentLog) {
+        <div class="agent-chat-timeline">
+          <details class="agent-details-block">
+            <summary>Initial User Prompt &amp; Rule Context</summary>
+            <pre class="agent-json-block">{{agentLog.initialPrompt}}</pre>
+          </details>
+
+          @for (turn of agentLog.turns; track turn.turn) {
+            <div class="agent-turn-card">
+              <div class="agent-turn-header">
+                <span class="turn-badge">Turn #{{turn.turn}}</span>
+                <span class="turn-timestamp">{{turn.timestamp}}</span>
+                @if (turn.usage?.totalTokens) {
+                  <span class="turn-tokens">{{turn.usage.promptTokens || 0}} in / {{turn.usage.completionTokens || 0}} out</span>
+                }
+              </div>
+
+              @if (turn.reasoningSummary) {
+                <details class="agent-details-block reasoning-block">
+                  <summary>Model Reasoning</summary>
+                  <pre class="agent-json-block">{{turn.reasoningSummary}}</pre>
+                </details>
+              }
+
+              @if (turn.assistantContent) {
+                <div class="agent-assistant-msg">{{turn.assistantContent}}</div>
+              }
+
+              @if (turn.toolCalls && turn.toolCalls.length > 0) {
+                <div class="agent-tool-list">
+                  @for (tc of turn.toolCalls; track tc.toolCallId) {
+                    <div class="agent-tool-item" [ngClass]="{'has-error': !!tc.error || tc.output?.['valid'] === false}">
+                      <div class="tool-item-bar">
+                        <span class="ui mini blue label"><i class="wrench icon"></i>{{tc.toolName}}</span>
+                        @if (tc.pending) {
+                          <span class="ui mini teal label"><i class="notched circle loading icon"></i>Running...</span>
+                        } @else if (tc.durationMs !== null) {
+                          <span class="tool-duration">{{tc.durationMs}} ms</span>
+                        }
+                        @if (tc.error) {
+                          <span class="ui mini red label">Error</span>
+                        } @else if (tc.output?.['valid'] === false) {
+                          <span class="ui mini orange label">Dry-run failed</span>
+                        } @else if (tc.output?.['valid'] === true) {
+                          <span class="ui mini green label">Dry-run verified</span>
+                        }
+                      </div>
+                      <details class="agent-details-block">
+                        <summary>Arguments</summary>
+                        <pre class="agent-json-block">{{tc.arguments | json}}</pre>
+                      </details>
+                      @if (tc.output !== undefined) {
+                        <details class="agent-details-block" [open]="tc.output?.['valid'] === false">
+                          <summary>Tool Output</summary>
+                          <pre class="agent-json-block">{{tc.output | json}}</pre>
+                        </details>
+                      }
+                      @if (tc.error) {
+                        <div class="tool-error-text">{{tc.error}}</div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (agentLog.abortCode || agentLog.errorMessage) {
+            <div class="agent-outcome-banner error">
+              <strong>{{agentLog.abortCode || 'AGENT_PLANNING_FAILED'}}:</strong> {{agentLog.errorMessage}}
+              @if (agentLog.errorEvidence) {
+                <pre class="agent-json-block">{{agentLog.errorEvidence}}</pre>
+              }
+            </div>
+          } @else if (agentLog.summary) {
+            <div class="agent-outcome-banner success">
+              <strong>Agent Summary:</strong> {{agentLog.summary}}
+            </div>
           }
         </div>
       }
