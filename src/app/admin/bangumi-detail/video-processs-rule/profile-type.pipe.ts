@@ -6,6 +6,7 @@ const profileTypeMapping: {[key: string]: string} = {
     'video_only': 'Video Only',
     'container_only': 'Container Only',
     'image_subtitle': 'Image Subtitle',
+    'structured': 'Structured',
     'custom': 'Custom'
 };
 

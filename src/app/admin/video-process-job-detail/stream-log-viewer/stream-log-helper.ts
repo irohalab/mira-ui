@@ -2,9 +2,11 @@ import { LogType } from '../../video-process-manager/LogType';
 import { getRemPixel } from '../../../../helpers/dom';
 
 export function processLineForStreamLogViewer(line: LogType, maxCharacterPerLine: number, lines: LogType[]): void {
-    line.time = new Date(line.time).toLocaleString();
-    if (line.msg) {
-        const msgList = line.msg.split('\\n');
+    line.time = line.time ? new Date(line.time).toLocaleString() : '';
+    const msgText = typeof line.msg === 'string' ? line.msg : JSON.stringify(line);
+    line.msg = msgText;
+    if (msgText) {
+        const msgList = msgText.split('\\n');
         if (msgList.length > 1) {
             splitForTooLong({time: line.time, level: line.level, msg: msgList[0]}, maxCharacterPerLine, lines);
             for(let i = 1; i < msgList.length; i++) {

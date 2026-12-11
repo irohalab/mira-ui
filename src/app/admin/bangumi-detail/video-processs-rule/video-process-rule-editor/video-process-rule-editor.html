@@ -22,11 +22,60 @@
           <div class="header">{{basicInfoForm.controls['condition'].errors['condition'].message}}</div>
         </div>
       }
+      <div class="field mode-toggle-field">
+        <ui-toggle
+          text="Use AI Conversion Agent (dynamically plans conversion & subtitle graph)"
+          name="useAgent"
+          [ngModel]="useAgent"
+          [ngModelOptions]="{standalone: true}"
+          (ngModelChange)="onUseAgentChange($event)">
+        </ui-toggle>
+      </div>
     </form>
   </section>
-  <section class="action-section">
-    <action-editor [actions]="actions" [editMode]="true" [fontList]="fontList"></action-editor>
-  </section>
+  @if (useAgent) {
+    <section class="agent-config-section">
+      <form novalidate class="ui form" [formGroup]="agentConfigForm">
+        <div class="two fields">
+          <div class="field">
+            <label for="agent-target-sub-lang">Subtitle Language Override (Optional)</label>
+            <input
+              id="agent-target-sub-lang"
+              type="text"
+              formControlName="targetSubtitleLanguage"
+              placeholder="Default: Chinese (Simplified > Traditional)">
+          </div>
+          <div class="field">
+            <label for="agent-pref-audio-lang">Preferred Audio Language (Optional)</label>
+            <input
+              id="agent-pref-audio-lang"
+              type="text"
+              formControlName="preferredAudioLanguage"
+              placeholder="Default: container default / ja">
+          </div>
+        </div>
+        <div class="field">
+          <ui-toggle
+            text="Require Subtitle Stream/File (even for 0-subtitle MP4s)"
+            formControlName="subtitleRequired">
+          </ui-toggle>
+        </div>
+        <div class="field">
+          <label for="agent-requirement">Conversion Instructions / Notes (Optional)</label>
+          <textarea
+            id="agent-requirement"
+            rows="4"
+            formControlName="requirement"
+            placeholder="Optional natural-language guidance for track selection, release quirks, or encoding preferences...">
+          </textarea>
+        </div>
+      </form>
+    </section>
+  } @else {
+    <section class="action-section">
+      <action-editor [actions]="actions" [editMode]="true" [fontList]="fontList"></action-editor>
+    </section>
+  }
   <div class="footer">
     <button class="ui button primary" (click)="save()">Save</button>
     <button class="ui button" (click)="cancel()">Cancel</button>

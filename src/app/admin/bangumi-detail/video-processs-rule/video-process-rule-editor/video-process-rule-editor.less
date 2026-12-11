@@ -69,6 +69,18 @@
   flex-grow: 1;
 }
 
+.mode-toggle-field {
+  margin-top: 0.75rem;
+}
+
+.agent-config-section {
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  border: 1px solid #e6e8eb;
+  border-radius: 6px;
+  background-color: #fafbfc;
+}
+
 .action-item {
   .action-index {
     display: inline-block;
@@ -101,6 +113,10 @@
   }
   .footer {
     color: lighten(#656565, 20%);
+  }
+  .agent-config-section {
+    background-color: darken(@darkPanelBg, 3%);
+    border-color: @darkBorderColor;
   }
   .ui.form {
     label {

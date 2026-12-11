@@ -22,4 +22,34 @@
   .error-stack {
     color: @darkForeground;
   }
+  .agent-rule-note,
+  .agent-log-empty,
+  .agent-turn-header .turn-timestamp,
+  .agent-turn-header .turn-tokens,
+  .agent-tool-item .tool-duration {
+    color: darken(@darkForeground, 20%);
+  }
+  .agent-turn-card {
+    background-color: darken(@darkPanelBg, 2%);
+    border-color: @darkBorderColor;
+  }
+  .agent-assistant-msg,
+  .agent-tool-item {
+    background-color: @darkPanelBg;
+    border-color: @darkBorderColor;
+  }
+  .agent-json-block {
+    background-color: darken(@darkBackground, 2%);
+    color: @darkForeground;
+  }
+  .agent-outcome-banner.success {
+    background-color: darken(@darkPanelBg, 3%);
+    border-color: #00b5ad;
+    color: @darkForeground;
+  }
+  .agent-outcome-banner.error {
+    background-color: darken(@darkPanelBg, 3%);
+    border-color: #db2828;
+    color: #ff9b9b;
+  }
 }

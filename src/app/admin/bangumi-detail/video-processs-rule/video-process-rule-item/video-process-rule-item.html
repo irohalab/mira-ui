@@ -10,12 +10,46 @@
                 {{rule.condition || "No Condition"}}
             </div>
         </div>
+        <div class="entry">
+            <div class="entry-key">Mode:</div>
+            @if (rule.useAgent) {
+                <div class="entry-value ui teal label">AI Agent</div>
+            } @else {
+                <div class="entry-value ui basic label">Action Graph</div>
+            }
+        </div>
     </div>
 
-    <h4 class="actions-header">Actions</h4>
-    <div class="actions-container">
-        <action-editor [actions]="rule.actions"></action-editor>
-    </div>
+    @if (rule.useAgent) {
+        <h4 class="actions-header">Agent Configuration</h4>
+        <div class="agent-summary-container">
+            <div class="agent-summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">Target Subtitle:</span>
+                    <span class="summary-value">{{rule.agentConfig?.targetSubtitleLanguage || 'Chinese (CHS > CHT)'}}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Subtitle Stream Required:</span>
+                    <span class="summary-value">{{rule.agentConfig?.subtitleRequired ? 'Yes' : 'No'}}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Preferred Audio:</span>
+                    <span class="summary-value">{{rule.agentConfig?.preferredAudioLanguage || 'Default'}}</span>
+                </div>
+            </div>
+            @if (rule.agentConfig?.requirement) {
+                <div class="summary-requirement">
+                    <span class="summary-label">Instructions:</span>
+                    <p class="requirement-text">{{rule.agentConfig.requirement}}</p>
+                </div>
+            }
+        </div>
+    } @else {
+        <h4 class="actions-header">Actions</h4>
+        <div class="actions-container">
+            <action-editor [actions]="rule.actions"></action-editor>
+        </div>
+    }
     <div class="buttons-wrapper ui mini buttons">
         <button class="ui primary button" (click)="editRule()">Edit</button>
         <button class="ui red button"

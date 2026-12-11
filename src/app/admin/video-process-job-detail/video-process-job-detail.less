@@ -36,3 +36,139 @@
   cursor: pointer;
   font: inherit;
 }
+
+.agent-rule-note {
+  margin-left: 0.75rem;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.agent-log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  .agent-log-title-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    .ui.header {
+      margin: 0 0.25rem 0 0;
+    }
+  }
+}
+
+.agent-log-empty {
+  padding: 0.75rem 0;
+  color: #777;
+  font-style: italic;
+}
+
+.agent-chat-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.agent-turn-card {
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  background-color: #fafbfc;
+}
+
+.agent-turn-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+  .turn-badge {
+    font-weight: 700;
+  }
+  .turn-timestamp,
+  .turn-tokens {
+    color: #777;
+  }
+}
+
+.agent-assistant-msg {
+  padding: 0.5rem 0.75rem;
+  margin: 0.4rem 0;
+  border-left: 3px solid #00b5ad;
+  background-color: #ffffff;
+  white-space: pre-wrap;
+}
+
+.agent-tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.agent-tool-item {
+  border: 1px solid #dfe3e8;
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  background-color: #ffffff;
+  &.has-error {
+    border-color: #f2c037;
+  }
+  .tool-item-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+  .tool-duration {
+    font-size: 0.8rem;
+    color: #777;
+  }
+  .tool-error-text {
+    margin-top: 0.35rem;
+    color: #db2828;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+  }
+}
+
+.agent-details-block {
+  margin: 0.3rem 0;
+  > summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    user-select: none;
+  }
+}
+
+.agent-json-block {
+  margin: 0.4rem 0 0 0;
+  padding: 0.6rem 0.75rem;
+  max-height: 22rem;
+  overflow: auto;
+  background-color: #f3f4f6;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.agent-outcome-banner {
+  padding: 0.65rem 0.85rem;
+  border-radius: 4px;
+  &.success {
+    background-color: #eefaf8;
+    border: 1px solid #b2ebe1;
+  }
+  &.error {
+    background-color: #fff6f6;
+    border: 1px solid #e0b4b4;
+    color: #9f3a38;
+  }
+}

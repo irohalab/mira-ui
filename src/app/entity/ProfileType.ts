@@ -4,5 +4,6 @@ export const ProfileType = {
     VideoOnly: 'video_only',
     ContainerOnly: 'container_only',
     ImageSubtitle: 'image_subtitle',
+    Structured: 'structured',
     Custom: 'custom'
 }

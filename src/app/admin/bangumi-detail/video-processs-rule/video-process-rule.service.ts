@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
 import { VideoProcessRule } from '../../../entity/VideoProcessRule';
 import { catchError, map } from 'rxjs/operators';
 import { BaseService } from '../../../../helpers/base.service';
+import { ClientError } from '../../../../helpers/error/ClientError';
+import { extractErrorMessage } from '../../../../helpers/http-error-helper';
 import { environment } from '../../../../environments/environment';
 
 type ReqData = {
@@ -27,8 +29,15 @@ export class VideoProcessRuleService extends BaseService {
     private sendRequest<T>(reqData: ReqData): Observable<T> {
         return this._httpClient.post<T>(`${convertUrl}`, reqData)
             .pipe(
-                catchError(this.handleError)
+                catchError((err) => this.handleRuleError(err))
             );
+    }
+
+    private handleRuleError(resp: unknown): Observable<never> {
+        if (resp instanceof HttpErrorResponse && resp.status === 400) {
+            return throwError(() => new ClientError(extractErrorMessage(resp), resp.status));
+        }
+        return this.handleError(resp);
     }
 
     addRule(rule: VideoProcessRule): Observable<VideoProcessRule> {
