@@ -35,7 +35,7 @@ export class ListBangumi implements OnDestroy, OnInit {
     total: number = 0;
     orderBy!: string;
     sort!: string;
-    type!: number;
+    type!: string;
 
     orderByMenuLabel: {[key: string]:string} = {
         createTime: '按创建时间',
@@ -43,10 +43,10 @@ export class ListBangumi implements OnDestroy, OnInit {
         airDate: '按开播日期'
     };
 
-    typeMenuLabel: {[key: number]:string} = {
-        0: '全部',
-        2: '动画',
-        6: '电视剧'
+    typeMenuLabel: {[key: string]:string} = {
+        'all': '全部',
+        'anime': '动画',
+        'real': '电视剧'
     };
 
     bangumiList: BangumiAdminEntity[] = [];
@@ -113,7 +113,7 @@ export class ListBangumi implements OnDestroy, OnInit {
         this.loadFromServer();
     }
 
-    onTypeChange(type: number) {
+    onTypeChange(type: string) {
         this.type = type;
         this._listBangumiService.type = this.type;
         this.loadFromServer();
@@ -224,7 +224,7 @@ export class ListBangumi implements OnDestroy, OnInit {
             options.eps = 1;
         }
 
-        if (this.type !== 0) {
+        if (this.type !== 'all') {
             options.type = this.type;
         }
 

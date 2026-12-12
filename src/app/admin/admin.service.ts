@@ -47,7 +47,7 @@ export class AdminService extends BaseService {
         });
     }
 
-    getTimeline(params: {type: number, eps: number, sort: string, orderBy: string}): Observable<number[]> {
+    getTimeline(params: {type: string, eps: number, sort: string, orderBy: string}): Observable<number[]> {
         return this.http.get<{data: string[]}>(`${baseUrl}/bangumi/timeline`, {
             params
         }).pipe(map(res => res.data.map(date => new Date(date).valueOf())));
