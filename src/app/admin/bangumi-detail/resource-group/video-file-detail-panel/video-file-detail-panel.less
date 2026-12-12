@@ -20,20 +20,18 @@
 }
 
 .video-file-detail-panel {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
 }
 
 .panel-header {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  right: 0;
-  left: 0;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: @panelHeaderHeight;
+  min-height: @panelHeaderHeight;
   padding: 0 1.5rem;
   border-bottom: 1px solid #d8dce2;
   background: #fff;
@@ -98,13 +96,71 @@
   }
 }
 
+.video-file-switcher {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid #d8dce2;
+  background: #f9fafb;
+}
+
+.switcher-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.switcher-hint {
+  color: #69717d;
+  font-size: 0.85rem;
+}
+
+.switcher-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.switcher-item.ui.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  margin: 0;
+  text-align: left;
+
+  .ui.empty.circular.label {
+    flex: 0 0 auto;
+  }
+
+  &.primary .ui.empty.circular.label {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+  }
+
+  .switcher-index {
+    flex: 0 0 auto;
+    font-weight: 700;
+    opacity: 0.8;
+  }
+
+  .switcher-name {
+    overflow: hidden;
+    max-width: 28rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .switcher-tag {
+    flex: 0 0 auto;
+  }
+}
+
 .panel-tabs {
-  position: absolute;
-  z-index: 2;
-  top: @panelHeaderHeight;
-  right: 0;
-  left: 0;
-  height: @panelTabsHeight;
+  flex: 0 0 auto;
+  min-height: @panelTabsHeight;
   margin: 0 !important;
   padding: 0 1.5rem;
   border-bottom-color: #d8dce2 !important;
@@ -120,11 +176,8 @@
 }
 
 .panel-body {
-  position: absolute;
-  top: calc(@panelHeaderHeight + @panelTabsHeight);
-  right: 0;
-  bottom: 0;
-  left: 0;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   padding: 1.5rem;
 }
@@ -315,6 +368,15 @@
     background: @darkPanelBg;
   }
 
+  .video-file-switcher {
+    border-color: @darkBorderColor;
+    background: darken(@darkPanelBg, 2%);
+  }
+
+  .switcher-hint {
+    color: darken(@darkForeground, 28%);
+  }
+
   .panel-heading h2,
   .section-heading h3,
   .job-summary-heading h3,
@@ -376,7 +438,8 @@
 
 @media (max-width: 760px) {
   .panel-header {
-    height: 9rem;
+    min-height: auto;
+    padding: 0.75rem 1rem;
     flex-direction: column;
     align-items: stretch;
     justify-content: center;
@@ -396,12 +459,12 @@
     flex-wrap: wrap;
   }
 
-  .panel-tabs {
-    top: 9rem;
+  .video-file-switcher {
+    padding: 0.65rem 1rem;
   }
 
-  .panel-body {
-    top: calc(9rem + @panelTabsHeight);
+  .switcher-item.ui.button .switcher-name {
+    max-width: 16rem;
   }
 
   .resource-group-name {

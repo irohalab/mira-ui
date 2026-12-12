@@ -537,15 +537,16 @@ export class ResourceGroupComponent implements OnInit, OnDestroy {
         }
     }
 
-    viewEpisode(resourceGroup: ResourceGroup, episodeVideoFileStatus: EpisodeVideoFileStatus): void {
+    viewEpisode(resourceGroup: ResourceGroup, episodeVideoFileStatus: EpisodeVideoFileStatus,
+                selectedVideoFile?: EpisodeVideoFileStatus['videoFiles'][number]): void {
         this.pauseRefreshRG = true;
         const episode = episodeVideoFileStatus.episode;
-        const linkedVideoFile = episodeVideoFileStatus.videoFiles.length === 1
-            ? episodeVideoFileStatus.videoFiles[0]
-            : undefined;
+        const linkedVideoFile = selectedVideoFile
+            ?? (episodeVideoFileStatus.videoFiles.length > 0 ? episodeVideoFileStatus.videoFiles[0] : undefined);
         const dialogRef = this.uiDialog.open(VideoFileDetailPanelComponent, {stickyDialog: true, backdrop: true});
         dialogRef.componentInstance.episode = episode;
         dialogRef.componentInstance.resourceGroup = resourceGroup;
+        dialogRef.componentInstance.videoFileId = selectedVideoFile?.id;
         dialogRef.componentInstance.downloadJob = linkedVideoFile?.downloadJob;
         dialogRef.componentInstance.videoProcessJob = linkedVideoFile?.videoProcessJob;
         this.subscription.add(

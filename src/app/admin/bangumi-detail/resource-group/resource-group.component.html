@@ -90,7 +90,7 @@
               <div class="episode-vf" (click)="viewEpisode(resourceGroup, evfs)">
                 <div class="episode-no">{{evfs.episode.sort}}</div>
                 @for (vf of evfs.videoFiles; track vf) {
-<div class="video-file" [ngClass]="{
+                  <div class="video-file" (click)="viewEpisode(resourceGroup, evfs, vf); $event.stopPropagation()" [ngClass]="{
                     pending: vf.status === eVideoFileStatus.Pending,
                     downloading: vf.status === eVideoFileStatus.Downloading && !vf.videoProcessJob,
                     'video-processing': vf.status === eVideoFileStatus.Downloading && vf.videoProcessJob,
