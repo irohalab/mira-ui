@@ -129,15 +129,19 @@ export class BangumiOverviewComponent implements OnInit, OnDestroy {
         }
 
         const formValue = this.bangumiForm.getRawValue();
+        const maintainedByUid = formValue.maintainedByUid || null;
         const updatedBangumi: BangumiAdminEntity = {
             ...this.bangumi,
-            name: formValue.name.trim(),
-            nameCn: formValue.nameCn.trim(),
-            summary: formValue.summary.trim(),
-            airDate: (formValue.airDate as Date).toISOString(),
+            name: (formValue.name ?? '').trim(),
+            nameCn: (formValue.nameCn ?? '').trim(),
+            summary: (formValue.summary ?? '').trim(),
+            airDate: this.serializeAirDate(formValue.airDate),
             epsNoOffset: formValue.epsNoOffset,
             status: formValue.status,
-            maintainedByUid: formValue.maintainedByUid || undefined,
+            maintainedByUid,
+            maintainedBy: maintainedByUid
+                ? this.adminList.find(user => user.uid === maintainedByUid)
+                : null,
             alertTimeout: formValue.alertTimeout,
             lockedFields: this.buildLockedFields()
         };
@@ -190,12 +194,12 @@ export class BangumiOverviewComponent implements OnInit, OnDestroy {
         const nonBlank = [Validators.required, Validators.pattern(/\S/)];
         this.bangumiForm = this.formBuilder.group({
             name: [this.bangumi.name ?? '', nonBlank],
-            nameCn: [this.bangumi.nameCn ?? '', nonBlank],
-            summary: [this.bangumi.summary ?? '', nonBlank],
-            airDate: [this.parseAirDate(this.bangumi.airDate), Validators.required],
+            nameCn: [this.bangumi.nameCn ?? ''],
+            summary: [this.bangumi.summary ?? ''],
+            airDate: [this.parseAirDate(this.bangumi.airDate)],
             epsNoOffset: [this.bangumi.epsNoOffset ?? null],
             status: [this.bangumi.status, Validators.required],
-            maintainedByUid: [this.bangumi.maintainedByUid ?? ''],
+            maintainedByUid: [this.bangumi.maintainedByUid ?? this.bangumi.maintainedBy?.uid ?? ''],
             alertTimeout: [this.bangumi.alertTimeout ?? 2, Validators.required],
             lockedFields: this.formBuilder.group({
                 name: lockedFields['name'] === true,
@@ -224,6 +228,14 @@ export class BangumiOverviewComponent implements OnInit, OnDestroy {
         }
         const date = new Date(value);
         return Number.isNaN(date.valueOf()) ? null : date;
+    }
+
+    private serializeAirDate(value: Date | string | null | undefined): string | null {
+        if (!value) {
+            return this.bangumi.airDate ? null : this.bangumi.airDate;
+        }
+        const date = value instanceof Date ? value : new Date(value);
+        return Number.isNaN(date.valueOf()) ? null : date.toISOString();
     }
 
     private replaceBangumi(bangumi: BangumiAdminEntity): void {

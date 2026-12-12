@@ -1,6 +1,8 @@
+import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { DARK_THEME, DarkThemeService, UIToast } from '@irohalab/deneb-ui';
+import { DARK_THEME, DarkThemeService, UIDialog, UIToast } from '@irohalab/deneb-ui';
 import { of } from 'rxjs';
+import { Account } from '../../../entity/Account';
 import { BangumiAdminEntity } from '../../../entity/admin/BangumiAdminEntity';
 import { AdminService } from '../../admin.service';
 import { BangumiOverviewComponent } from './bangumi-overview.component';
@@ -131,5 +133,73 @@ describe('BangumiOverviewComponent', () => {
     expect(component.bangumi).toBe(refreshedBangumi);
     expect(bangumiChange).toHaveBeenCalledOnceWith(refreshedBangumi);
     expect(toastShow).toHaveBeenCalledWith('已从上游同步');
+  });
+
+  it('enables Save when changing maintainer even if optional metadata is blank', async () => {
+    const admin1 = {id: '1', uid: 'admin-1', nickName: 'Admin One'} as Account;
+    const admin2 = {id: '2', uid: 'admin-2', nickName: 'Admin Two'} as Account;
+    const sparseBangumi = {
+      ...bangumi,
+      nameCn: '',
+      summary: '',
+      airDate: null,
+      maintainedByUid: 'admin-1',
+      maintainedBy: admin1
+    } as unknown as BangumiAdminEntity;
+    const refreshedBangumi = {
+      ...sparseBangumi,
+      maintainedByUid: 'admin-2',
+      maintainedBy: admin2
+    } as BangumiAdminEntity;
+    adminService.updateBangumi.and.returnValue(of(null));
+    adminService.getBangumi.and.returnValue(of(refreshedBangumi));
+
+    await TestBed.configureTestingModule({
+      imports: [BangumiOverviewComponent],
+      providers: [
+        {provide: AdminService, useValue: adminService},
+        {provide: DarkThemeService, useValue: {themeChange: of(DARK_THEME)}},
+        {provide: UIToast, useValue: {makeText: () => ({show: toastShow})}},
+        {provide: UIDialog, useValue: {open: jasmine.createSpy('open')}}
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(BangumiOverviewComponent);
+    fixture.componentInstance.adminList = [admin1, admin2];
+    fixture.componentInstance.bangumi = sparseBangumi;
+    fixture.detectChanges();
+
+    const saveButton = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const select = fixture.nativeElement.querySelector('#bangumi-maintainer') as HTMLSelectElement;
+    expect(saveButton.disabled).toBeTrue();
+
+    select.value = 'admin-2';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(saveButton.disabled).toBeFalse();
+    saveButton.click();
+
+    const payload = adminService.updateBangumi.calls.mostRecent().args[0];
+    expect(payload.maintainedByUid).toBe('admin-2');
+    expect(payload.maintainedBy).toBe(admin2);
+    expect(payload.airDate).toBeNull();
+  });
+
+  it('sends null maintainedByUid when clearing maintainer back to System', () => {
+    const admin1 = {id: '1', uid: 'admin-1', nickName: 'Admin One'} as Account;
+    component.adminList = [admin1];
+    component.bangumi = {...bangumi, maintainedByUid: 'admin-1', maintainedBy: admin1} as BangumiAdminEntity;
+    const refreshedBangumi = {...bangumi, maintainedByUid: null, maintainedBy: null} as unknown as BangumiAdminEntity;
+    adminService.updateBangumi.and.returnValue(of(null));
+    adminService.getBangumi.and.returnValue(of(refreshedBangumi));
+
+    component.bangumiForm.get('maintainedByUid').setValue('');
+    component.bangumiForm.get('maintainedByUid').markAsDirty();
+    component.save();
+
+    const payload = adminService.updateBangumi.calls.mostRecent().args[0];
+    expect(payload.maintainedByUid).toBeNull();
+    expect(payload.maintainedBy).toBeNull();
   });
 });
