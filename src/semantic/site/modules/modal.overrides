@@ -1,0 +1,10 @@
+@media only screen and (min-width: @ultrawideMonitorBreakpoint) {
+    .ui.modal@{notFullscreen} {
+        width: 1040px;
+        margin: @widescreenMonitorMargin;
+    }
+    .ui.large.modal@{notFullscreen} {
+        width: 1280px;
+        margin: @widescreenMonitorMargin;
+    }
+}

@@ -1,0 +1,11 @@
+@widescreenMonitorWidth: 1440px;
+@widescreenMonitorGutter: auto;
+@widescreenMonitorGridWidth: e(%("calc(%d + %d)", @widescreenMonitorWidth, @gridGutterWidth));
+@widescreenMonitorRelaxedGridWidth: e(%("calc(%d + %d)", @widescreenMonitorWidth, @relaxedGridGutterWidth));
+@widescreenMonitorVeryRelaxedGridWidth: e(%("calc(%d + %d)", @widescreenMonitorWidth, @veryRelaxedGridGutterWidth));
+
+@ultrawideMonitorWidth: 1860px;
+@ultrawideMonitorGutter: auto;
+@ultrawideMonitorGridWidth: e(%("calc(%d + %d)", @ultrawideMonitorWidth, @gridGutterWidth));
+@ultrawideMonitorRelaxedGridWidth: e(%("calc(%d + %d)", @ultrawideMonitorWidth, @relaxedGridGutterWidth));
+@ultrawideMonitorVeryRelaxedGridWidth: e(%("calc(%d + %d)", @ultrawideMonitorWidth, @veryRelaxedGridGutterWidth));

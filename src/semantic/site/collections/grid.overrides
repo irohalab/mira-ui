@@ -1,0 +1,137 @@
+/* Ultrawide column widths and responsive column-count modifiers */
+@media only screen and (min-width: @widescreenMonitorBreakpoint) {
+    .ui.widescreen-three.column.grid > .row > .column,
+    .ui.widescreen-three.column.grid > .column:not(.row) {
+        width: @threeColumn;
+    }
+    .ui.widescreen-four.column.grid > .row > .column,
+    .ui.widescreen-four.column.grid > .column:not(.row) {
+        width: @fourColumn;
+    }
+    .ui.widescreen-ten.column.grid > .row > .column,
+    .ui.widescreen-ten.column.grid > .column:not(.row) {
+        width: @tenColumn;
+    }
+}
+
+@media only screen and (min-width: @ultrawideMonitorBreakpoint) {
+    .ui.ultrawide-four.column.grid > .row > .column,
+    .ui.ultrawide-four.column.grid > .column:not(.row) {
+        width: @fourColumn;
+    }
+    .ui.ultrawide-five.column.grid > .row > .column,
+    .ui.ultrawide-five.column.grid > .column:not(.row) {
+        width: @fiveColumn;
+    }
+    .ui.ultrawide-twelve.column.grid > .row > .column,
+    .ui.ultrawide-twelve.column.grid > .column:not(.row) {
+        width: @twelveColumn;
+    }
+
+    .ui.grid > .row > [class*="one wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="one wide ultrawide"].column,
+    .ui.grid > [class*="one wide ultrawide"].column,
+    .ui.column.grid > [class*="one wide ultrawide"].column {
+        width: @oneWide !important;
+    }
+    .ui.grid > .row > [class*="two wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="two wide ultrawide"].column,
+    .ui.grid > [class*="two wide ultrawide"].column,
+    .ui.column.grid > [class*="two wide ultrawide"].column {
+        width: @twoWide !important;
+    }
+    .ui.grid > .row > [class*="three wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="three wide ultrawide"].column,
+    .ui.grid > [class*="three wide ultrawide"].column,
+    .ui.column.grid > [class*="three wide ultrawide"].column {
+        width: @threeWide !important;
+    }
+    .ui.grid > .row > [class*="four wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="four wide ultrawide"].column,
+    .ui.grid > [class*="four wide ultrawide"].column,
+    .ui.column.grid > [class*="four wide ultrawide"].column {
+        width: @fourWide !important;
+    }
+    .ui.grid > .row > [class*="five wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="five wide ultrawide"].column,
+    .ui.grid > [class*="five wide ultrawide"].column,
+    .ui.column.grid > [class*="five wide ultrawide"].column {
+        width: @fiveWide !important;
+    }
+    .ui.grid > .row > [class*="six wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="six wide ultrawide"].column,
+    .ui.grid > [class*="six wide ultrawide"].column,
+    .ui.column.grid > [class*="six wide ultrawide"].column {
+        width: @sixWide !important;
+    }
+    .ui.grid > .row > [class*="seven wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="seven wide ultrawide"].column,
+    .ui.grid > [class*="seven wide ultrawide"].column,
+    .ui.column.grid > [class*="seven wide ultrawide"].column {
+        width: @sevenWide !important;
+    }
+    .ui.grid > .row > [class*="eight wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="eight wide ultrawide"].column,
+    .ui.grid > [class*="eight wide ultrawide"].column,
+    .ui.column.grid > [class*="eight wide ultrawide"].column {
+        width: @eightWide !important;
+    }
+    .ui.grid > .row > [class*="nine wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="nine wide ultrawide"].column,
+    .ui.grid > [class*="nine wide ultrawide"].column,
+    .ui.column.grid > [class*="nine wide ultrawide"].column {
+        width: @nineWide !important;
+    }
+    .ui.grid > .row > [class*="ten wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="ten wide ultrawide"].column,
+    .ui.grid > [class*="ten wide ultrawide"].column,
+    .ui.column.grid > [class*="ten wide ultrawide"].column {
+        width: @tenWide !important;
+    }
+    .ui.grid > .row > [class*="eleven wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="eleven wide ultrawide"].column,
+    .ui.grid > [class*="eleven wide ultrawide"].column,
+    .ui.column.grid > [class*="eleven wide ultrawide"].column {
+        width: @elevenWide !important;
+    }
+    .ui.grid > .row > [class*="twelve wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="twelve wide ultrawide"].column,
+    .ui.grid > [class*="twelve wide ultrawide"].column,
+    .ui.column.grid > [class*="twelve wide ultrawide"].column {
+        width: @twelveWide !important;
+    }
+    .ui.grid > .row > [class*="thirteen wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="thirteen wide ultrawide"].column,
+    .ui.grid > [class*="thirteen wide ultrawide"].column,
+    .ui.column.grid > [class*="thirteen wide ultrawide"].column {
+        width: @thirteenWide !important;
+    }
+    .ui.grid > .row > [class*="fourteen wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="fourteen wide ultrawide"].column,
+    .ui.grid > [class*="fourteen wide ultrawide"].column,
+    .ui.column.grid > [class*="fourteen wide ultrawide"].column {
+        width: @fourteenWide !important;
+    }
+    .ui.grid > .row > [class*="fifteen wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="fifteen wide ultrawide"].column,
+    .ui.grid > [class*="fifteen wide ultrawide"].column,
+    .ui.column.grid > [class*="fifteen wide ultrawide"].column {
+        width: @fifteenWide !important;
+    }
+    .ui.grid > .row > [class*="sixteen wide ultrawide"].column,
+    .ui.grid > .column.row > [class*="sixteen wide ultrawide"].column,
+    .ui.grid > [class*="sixteen wide ultrawide"].column,
+    .ui.column.grid > [class*="sixteen wide ultrawide"].column {
+        width: @sixteenWide !important;
+    }
+}
+
+/* Ultrawide Only Visibility */
+@media only screen and (max-width: @largestWidescreenMonitor) {
+    .ui.ui.ui[class*="ultrawide only"].grid:not(.mobile),
+    .ui.ui.ui.grid > [class*="ultrawide only"].row:not(.mobile),
+    .ui.ui.ui.grid > [class*="ultrawide only"].column:not(.mobile),
+    .ui.ui.ui.grid > .row > [class*="ultrawide only"].column:not(.mobile) {
+        display: none !important;
+    }
+}

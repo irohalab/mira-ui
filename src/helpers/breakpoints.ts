@@ -1,0 +1,2 @@
+export const WIDESCREEN_BREAKPOINT = 1800;
+export const ULTRAWIDE_BREAKPOINT = 2400;

@@ -1,0 +1,12 @@
+@import "variation.variables";
+
+@supportIE: false;
+@imagePath: "../../../themes/default/assets/images";
+@fontPath: "../../../themes/default/assets/fonts";
+
+/* Widescreen starts at 1800px so maximized browsers on Ubuntu 4K@200% (1920px minus dock) match */
+@widescreenMonitorBreakpoint: 1800px;
+
+/* 6th tier for 2K / Windows 4K@150% (2560px+) */
+@ultrawideMonitorBreakpoint: 2400px;
+@largestWidescreenMonitor: (@ultrawideMonitorBreakpoint - 0.02px);

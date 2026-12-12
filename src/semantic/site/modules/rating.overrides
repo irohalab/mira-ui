@@ -1,0 +1,22 @@
+/* Preserve Semantic UI 2.4 .ui.star.rating behavior (yellow star glyph on bare .icon) */
+.ui.star.rating .icon::before {
+    font-family: "icons";
+    content: "\f005";
+}
+.ui.star.rating .active.icon {
+    color: @colors[@yellow][light];
+    text-shadow:
+        0 -@shadowWidth 0 @colors[@yellow][color],
+        -@shadowWidth 0 0 @colors[@yellow][color],
+        0 @shadowWidth 0 @colors[@yellow][color],
+        @shadowWidth 0 0 @colors[@yellow][color];
+}
+.ui.star.rating .icon.selected,
+.ui.star.rating .icon.selected.active {
+    color: @colors[@yellow][lightHover];
+    text-shadow:
+        0 -@shadowWidth 0 @colors[@yellow][hover],
+        -@shadowWidth 0 0 @colors[@yellow][hover],
+        0 @shadowWidth 0 @colors[@yellow][hover],
+        @shadowWidth 0 0 @colors[@yellow][hover];
+}

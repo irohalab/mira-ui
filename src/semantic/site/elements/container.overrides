@@ -1,0 +1,52 @@
+/* Widescreen Monitor (1800px+) */
+@media only screen and (min-width: @widescreenMonitorBreakpoint) {
+    .ui.ui.ui.container@{notFluid} {
+        width: @widescreenMonitorWidth;
+        margin-left: @widescreenMonitorGutter;
+        margin-right: @widescreenMonitorGutter;
+    }
+    & when (@variationContainerGrid) or (@variationContainerRelaxed) {
+        .ui.ui.ui.grid.container {
+            width: @widescreenMonitorGridWidth;
+        }
+        & when (@variationContainerRelaxed) {
+            .ui.ui.ui.relaxed.grid.container {
+                width: @widescreenMonitorRelaxedGridWidth;
+            }
+            & when (@variationContainerVeryRelaxed) {
+                .ui.ui.ui.very.relaxed.grid.container {
+                    width: @widescreenMonitorVeryRelaxedGridWidth;
+                }
+            }
+        }
+    }
+}
+
+/* Ultrawide Monitor (2400px+) */
+@media only screen and (min-width: @ultrawideMonitorBreakpoint) {
+    .ui.ui.ui.container@{notFluid} {
+        width: @ultrawideMonitorWidth;
+        margin-left: @ultrawideMonitorGutter;
+        margin-right: @ultrawideMonitorGutter;
+    }
+    & when (@variationContainerGrid) or (@variationContainerRelaxed) {
+        .ui.ui.ui.grid.container {
+            width: @ultrawideMonitorGridWidth;
+        }
+        & when (@variationContainerRelaxed) {
+            .ui.ui.ui.relaxed.grid.container {
+                width: @ultrawideMonitorRelaxedGridWidth;
+            }
+            & when (@variationContainerVeryRelaxed) {
+                .ui.ui.ui.very.relaxed.grid.container {
+                    width: @ultrawideMonitorVeryRelaxedGridWidth;
+                }
+            }
+        }
+    }
+}
+
+/* Narrow container cap for single-form settings pages */
+.ui.narrow.container {
+    max-width: @largeMonitorWidth;
+}

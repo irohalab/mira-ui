@@ -26,6 +26,13 @@
             ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "less",
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src/semantic/_resolve/depth",
+                "src/semantic",
+                "node_modules/fomantic-ui-less"
+              ]
+            },
             "assets": [
               "src/favicon.ico",
               "src/assets"
@@ -33,7 +40,7 @@
             "styles": [
               "src/assets/css/main.css",
               "src/styles.less",
-              "node_modules/@irohalab/semantic-ui/semantic.css",
+              "src/semantic/semantic.less",
               "node_modules/@angular/cdk/overlay-prebuilt.css"
             ],
             "scripts": [],
@@ -103,6 +110,13 @@
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
             "inlineStyleLanguage": "less",
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src/semantic/_resolve/depth",
+                "src/semantic",
+                "node_modules/fomantic-ui-less"
+              ]
+            },
             "assets": [
               "src/favicon.ico",
               "src/assets"

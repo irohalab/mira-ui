@@ -5,12 +5,126 @@
   .dark-dropdown();
   .dark-anchor-button();
   .dark-episode-info-container();
+  .dark-episode-sidebar-panel();
   .dark-theater-backdrop();
 }
 
 .loading-wrapper {
   position: static !important;
 }
+
+.play-episode-workspace {
+  display: block;
+  width: 100%;
+
+  @media only screen and (min-width: 1800px) {
+    &:not(.theater-mode) {
+      max-width: 1760px;
+      width: calc(100% - 3rem);
+      margin: 1.2rem auto 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      column-gap: 1.5rem;
+      align-items: start;
+
+      .theater-backdrop {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+        overflow: hidden;
+        border-radius: 6px;
+      }
+
+      .play-main-content {
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+      }
+
+      .comment-section {
+        grid-column: 1;
+        grid-row: 3;
+        min-width: 0;
+      }
+
+      .play-main-content .ui.container,
+      .comment-section .ui.container {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+
+      .episode-sidebar-panel {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        position: sticky;
+        top: 4.5rem;
+        max-height: calc(100vh - 5.5rem);
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 1rem 1rem 0.8rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+
+        .episode-sidebar-inner,
+        .episode-list-container {
+          width: 100% !important;
+          margin: 0 !important;
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          flex: 1 1 auto;
+        }
+
+        .episode-list-container > .ui.divider {
+          margin: 0.6rem 0;
+          flex: 0 0 auto;
+        }
+
+        .episode-scroll-body {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding: 0.2rem 0.2rem 0.4rem;
+        }
+
+        .episode-list-view.ui.grid {
+          margin: -0.35rem -0.5rem;
+          > .column {
+            width: 100% !important;
+            padding: 0.35rem 0.5rem;
+          }
+        }
+
+        .episode-grid-view.ui.grid {
+          margin: -0.35rem;
+          > .column {
+            width: 25% !important;
+            padding: 0.35rem;
+          }
+        }
+      }
+    }
+  }
+
+  @media only screen and (min-width: 2400px) {
+    &:not(.theater-mode) {
+      max-width: 2320px;
+      width: calc(100% - 4rem);
+      grid-template-columns: minmax(0, 1fr) 420px;
+      column-gap: 2rem;
+
+      .episode-sidebar-panel .episode-grid-view.ui.grid > .column {
+        width: 20% !important;
+      }
+    }
+  }
+}
+
 .theater-backdrop {
   display: flex;
   flex-direction: row;
@@ -62,11 +176,7 @@
   }
 
   .feedback-button {
-    //display: inline-block;
     margin-left: 2rem;
-    //padding: 0.3rem 0.5rem;
-    //cursor: pointer;
-    //color: #606060;
   }
 
   .bangumi-info {
@@ -80,12 +190,25 @@
       width: 25%;
       flex: 1 1 auto;
       display: inline-block;
+      @media only screen and (min-width: 1800px) {
+        flex: 0 0 240px;
+        width: 240px;
+      }
+      @media only screen and (min-width: 2400px) {
+        flex: 0 0 260px;
+        width: 260px;
+      }
     }
     .bangumi-basic-info {
       width: 75%;
       flex: 1 1 auto;
       display: inline-block;
       padding: 0 1rem 0 2.5rem;
+      @media only screen and (min-width: 1800px) {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+      }
 
       .bangumi-title {
         margin: 0;
@@ -155,43 +278,52 @@
       }
     }
   }
-  .episode-list-view, .episode-grid-view {
-    .episode-link {
-      display: block;
+}
+
+.episode-list-view, .episode-grid-view {
+  .episode-link {
+    display: block;
+    &.current-episode {
+      border-color: #2185d0 !important;
+      box-shadow: inset 3px 0 0 0 #2185d0;
+      font-weight: 600;
     }
   }
+}
 
-  .episode-grid-view {
-    .episode-link {
-      text-align: center;
+.episode-grid-view {
+  .episode-link {
+    text-align: center;
+    &.current-episode {
+      box-shadow: 0 0 0 1.5px #2185d0 inset;
     }
   }
+}
 
-  .episode-list-view {
-    .episode-link {
-      display: flex;
-      align-items: baseline;
-      .eps-no {
-        flex: 0 0 auto;
-        margin-right: 2em;
-        color: #a6a6a6;
-        font-weight: 600;
-      }
-      .eps-title {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
+.episode-list-view {
+  .episode-link {
+    display: flex;
+    align-items: baseline;
+    .eps-no {
+      flex: 0 0 auto;
+      margin-right: 1.2em;
+      color: #a6a6a6;
+      font-weight: 600;
+    }
+    .eps-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
+}
 
-  .episode-list-loading-wrapper {
-    position: relative;
-    width: 100%;
-    height: 8rem;
-  }
+.episode-list-loading-wrapper {
+  position: relative;
+  width: 100%;
+  height: 8rem;
 }
 
 .comment-section {
@@ -201,12 +333,22 @@
 .episode-list-container {
   position: relative;
   margin-top: 2rem;
+
+  .episode-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    > h4 {
+      margin: 0;
+    }
+  }
+
   .episode-layout-button-groups {
-    position: absolute;
-    right: 0.4rem;
-    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
     > .sort-button {
-      margin-right: 1.5em;
+      margin-right: 0.6em;
     }
     > .layout-button {
       display: inline-block;

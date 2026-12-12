@@ -146,6 +146,10 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     @HostBinding('class.float-play')
     isFloatPlay: boolean;
 
+    isTheaterMode = false;
+    private _containerResizeObserver: ResizeObserver | null = null;
+    private _lastObservedContainerWidth = 0;
+
     mediaUrl: string;
     mediaType: string;
     loadingSource = false;
@@ -386,6 +390,38 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
         this.fullscreenAPI.toggleFullscreen();
     }
 
+    toggleTheaterMode(): void {
+        this.isTheaterMode = !this.isTheaterMode;
+        this._persistStorage.setItem(CorePlayer.THEATER_MODE, String(this.isTheaterMode));
+    }
+
+    observeContainer(containerElement: HTMLElement | null): void {
+        if (this._containerResizeObserver) {
+            this._containerResizeObserver.disconnect();
+            this._containerResizeObserver = null;
+        }
+        this._lastObservedContainerWidth = 0;
+        if (containerElement && typeof ResizeObserver !== 'undefined') {
+            this._containerResizeObserver = new ResizeObserver((entries) => {
+                if (this.isPortrait || this.isFloatPlay) {
+                    return;
+                }
+                const entry = entries[0];
+                if (!entry) {
+                    return;
+                }
+                const width = Math.round(entry.contentRect.width);
+                if (width > 0 && width !== this._lastObservedContainerWidth) {
+                    this._lastObservedContainerWidth = width;
+                    if (this._viewInitialized && this.videoFile && this.videoFile.resolutionW && this.videoFile.resolutionH) {
+                        this.togglePlayerDimension(this.videoPlayerRef.nativeElement as HTMLElement);
+                    }
+                }
+            });
+            this._containerResizeObserver.observe(containerElement);
+        }
+    }
+
     toggleFloatPlay(): void {
         this.isFloatPlay = !this.isFloatPlay;
         const hostElement = this.videoPlayerRef.nativeElement as HTMLElement;
@@ -490,6 +526,18 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     }
 
     ngOnInit(): void {
+        this.isTheaterMode = this._persistStorage.getItem(CorePlayer.THEATER_MODE, 'false') === 'true';
+        this._subscription.add(
+            this._persistStorage.subscribe(CorePlayer.THEATER_MODE)
+                .subscribe((val) => {
+                    this.isTheaterMode = val === 'true';
+                    if (this._viewInitialized && this.videoFile && this.videoFile.resolutionW && this.videoFile.resolutionH) {
+                        setTimeout(() => {
+                            this.togglePlayerDimension(this.videoPlayerRef.nativeElement as HTMLElement);
+                        });
+                    }
+                })
+        );
         if (VideoPlayerHelpers.isMobileDevice()) {
             // TODO: for mobile device, should init a touch controls
             this.controlContainer.createComponent(VideoTouchControls, {injector: this.controlContainer.injector});
@@ -530,6 +578,10 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
                     this.togglePlayerDimension(hostElement);
                 })
         );
+
+        if (hostElement.parentElement && hostElement.parentElement.classList.contains('theater-backdrop')) {
+            this.observeContainer(hostElement.parentElement);
+        }
 
         if (this.videoFile && this.videoFile.resolutionW && this.videoFile.resolutionH) {
             this.togglePlayerDimension(hostElement);
@@ -639,6 +691,7 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     }
 
     ngOnDestroy(): void {
+        this.observeContainer(null);
         this._subscription.unsubscribe();
         this._videoCapture.unregisterVideoElement();
         this.shortcuts.destroy();
@@ -688,26 +741,35 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     private measurePlayerSize(): {width: number, height: number} {
         let viewportWidth = document.documentElement.clientWidth;
         let viewportHeight = document.documentElement.clientHeight;
+        let hostElement = this.videoPlayerRef?.nativeElement as HTMLElement | undefined;
+        let parentElement = hostElement?.parentElement;
+        let availableWidth = viewportWidth;
+        if (!this.isFloatPlay && !this.isPortrait && parentElement && parentElement.classList.contains('theater-backdrop')) {
+            let containerWidth = parentElement.clientWidth;
+            if (containerWidth > 0) {
+                availableWidth = Math.min(viewportWidth, containerWidth);
+            }
+        }
         let videoWidth = this.videoFile.resolutionW;
         let videoHeight = this.videoFile.resolutionH;
         // space below the video
         const preserveHeight = 129;
         const navbarHeight = 50;
         // y + 109 <= viewportHeight
-        // x <= viewportWidth
+        // x <= availableWidth
         // x / y = videoWidth / videoHeight
         let playerWidth, playerHeight;
-        let theaterHeight = viewportHeight - navbarHeight - preserveHeight;
-        let theaterSpaceRatio = viewportWidth / theaterHeight;
+        let theaterHeight = Math.max(240, viewportHeight - navbarHeight - preserveHeight);
+        let theaterSpaceRatio = availableWidth / theaterHeight;
         let videoRatio = videoWidth / videoHeight;
         if (theaterSpaceRatio > videoRatio) {
             playerHeight = theaterHeight;
             playerWidth = videoRatio * playerHeight;
         } else {
-            playerWidth = viewportWidth;
+            playerWidth = availableWidth;
             playerHeight = playerWidth / videoRatio;
         }
-        return {width: playerWidth, height: playerHeight};
+        return {width: Math.round(playerWidth), height: Math.round(playerHeight)};
     }
 
     private togglePlayerDimension(hostElement: HTMLElement): void {

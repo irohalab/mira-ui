@@ -4,9 +4,11 @@
   </div>
   @if (!isLoading && !!watchProgressList && watchProgressList.length > 0) {
     <div class="history-list">
-      @for (watchProgress of watchProgressList; track watchProgress) {
-        <history-card [watchProgress]="watchProgress"></history-card>
-      }
+      <div class="history-cards-grid">
+        @for (watchProgress of watchProgressList; track watchProgress) {
+          <history-card [watchProgress]="watchProgress"></history-card>
+        }
+      </div>
       @if (total > countPerPage) {
         <div class="pagination-container">
           <ui-pagination [currentPage]="currentPage" [total]="total" [countPerPage]="countPerPage" [max]="5" (pageChange)="getHistoryList($event)"></ui-pagination>

@@ -1,6 +1,7 @@
 import { animate, keyframes, state, style, transition, trigger, AnimationEvent } from '@angular/animations';
 import {
     AfterViewInit,
+    ChangeDetectorRef,
     Component,
     ElementRef,
     Injector,
@@ -30,6 +31,7 @@ import { VideoTimeIndicator } from './time-indicator/time-indicator.component';
 import { VideoPlayerHelpButton } from './help-button/help-button.component';
 import { VideoPlayerConfigButton } from './config-button/config-button.component';
 import { VideoCaptureButton } from './capture-button/capture-button.component';
+import { VideoTheaterButton } from './theater-button/theater-button.component';
 import { VideoFullscreenButton } from './fullscreen-button/fullscreen-button.component';
 import { VIDEO_CONTROL_HOST, VideoControlHost } from './control-host';
 
@@ -71,13 +73,25 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from './control-host';
         '[class.hide-cursor]': '!showControls'
     },
     providers: [{provide: VIDEO_CONTROL_HOST, useExisting: forwardRef(() => VideoControls)}],
-    imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoFullscreenButton]
+    imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoTheaterButton, VideoFullscreenButton]
 })
 export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoControlHost {
     private _subscription = new Subscription();
     private _motion = new Subject();
     private _videoPlayer: VideoPlayer;
     private _preventHide = false;
+    private _hasFocusWithin = false;
+
+    private get shouldPreventHide(): boolean {
+        return this._preventHide || this._hasFocusWithin;
+    }
+
+    private _setShowControls(show: boolean): void {
+        if (this.showControls !== show) {
+            this.showControls = show;
+            this._changeDetector.markForCheck();
+        }
+    }
 
     showControls = true;
     readonly configPopoverPlacement = 'top' as const;
@@ -103,11 +117,43 @@ export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoCon
         return this.showControls ? 'in' : 'out';
     }
 
+    get isTheaterMode(): boolean {
+        return this._videoPlayer ? this._videoPlayer.isTheaterMode : false;
+    }
+
+    get isFullscreen(): boolean {
+        return this._videoPlayer ? !!this._videoPlayer.isFullscreen : false;
+    }
+
+    onToggleTheater(): void {
+        if (this._videoPlayer) {
+            this._videoPlayer.toggleTheaterMode();
+        }
+    }
+
+    onControlFocusChange(focused: boolean): void {
+        const hostElement = this._hostRef?.nativeElement as HTMLElement | undefined;
+        this._hasFocusWithin = focused || !!(
+            hostElement
+            && typeof document !== 'undefined'
+            && document.activeElement
+            && hostElement.contains(document.activeElement)
+            && document.activeElement !== hostElement
+        );
+        if (this._hasFocusWithin) {
+            this._setShowControls(true);
+            this.onMotion();
+        } else if (!this._preventHide) {
+            this.onMotion();
+        }
+    }
+
     @ViewChild('controlWrapper', {read: ViewContainerRef, static: false}) controlWrapper: ViewContainerRef;
 
     constructor(@Self() private _hostRef: ElementRef,
                 private _injector: Injector,
-                private _persistStorage: PersistStorage) {
+                private _persistStorage: PersistStorage,
+                private _changeDetector: ChangeDetectorRef) {
     }
 
     onClickVideo(event: Event) {
@@ -139,7 +185,7 @@ export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoCon
 
     keepShow(keep: boolean) {
         this._preventHide = keep;
-        this.showControls = keep;
+        this._setShowControls(keep || this._hasFocusWithin);
     }
 
     ngOnInit(): void {
@@ -172,20 +218,38 @@ export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoCon
                 .subscribe((event: MouseEvent) => event.preventDefault())
         );
         this._subscription.add(
+            observableFromEvent<FocusEvent>(hostElement, 'focusin')
+                .subscribe(() => {
+                    this._hasFocusWithin = true;
+                    this._setShowControls(true);
+                    this.onMotion();
+                })
+        );
+        this._subscription.add(
+            observableFromEvent<FocusEvent>(hostElement, 'focusout')
+                .subscribe((event: FocusEvent) => {
+                    const nextFocused = event.relatedTarget as Node | null;
+                    this._hasFocusWithin = !!(nextFocused && hostElement.contains(nextFocused));
+                    if (!this.shouldPreventHide) {
+                        this.onMotion();
+                    }
+                })
+        );
+        this._subscription.add(
             observableFromEvent<MouseEvent>(hostElement, 'mouseenter').pipe(
-                filter(() => !this._preventHide))
+                filter(() => !this.shouldPreventHide))
                 .subscribe(
                     () => {
-                        this.showControls = true;
+                        this._setShowControls(true);
                     }
                 )
         );
         this._subscription.add(
             observableFromEvent(hostElement, 'mouseleave').pipe(
-                filter(() => !this._preventHide))
+                filter(() => !this.shouldPreventHide))
                 .subscribe(
                     () => {
-                        this.showControls = false;
+                        this._setShowControls(false);
                     }
                 )
         );
@@ -199,14 +263,14 @@ export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoCon
                     tap(() => {
                         },
                         () => {
-                            if (!this._preventHide) {
-                                this.showControls = false;
+                            if (!this.shouldPreventHide) {
+                                this._setShowControls(false);
                             }
                         }),
                     retry(),)
                 .subscribe(
                     () => {
-                        this.showControls = true;
+                        this._setShowControls(true);
                     }
                 )
         );
