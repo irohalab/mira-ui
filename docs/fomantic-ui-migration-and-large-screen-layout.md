@@ -1,10 +1,9 @@
 # Fomantic-UI Migration & Large-Screen Responsive Layout Guide
 
-This document captures the architecture, LESS build configuration, pitfalls, and
-responsive layout patterns from migrating `mira-ui` off `@irohalab/semantic-ui`
-(`2.4.1`) onto `fomantic-ui-less` (`2.9.4`) with custom `widescreen` and
-`ultrawide` breakpoints. Use it as a blueprint when migrating sibling Angular
-projects such as `mira-identity-provider`.
+This document records the architectural decisions, LESS build configuration,
+technical pitfalls, and responsive layout design from migrating `mira-ui` off
+`@irohalab/semantic-ui` (`2.4.1`) onto `fomantic-ui-less` (`2.9.4`) with custom
+`widescreen` and `ultrawide` breakpoints.
 
 ---
 
@@ -203,10 +202,9 @@ imports the default `variation.variables`) and then loads
 ## 5. Key Layout Refactor Patterns & Takeaways
 
 ### 1. Cap Cover / Poster Column Widths on Detail Pages
-In both `mira-ui` (`width: 30%` / `25%`) and `mira-identity-provider`
-(`grid-template-columns: 25% 1fr` on `item-detail`), percentage-based poster
-columns look fine inside `1127px` (`~280–338px`), **but balloon to `465–558px`
-wide (`~650–785px` tall)** inside an `1860px` container.
+Percentage-based poster columns (`width: 30%` / `25%`) look proportional inside
+an `1127px` container (`~280–338px`), **but balloon to `465–558px` wide
+(`~650–785px` tall)** inside an `1860px` container.
 - **Pattern**: At `>= 1800px`, cap poster columns to a fixed track
   (`240–320px`, e.g. `flex: 0 0 300px` or `grid-template-columns: 300px minmax(0, 1fr)`)
   so all extra horizontal width flows into metadata, tabs, character grids, and
@@ -251,22 +249,3 @@ would detach the player on resize.
 - Avoid importing parent components at runtime inside standalone child control
   buttons (pass state via `@Input()` / `@Output()` or an `InjectionToken`) to
   prevent Angular `NG0919` ESM circular-dependency errors in tests and builds.
-
----
-
-## 6. Quick Checklist When Migrating `mira-identity-provider`
-
-1. `npm uninstall @irohalab/semantic-ui && npm install --save-dev fomantic-ui-less@^2.9.4`.
-2. Copy `src/semantic/` (only importing the ~12 modules `mira-identity-provider`
-   uses: `reset`, `site`, `button`, `container`, `divider`, `header`, `icon`,
-   `image`, `input`, `label`, `list`, `loader`, `segment`, `form`, `grid`,
-   `menu`, `message`, `card`, `dropdown`, `transition`) and add the three
-   `stylePreprocessorOptions.includePaths` entries in `angular.json` (works for
-   both browser and SSR builds).
-3. Audit any component putting fixed `width` on a `.ui.container` element and
-   add `max-width` (or `.ui.narrow.container`).
-4. On `item-detail.component.less`, cap `grid-template-columns: 25% 1fr` to a
-   fixed max cover width (`e.g. minmax(0, 280px) 1fr` at `>= 1800px`).
-5. Add `widescreen-eight` / `ultrawide-ten` (or `widescreen-seven` /
-   `ultrawide-nine`, accounting for `mira-identity-provider`'s `180px` sidebar)
-   to `.ui.six.doubling.cards` on Home, Favorites, and Search Results.
