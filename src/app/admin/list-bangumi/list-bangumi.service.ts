@@ -7,6 +7,6 @@ export class ListBangumiService {
     scrollPosition: number;
     orderBy: string = 'createTime';
     sort: string = 'desc';
-    type: number = 0;
+    type: string = 'anime';
     isMovie: boolean = false;
 }

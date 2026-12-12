@@ -9,7 +9,7 @@ export class BangumiAdminEntity {
     bgmId!: number;
     name!: string;
     nameCn!: string;
-    type!: number | string;
+    type!: string;
     eps!: number;
     summary!: string;
     properties!: ItemProperties;
