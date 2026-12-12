@@ -1,9 +1,20 @@
-import { Component, EventEmitter, HostBinding, HostListener, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, OnDestroy, Output } from '@angular/core';
 
 @Component({
     selector: 'video-theater-button',
     template: `
-        <span class="theater-icon-holder" [title]="isTheaterMode ? '退出剧场模式' : '剧场模式'">
+        <button
+            type="button"
+            class="theater-button"
+            [disabled]="isHidden"
+            [attr.aria-label]="buttonLabel"
+            [attr.aria-pressed]="isTheaterMode"
+            [title]="buttonLabel"
+            (click)="onClick($event)"
+            (keydown)="onKeyEvent($event)"
+            (keyup)="onKeyEvent($event)"
+            (focus)="onFocus()"
+            (blur)="onBlur()">
             @if (isTheaterMode) {
                 <svg viewBox="0 0 20 14" width="16" height="12" aria-hidden="true">
                     <rect x="1" y="1" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -14,7 +25,7 @@ import { Component, EventEmitter, HostBinding, HostListener, Input, Output } fro
                     <rect x="1" y="2" width="18" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
                 </svg>
             }
-        </span>
+        </button>
     `,
     styles: [`
         :host {
@@ -24,8 +35,6 @@ import { Component, EventEmitter, HostBinding, HostListener, Input, Output } fro
             flex: 0 0 auto;
             margin-left: 0.4rem;
             margin-right: 0.4rem;
-            padding: 0.4rem;
-            cursor: pointer;
             line-height: 1;
         }
         :host(.hidden) {
@@ -36,13 +45,34 @@ import { Component, EventEmitter, HostBinding, HostListener, Input, Output } fro
                 display: none;
             }
         }
-        .theater-icon-holder {
+        .theater-button {
+            appearance: none;
+            -webkit-appearance: none;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
+            padding: 0.4rem;
+            margin: 0;
+            border: none;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .theater-button:focus {
+            outline: none;
+        }
+        .theater-button:focus-visible {
+            outline: 2px solid #54c8ff;
+            outline-offset: 2px;
+            border-radius: 3px;
         }
     `]
 })
-export class VideoTheaterButton {
+export class VideoTheaterButton implements OnDestroy {
+    private _isHidden = false;
+    private _isFocused = false;
 
     @Input()
     controlVisibleState: boolean;
@@ -52,18 +82,59 @@ export class VideoTheaterButton {
 
     @Input()
     @HostBinding('class.hidden')
-    isHidden = false;
+    get isHidden(): boolean {
+        return this._isHidden;
+    }
+    set isHidden(value: boolean) {
+        this._isHidden = value;
+        if (value && this._isFocused) {
+            this._isFocused = false;
+            this.focusChange.emit(false);
+        }
+    }
 
     @Output()
     toggleTheater = new EventEmitter<void>();
 
-    @HostListener('click', ['$event'])
-    onClick(event: Event) {
-        event.preventDefault();
+    @Output()
+    focusChange = new EventEmitter<boolean>();
+
+    get buttonLabel(): string {
+        return this.isTheaterMode ? '退出剧场模式' : '剧场模式';
+    }
+
+    onClick(event: Event): void {
         event.stopPropagation();
-        if (!this.controlVisibleState) {
+        if (this.isHidden || (!this.controlVisibleState && !this._isFocused)) {
             return;
         }
         this.toggleTheater.emit();
+    }
+
+    onKeyEvent(event: KeyboardEvent): void {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.stopPropagation();
+        }
+    }
+
+    onFocus(): void {
+        if (!this._isFocused) {
+            this._isFocused = true;
+            this.focusChange.emit(true);
+        }
+    }
+
+    onBlur(): void {
+        if (this._isFocused) {
+            this._isFocused = false;
+            this.focusChange.emit(false);
+        }
+    }
+
+    ngOnDestroy(): void {
+        if (this._isFocused) {
+            this._isFocused = false;
+            this.focusChange.emit(false);
+        }
     }
 }

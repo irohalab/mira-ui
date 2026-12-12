@@ -106,6 +106,11 @@ export class VideoPlayerService {
                          nextEpisode: Episode,
                          videoFile: VideoFile): void {
         this.isPortrait = VideoPlayerHelpers.isPortrait();
+        if (container && !this.isPortrait) {
+            const containerElement = container.nativeElement as HTMLElement;
+            containerElement.style.removeProperty('width');
+            containerElement.style.removeProperty('height');
+        }
         const lastContainer = this._currentViewContainer;
         this._currentViewContainer = container;
         const sameVideoFile = this._episode
@@ -120,6 +125,8 @@ export class VideoPlayerService {
         if (!this._videoPlayerComponentRef) {
             this._createNewPlayer(startPosition);
             playerCreated = true;
+        } else {
+            this._videoPlayerComponentRef.instance.isPortrait = this.isPortrait;
         }
         if (this._videoPlayerComponentRef.instance.isFloatPlay) {
             if (lastContainer !== container) {

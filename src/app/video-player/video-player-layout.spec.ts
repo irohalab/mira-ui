@@ -6,6 +6,7 @@ import { Bangumi, Episode } from '../entity';
 import { VideoFile } from '../entity/video-file';
 import { PersistStorage } from '../user-service';
 import { VideoTheaterButton } from './controls/theater-button/theater-button.component';
+import { CONTROL_FADE_OUT_TIME } from './core/helpers';
 import { CorePlayer } from './core/settings';
 import { VideoCapture } from './core/video-capture.service';
 import { VideoPlayer } from './video-player.component';
@@ -105,7 +106,24 @@ describe('VideoPlayer cinema layout and theater mode', () => {
         document.body.removeChild(backdrop);
     }));
 
-    it('toggles theater mode from VideoTheaterButton in controls only when controls are visible', () => {
+    it('allows portrait player to expand after shrinking when backdrop mirrors measured width', () => {
+        const backdrop = document.createElement('div');
+        backdrop.className = 'theater-backdrop';
+        const hostEl = fixture.nativeElement as HTMLElement;
+        backdrop.appendChild(hostEl);
+        document.body.appendChild(backdrop);
+
+        let viewportWidth = 360;
+        spyOnProperty(document.documentElement, 'clientWidth', 'get').and.callFake(() => viewportWidth);
+        spyOnProperty(document.documentElement, 'clientHeight', 'get').and.returnValue(800);
+
+        const sub = player.onPlayerDimensionChanged.subscribe(([w, h]) => {
+            if (player.isPortrait) {
+                backdrop.style.width = `${w}px`;
+                backdrop.style.height = `${h}px`;
+            }
+        });
+
         const episode = Object.assign(new Episode(), { id: 'ep-1', episodeNo: 1 });
         const bangumi = Object.assign(new Bangumi(), { id: 'bgm-1', name: 'Test', nameCn: '测试' });
         const nextEpisode = Object.assign(new Episode(), { id: 'ep-2', episodeNo: 2 });
@@ -119,12 +137,83 @@ describe('VideoPlayer cinema layout and theater mode', () => {
         });
         player.setData(episode, bangumi, nextEpisode, videoFile, 0);
         fixture.detectChanges();
-        const theaterBtnEl = fixture.nativeElement.querySelector('video-theater-button') as HTMLElement;
-        expect(theaterBtnEl).toBeTruthy();
 
-        theaterBtnEl.click();
+        expect(player.isPortrait).toBeTrue();
+        expect(player.playerMeasuredWidth).toBe(360);
+        expect(backdrop.style.width).toBe('360px');
+
+        viewportWidth = 320;
+        window.dispatchEvent(new Event('resize'));
+        expect(player.playerMeasuredWidth).toBe(320);
+        expect(backdrop.style.width).toBe('320px');
+
+        viewportWidth = 400;
+        window.dispatchEvent(new Event('resize'));
+        expect(player.playerMeasuredWidth).toBe(400);
+        expect(backdrop.style.width).toBe('400px');
+
+        sub.unsubscribe();
+        document.body.removeChild(backdrop);
+    });
+
+    it('exposes native button aria-pressed semantics and keeps controls active during keyboard focus', fakeAsync(() => {
+        const hostEl = fixture.nativeElement as HTMLElement;
+        document.body.appendChild(hostEl);
+
+        const episode = Object.assign(new Episode(), { id: 'ep-1', episodeNo: 1 });
+        const bangumi = Object.assign(new Bangumi(), { id: 'bgm-1', name: 'Test', nameCn: '测试' });
+        const nextEpisode = Object.assign(new Episode(), { id: 'ep-2', episodeNo: 2 });
+        const videoFile = Object.assign(new VideoFile(), {
+            id: 'vf-1',
+            episode: episode,
+            url: 'https://example.com/ep1.mp4',
+            resolutionW: 1920,
+            resolutionH: 1080,
+            duration: 1440
+        });
+        player.setData(episode, bangumi, nextEpisode, videoFile, 0);
+        fixture.detectChanges();
+
+        const controlsEl = hostEl.querySelector('video-controls') as HTMLElement;
+        const theaterHostEl = hostEl.querySelector('video-theater-button') as HTMLElement;
+        theaterHostEl.style.display = 'inline-flex';
+        const nativeBtn = theaterHostEl.querySelector('button.theater-button') as HTMLButtonElement;
+        expect(nativeBtn).toBeTruthy();
+        expect(nativeBtn.getAttribute('aria-pressed')).toBe('false');
+        expect(nativeBtn.getAttribute('aria-label')).toBe('剧场模式');
+
+        // Auto-hide controls via inactivity timeout
+        tick(CONTROL_FADE_OUT_TIME + 50);
+        fixture.detectChanges();
+        expect(controlsEl.classList.contains('hide-cursor')).toBeTrue();
+
+        // Focusing the native button reveals controls, prevents auto-hide, and allows activation
+        nativeBtn.focus();
+        fixture.detectChanges();
+        expect(controlsEl.classList.contains('hide-cursor')).toBeFalse();
+
+        tick(CONTROL_FADE_OUT_TIME + 50);
+        controlsEl.dispatchEvent(new MouseEvent('mouseleave'));
+        fixture.detectChanges();
+        expect(controlsEl.classList.contains('hide-cursor')).toBeFalse();
+
+        const enterKeyDown = new KeyboardEvent('keydown', { key: 'Enter', which: 13, keyCode: 13, bubbles: true });
+        const enterKeyUp = new KeyboardEvent('keyup', { key: 'Enter', which: 13, keyCode: 13, bubbles: true });
+        nativeBtn.dispatchEvent(enterKeyDown);
+        nativeBtn.dispatchEvent(enterKeyUp);
+        nativeBtn.click();
+        fixture.detectChanges();
+
         expect(player.isTheaterMode).toBeTrue();
         expect(storageMap.get(CorePlayer.THEATER_MODE)).toBe('true');
+        expect(nativeBtn.getAttribute('aria-pressed')).toBe('true');
+        expect(nativeBtn.getAttribute('aria-label')).toBe('退出剧场模式');
+
+        // Blurring allows auto-hide to resume, and unfocused clicks while hidden remain blocked
+        nativeBtn.blur();
+        tick(CONTROL_FADE_OUT_TIME + 50);
+        fixture.detectChanges();
+        expect(controlsEl.classList.contains('hide-cursor')).toBeTrue();
 
         const buttonInstance = new VideoTheaterButton();
         let emitted = 0;
@@ -132,5 +221,7 @@ describe('VideoPlayer cinema layout and theater mode', () => {
         buttonInstance.controlVisibleState = false;
         buttonInstance.onClick(new MouseEvent('click'));
         expect(emitted).toBe(0);
-    });
+
+        document.body.removeChild(hostEl);
+    }));
 });

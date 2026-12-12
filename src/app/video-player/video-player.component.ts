@@ -403,6 +403,9 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
         this._lastObservedContainerWidth = 0;
         if (containerElement && typeof ResizeObserver !== 'undefined') {
             this._containerResizeObserver = new ResizeObserver((entries) => {
+                if (this.isPortrait || this.isFloatPlay) {
+                    return;
+                }
                 const entry = entries[0];
                 if (!entry) {
                     return;
@@ -741,7 +744,7 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
         let hostElement = this.videoPlayerRef?.nativeElement as HTMLElement | undefined;
         let parentElement = hostElement?.parentElement;
         let availableWidth = viewportWidth;
-        if (!this.isFloatPlay && parentElement && parentElement.classList.contains('theater-backdrop')) {
+        if (!this.isFloatPlay && !this.isPortrait && parentElement && parentElement.classList.contains('theater-backdrop')) {
             let containerWidth = parentElement.clientWidth;
             if (containerWidth > 0) {
                 availableWidth = Math.min(viewportWidth, containerWidth);
