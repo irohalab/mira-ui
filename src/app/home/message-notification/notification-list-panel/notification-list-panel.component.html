@@ -1,15 +1,56 @@
 <div class="message-notification-list-dropdown" [ngClass]="{'dark-theme': isDarkTheme}">
-  <h4 class="header-bar">
-    Notifications
-    <a class="anchor-button view-all-button" routerLink="/message" (click)="onClickViewAll()">View All</a>
-  </h4>
-  <div class="ui secondary pointer vertical compact menu">
-    @for (message of messageList; track message) {
-      <div class="item" [ngClass]="{unread: !message.read}" (click)="onClickMessage(message)">
-        <div class="message-content">{{message | messageContent:'text'}}</div>
-        <div class="date-time">{{message.createdTime}}</div>
-        <div class="unread-dot"></div>
+  @if (!selectedMessage) {
+    <div class="header-bar">
+      <span class="header-title">Notifications</span>
+      <a class="anchor-button view-all-button" routerLink="/message" (click)="onClickViewAll()">View All</a>
+    </div>
+    <div class="ui secondary vertical menu notification-list-menu">
+      @for (message of messageList; track message.id) {
+        <div class="item notification-item" [ngClass]="{unread: !message.read}" (click)="onClickMessage(message)">
+          <div class="unread-dot"></div>
+          <div class="message-title">{{message | messageContent:'title'}}</div>
+          <div class="message-abstract">{{message | messageContent:'abstract'}}</div>
+          <div class="date-time">{{formatDateTime(message.createdTime)}}</div>
+        </div>
+      } @empty {
+        <div class="empty-notifications">No notifications</div>
+      }
+    </div>
+  } @else {
+    <div class="header-bar stage-two-header">
+      <button type="button" class="anchor-button back-button" (click)="onBackToList()">
+        <i class="chevron left icon"></i>Back
+      </button>
+      <a class="anchor-button message-center-link"
+         [routerLink]="['/message']"
+         [queryParams]="{ id: selectedMessage.id }"
+         (click)="onClickViewInMessageCenter()">
+        View in Message Center
+      </a>
+    </div>
+    <div class="stage-two-body">
+      <div class="detail-header">
+        <div class="detail-title">{{selectedMessage | messageContent:'title'}}</div>
+        <div class="detail-date-time">{{formatDateTime(selectedMessage.createdTime)}}</div>
       </div>
-    }
-  </div>
+      <div class="detail-content-wrapper" [ngClass]="{'is-truncated': !showFullMessage && canShowMore}">
+        <div #detailContent
+             class="detail-content"
+             [ngClass]="{'truncated-height': !showFullMessage}"
+             [innerHTML]="selectedMessage | messageContent:'html'"
+             (click)="onDetailContentClick($event)">
+        </div>
+      </div>
+      @if (!showFullMessage && canShowMore) {
+        <div class="show-more-container">
+          <button type="button"
+                  class="ui tiny basic fluid button show-more-button"
+                  [ngClass]="{inverted: isDarkTheme}"
+                  (click)="onShowMore()">
+            Show more
+          </button>
+        </div>
+      }
+    </div>
+  }
 </div>
