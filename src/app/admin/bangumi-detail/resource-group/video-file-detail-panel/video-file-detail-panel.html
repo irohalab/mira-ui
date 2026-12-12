@@ -82,6 +82,60 @@
     </div>
   </header>
 
+  @if (!loading && !loadError && hasMultipleVideoFiles) {
+    <section class="video-file-switcher" aria-label="VideoFiles in this resource group">
+      <div class="switcher-meta">
+        <span class="ui mini yellow label">
+          <i class="copy outline icon" aria-hidden="true"></i>
+          {{scopedVideoFiles.length}} VideoFiles
+        </span>
+        <span class="switcher-hint">Multiple VideoFiles exist for this episode in this resource group.</span>
+      </div>
+      <div class="switcher-list" role="group" aria-label="Select VideoFile">
+        @for (item of scopedVideoFiles; track item.id; let idx = $index) {
+          @let isSelected = item.id === videoFile?.id;
+          @let statusMeta = videoFileStatusMeta(item.status);
+          @if (!isSelected && videoFileForm?.dirty) {
+            <button
+              type="button"
+              class="ui small basic button switcher-item"
+              [ngClass]="{inverted: isDarkTheme}"
+              aria-pressed="false"
+              [disabled]="saving || deleting || handlingConvert"
+              [title]="videoFileDisplayName(item) + ' (' + item.id + ')'"
+              confirmDialog
+              dialogTitle="Discard unsaved changes?"
+              dialogContent="Your VideoFile changes have not been saved."
+              (onConfirm)="selectVideoFile(item)">
+              <span class="ui empty circular label" [ngClass]="statusMeta.colorClass" [title]="statusMeta.label"></span>
+              <span class="switcher-index">#{{idx + 1}}</span>
+              <span class="switcher-name">{{videoFileDisplayName(item)}}</span>
+              @if (item.fileName?.trim() && item.label?.trim()) {
+                <span class="ui mini basic label switcher-tag" [ngClass]="{inverted: isDarkTheme}">{{item.label}}</span>
+              }
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="ui small button switcher-item"
+              [ngClass]="{primary: isSelected, basic: !isSelected, inverted: isDarkTheme && !isSelected}"
+              [attr.aria-pressed]="isSelected"
+              [disabled]="saving || deleting || handlingConvert"
+              [title]="videoFileDisplayName(item) + ' (' + item.id + ')'"
+              (click)="selectVideoFile(item)">
+              <span class="ui empty circular label" [ngClass]="statusMeta.colorClass" [title]="statusMeta.label"></span>
+              <span class="switcher-index">#{{idx + 1}}</span>
+              <span class="switcher-name">{{videoFileDisplayName(item)}}</span>
+              @if (item.fileName?.trim() && item.label?.trim()) {
+                <span class="ui mini basic label switcher-tag" [ngClass]="{inverted: isDarkTheme && !isSelected}">{{item.label}}</span>
+              }
+            </button>
+          }
+        }
+      </div>
+    </section>
+  }
+
   <nav class="ui secondary pointing menu panel-tabs" [ngClass]="{inverted: isDarkTheme}" role="tablist" aria-label="VideoFile sections">
     <button
       id="video-file-details-tab"

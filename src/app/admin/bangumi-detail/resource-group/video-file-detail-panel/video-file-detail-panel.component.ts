@@ -64,6 +64,7 @@ const LINKED_JOB_REFRESH_INTERVAL = 5000;
 })
 export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
     private subscription = new Subscription();
+    private linkedJobsSubscription?: Subscription;
     private jobPollingSubscription = new Subscription();
     private toastRef: UIToastRef<UIToastComponent>;
     private bangumiRules: VideoProcessRule[] = [];
@@ -93,6 +94,7 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
     isDarkTheme = false;
 
     activeTab: DetailTab = 'details';
+    scopedVideoFiles: VideoFileAdminEntity[] = [];
     videoFile?: VideoFileAdminEntity;
     videoFileForm?: FormGroup;
     videoProcessRule?: VideoProcessRule;
@@ -137,6 +139,10 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
 
     get isPersisted(): boolean {
         return !!this.videoFile?.id;
+    }
+
+    get hasMultipleVideoFiles(): boolean {
+        return this.scopedVideoFiles.length > 1;
     }
 
     get hasApplicableRule(): boolean {
@@ -189,10 +195,7 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
                 .subscribe({
                     next: ({videoFiles, rules}) => {
                         this.bangumiRules = rules;
-                        if (!this.videoFileId && videoFiles.length > 1) {
-                            this.loadError = `Expected one VideoFile for this episode and resource group, but found ${videoFiles.length}.`;
-                            return;
-                        }
+                        this.scopedVideoFiles = videoFiles;
                         this.videoFile = this.videoFileId
                             ? videoFiles.find(file => file.id === this.videoFileId)
                             : videoFiles[0];
@@ -213,12 +216,40 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.subscription.unsubscribe();
+        this.linkedJobsSubscription?.unsubscribe();
         this.jobPollingSubscription.unsubscribe();
         this.destinationSubscription?.unsubscribe();
     }
 
     selectTab(tab: DetailTab): void {
         this.activeTab = tab;
+    }
+
+    selectVideoFile(target: VideoFileAdminEntity): void {
+        if (this.saving || this.deleting || this.handlingConvert || target.id === this.videoFile?.id) {
+            return;
+        }
+        this.videoFile = target;
+        this.downloadJob = undefined;
+        this.videoProcessJob = undefined;
+        this.buildForm(target);
+        this.applyRuleState();
+        this.resolveLinkedJobs();
+    }
+
+    videoFileDisplayName(file: VideoFileAdminEntity): string {
+        return file.fileName?.trim() || file.label?.trim() || file.id;
+    }
+
+    videoFileStatusMeta(status: number): { label: string; colorClass: string } {
+        switch (Number(status)) {
+            case VideoFileAdminEntity.STATUS_DOWNLOADED:
+                return {label: 'Downloaded', colorClass: 'green'};
+            case VideoFileAdminEntity.STATUS_DOWNLOADING:
+                return {label: 'Downloading', colorClass: 'blue'};
+            default:
+                return {label: 'Pending', colorClass: 'grey'};
+        }
     }
 
     setSystemFieldsUnlocked(unlocked: boolean): void {
@@ -322,11 +353,14 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
                 .pipe(
                     switchMap(videoFileId => this.adminService
                         .getEpisodeVideoFiles(payload.episodeId, payload.resourceGroupId)
-                        .pipe(map(videoFiles => this.requireSingleVideoFile(videoFiles, videoFileId)))),
+                        .pipe(map(videoFiles => ({
+                            videoFiles,
+                            videoFile: this.requireSingleVideoFile(videoFiles, videoFileId)
+                        })))),
                     finalize(() => { this.saving = false; })
                 )
                 .subscribe({
-                    next: videoFile => {
+                    next: ({videoFiles, videoFile}) => {
                         this.videoFile = videoFile;
                         this.createNew = false;
                         if (transferring) {
@@ -334,6 +368,7 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
                             this.dialogRef.close({action: 'saved', videoFileId: videoFile.id, transferred: true} satisfies VideoFileDetailPanelResult);
                             return;
                         }
+                        this.scopedVideoFiles = videoFiles;
                         this.buildForm(videoFile);
                         this.applyRuleState();
                         this.resolveLinkedJobs();
@@ -575,6 +610,10 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
     }
 
     private resolveLinkedJobs(): void {
+        this.linkedJobsSubscription?.unsubscribe();
+        this.jobPollingSubscription.unsubscribe();
+        this.jobPollingSubscription = new Subscription();
+
         if (!this.videoFile?.id) {
             this.downloadJob = undefined;
             this.videoProcessJob = undefined;
@@ -588,28 +627,27 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
             this.videoProcessJob = undefined;
         }
 
-        this.subscription.add(
-            forkJoin({
-                downloadJob: this.downloadJob
-                    ? of(this.downloadJob)
-                    : this.downloadManagerService.list_jobs('all', this.episode.bangumi.id)
-                        .pipe(map(jobs => jobs.find(job => this.downloadJobMatches(job, this.videoFile!.id)))),
-                videoProcessJob: this.videoProcessJob
-                    ? of(this.videoProcessJob)
-                    : this.videoProcessManagerService.listJobs('all', this.episode.bangumi.id)
-                        .pipe(
-                            map(jobs => jobs.find(job => job.jobMessage?.videoId === this.videoFile!.id)),
-                            catchError(error => {
-                                this.toastRef.show(error.message || error);
-                                return of(undefined);
-                            })
-                        )
-            }).subscribe(({downloadJob, videoProcessJob}) => {
-                this.downloadJob = downloadJob;
-                this.videoProcessJob = videoProcessJob;
-                this.startLinkedJobPolling();
-            })
-        );
+        const targetVideoFileId = this.videoFile.id;
+        this.linkedJobsSubscription = forkJoin({
+            downloadJob: this.downloadJob
+                ? of(this.downloadJob)
+                : this.downloadManagerService.list_jobs('all', this.episode.bangumi.id)
+                    .pipe(map(jobs => jobs.find(job => this.downloadJobMatches(job, targetVideoFileId)))),
+            videoProcessJob: this.videoProcessJob
+                ? of(this.videoProcessJob)
+                : this.videoProcessManagerService.listJobs('all', this.episode.bangumi.id)
+                    .pipe(
+                        map(jobs => jobs.find(job => job.jobMessage?.videoId === targetVideoFileId)),
+                        catchError(error => {
+                            this.toastRef.show(error.message || error);
+                            return of(undefined);
+                        })
+                    )
+        }).subscribe(({downloadJob, videoProcessJob}) => {
+            this.downloadJob = downloadJob;
+            this.videoProcessJob = videoProcessJob;
+            this.startLinkedJobPolling();
+        });
     }
 
     private startLinkedJobPolling(): void {

@@ -249,12 +249,77 @@ describe('VideoFileDetailPanelComponent', () => {
         expect(dialogRef.close).toHaveBeenCalledWith({action: 'deleted', videoFileId: videoFile.id});
     });
 
-    it('shows an invariant error instead of selecting one of multiple scoped VideoFiles', () => {
-        adminService.getEpisodeVideoFiles.and.returnValue(of([videoFile, {...videoFile, id: 'video-2'}]));
+    it('loads multiple scoped VideoFiles without error and allows switching between them', () => {
+        const secondFile: VideoFileAdminEntity = {
+            ...videoFile,
+            id: 'video-2',
+            fileName: null,
+            label: '黑白字幕组',
+            filePath: 's3://public-video/migration/second.mp4'
+        };
+        const firstRule = {id: 'rule-1', bangumiId: episode.bangumi.id, videoFileId: videoFile.id} as VideoProcessRule;
+        const secondRule = {id: 'rule-2', bangumiId: episode.bangumi.id, videoFileId: secondFile.id} as VideoProcessRule;
+        const firstDownload = {id: 'download-1', status: DownloadJobStatus.Complete, videoId: videoFile.id} as DownloadJob;
+        const secondDownload = {id: 'download-2', status: DownloadJobStatus.Complete, videoId: secondFile.id} as DownloadJob;
+        const firstProcess = {id: 'process-1', status: VideoProcessJobStatus.Finished, jobMessage: {videoId: videoFile.id}} as VideoProcessJob;
+        const secondProcess = {id: 'process-2', status: VideoProcessJobStatus.Finished, jobMessage: {videoId: secondFile.id}} as VideoProcessJob;
+
+        adminService.getEpisodeVideoFiles.and.returnValue(of([videoFile, secondFile]));
+        ruleService.listRulesByBangumi.and.returnValue(of([firstRule, secondRule]));
+        downloadManagerService.list_jobs.and.returnValue(of([firstDownload, secondDownload]));
+        videoProcessManagerService.listJobs.and.returnValue(of([firstProcess, secondProcess]));
 
         component.ngOnInit();
 
-        expect(component.loadError).toContain('found 2');
+        expect(component.loadError).toBeUndefined();
+        expect(component.hasMultipleVideoFiles).toBeTrue();
+        expect(component.scopedVideoFiles).toEqual([videoFile, secondFile]);
+        expect(component.videoFile).toEqual(videoFile);
+        expect(component.videoProcessRule).toBe(firstRule);
+        expect(component.downloadJob).toBe(firstDownload);
+        expect(component.videoProcessJob).toBe(firstProcess);
+        expect(component.videoFileDisplayName(secondFile)).toBe('黑白字幕组');
+
+        component.videoFileForm.get('label').setValue('modified');
+        component.selectVideoFile(secondFile);
+
+        expect(component.videoFile).toEqual(secondFile);
+        expect(component.videoFileForm.get('fileName').value).toBe('');
+        expect(component.videoFileForm.get('label').value).toBe('黑白字幕组');
+        expect(component.videoFileForm.pristine).toBeTrue();
+        expect(component.videoProcessRule).toBe(secondRule);
+        expect(component.downloadJob).toBe(secondDownload);
+        expect(component.videoProcessJob).toBe(secondProcess);
+    });
+
+    it('keeps all scoped VideoFiles updated after saving one of multiple files in the same group', () => {
+        const secondFile: VideoFileAdminEntity = {...videoFile, id: 'video-2', label: '黑白字幕组'};
+        const updatedSecondFile: VideoFileAdminEntity = {...secondFile, label: 'Updated Label'};
+        adminService.getEpisodeVideoFiles.and.returnValues(
+            of([videoFile, secondFile]),
+            of([videoFile, updatedSecondFile])
+        );
+        adminService.updateVideoFile.and.returnValue(of(null));
+
+        component.ngOnInit();
+        component.selectVideoFile(secondFile);
+        component.videoFileForm.get('label').setValue('Updated Label');
+
+        component.save();
+
+        expect(component.videoFile).toEqual(updatedSecondFile);
+        expect(component.scopedVideoFiles).toEqual([videoFile, updatedSecondFile]);
+        expect(component.videoFileForm.get('label').value).toBe('Updated Label');
+        expect(component.videoFileForm.pristine).toBeTrue();
+    });
+
+    it('shows an error when an explicitly requested VideoFile ID is not in the scoped group', () => {
+        adminService.getEpisodeVideoFiles.and.returnValue(of([videoFile]));
+        component.videoFileId = 'missing-video';
+
+        component.ngOnInit();
+
+        expect(component.loadError).toContain('no longer belongs');
         expect(component.videoFileForm).toBeUndefined();
     });
 
@@ -265,6 +330,7 @@ describe('VideoFileDetailPanelComponent', () => {
         component.ngOnInit();
 
         expect(component.videoFile).toEqual(videoFile);
+        expect(component.hasMultipleVideoFiles).toBeTrue();
         expect(component.loadError).toBeUndefined();
     });
 

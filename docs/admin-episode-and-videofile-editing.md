@@ -76,7 +76,11 @@ The episode list's **VideoFiles** action opens a list of the episode's files.
 Select **Edit VideoFile** to use the same enhanced editor as the resource-group
 view, including system-field unlocking, processing rules, and linked-job
 details. An explicit file ID distinguishes files sharing an episode/resource
-group. To add a file, select a resource group and select **Add VideoFile**.
+group, and when multiple VideoFiles exist for the same episode and resource
+group, the editor displays a switcher so each file can be inspected or edited
+without error (clicking an individual file badge in the resource-group view
+pre-selects that file). To add a file, select a resource group and select
+**Add VideoFile**.
 
 For SuperAdmin, the enhanced editor also provides **Ownership**:
 

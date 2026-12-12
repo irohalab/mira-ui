@@ -79,8 +79,26 @@ describe('ResourceGroupComponent', () => {
     expect(dialog.open).toHaveBeenCalledWith(jasmine.any(Function), {stickyDialog: true, backdrop: true});
     expect(dialogComponentInstance.episode).toBe(episodeStatus.episode);
     expect(dialogComponentInstance.resourceGroup).toBe(resourceGroup);
+    expect(dialogComponentInstance.videoFileId).toBeUndefined();
     expect(dialogComponentInstance.downloadJob).toBe(episodeStatus.videoFiles[0].downloadJob);
     expect(dialogComponentInstance.videoProcessJob).toBe(episodeStatus.videoFiles[0].videoProcessJob);
+    expect(component.pauseRefreshRG).toBeFalse();
+  });
+
+  it('pre-selects the clicked VideoFile and its linked jobs when an episode has multiple files in one group', () => {
+    const secondStatusItem = {
+      id: 'video-2',
+      status: VideoFileAdminEntity.STATUS_DOWNLOADING,
+      downloadJob: {id: 'download-2'} as DownloadJob,
+      videoProcessJob: {id: 'process-2'} as VideoProcessJob
+    };
+    episodeStatus.videoFiles.push(secondStatusItem);
+
+    component.viewEpisode(resourceGroup, episodeStatus, secondStatusItem);
+
+    expect(dialogComponentInstance.videoFileId).toBe('video-2');
+    expect(dialogComponentInstance.downloadJob).toBe(secondStatusItem.downloadJob);
+    expect(dialogComponentInstance.videoProcessJob).toBe(secondStatusItem.videoProcessJob);
     expect(component.pauseRefreshRG).toBeFalse();
   });
 
