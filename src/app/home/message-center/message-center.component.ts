@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, Optional } from '@angular/core';
 import { MessageService } from './message.service';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Message } from '../../entity/Message';
@@ -6,7 +6,9 @@ import { switchMap } from 'rxjs/operators';
 import { DARK_THEME, DarkThemeService, UIToast, UIToastComponent, UIToastRef } from '@irohalab/deneb-ui';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MessageContentPipe } from '../../pipes/message-content.pipe';
+import { closest } from '../../../helpers/dom';
 
 @Component({
     selector: 'app-message-center',
@@ -18,6 +20,7 @@ export class MessageCenterComponent implements OnInit, OnDestroy {
     private subscription = new Subscription();
     private refreshSub = new BehaviorSubject<boolean>(true);
     private toastRef!: UIToastRef<UIToastComponent>;
+    private requestedMessageId: string | null = null;
 
     tabSelect: 'Inbox' | 'Sent' = 'Inbox';
 
@@ -35,7 +38,9 @@ export class MessageCenterComponent implements OnInit, OnDestroy {
 
     constructor(private messageService: MessageService,
                 private darkThemeService: DarkThemeService,
-                toastService: UIToast) {
+                toastService: UIToast,
+                @Optional() private route: ActivatedRoute | null,
+                @Optional() private router: Router | null) {
         this.toastRef = toastService.makeText();
     }
 
@@ -44,6 +49,17 @@ export class MessageCenterComponent implements OnInit, OnDestroy {
             this.darkThemeService.themeChange
                 .subscribe(theme => { this.isDarkTheme = theme === DARK_THEME; })
         );
+        if (this.route?.queryParamMap) {
+            this.subscription.add(
+                this.route.queryParamMap.subscribe(params => {
+                    const id = params.get('id');
+                    if (id) {
+                        this.requestedMessageId = id;
+                        this.applyRequestedSelection();
+                    }
+                })
+            );
+        }
         this.subscription.add(
             this.refreshSub
                 .pipe(switchMap(() => {
@@ -51,12 +67,10 @@ export class MessageCenterComponent implements OnInit, OnDestroy {
                 }))
                 .subscribe((messages: Message[]) => {
                     this.messageList = messages;
-                    for (let message of messages) {
-                        this.checkDict[message.id] = false;
+                    for (const message of messages) {
+                        this.checkDict[message.id] = this.checkDict[message.id] ?? false;
                     }
-                    if (this.messageList.length > 0) {
-                        this.selectedMessage = this.messageList[0];
-                    }
+                    this.syncSelectionAfterLoad('Inbox');
                 })
         );
 
@@ -67,11 +81,12 @@ export class MessageCenterComponent implements OnInit, OnDestroy {
                 }))
                 .subscribe((messages: Message[]) => {
                     this.sentMessageList = messages;
-                    for (let message of messages) {
-                        this.checkDict[message.id] = false;
+                    for (const message of messages) {
+                        this.checkDict[message.id] = this.checkDict[message.id] ?? false;
                     }
+                    this.syncSelectionAfterLoad('Sent');
                 })
-        )
+        );
     }
 
     ngOnDestroy() {
@@ -107,7 +122,7 @@ export class MessageCenterComponent implements OnInit, OnDestroy {
                         this.toastRef.show(error.message);
                     }
                 })
-        )
+        );
     }
 
     deleteMessages(selectedMessage: boolean) {
@@ -124,13 +139,16 @@ export class MessageCenterComponent implements OnInit, OnDestroy {
             this.messageService.deleteMessages(messageIdList)
                 .subscribe({
                     next: () => {
+                        for (const id of messageIdList) {
+                            delete this.checkDict[id];
+                        }
                         this.refreshSub.next(true);
                     },
                     error: (error) => {
                         this.toastRef.show(error.message);
                     }
                 })
-        )
+        );
     }
 
     onMessageChecked() {
@@ -155,21 +173,96 @@ export class MessageCenterComponent implements OnInit, OnDestroy {
     }
 
     onMessageSelect(event: Event, message: Message) {
-        // event.stopPropagation();
-        // event.preventDefault();
         const target = event.target as HTMLElement;
         if (target.tagName === 'INPUT') {
             return;
         }
         this.selectedMessage = message;
+        this.markSingleInboxMessageReadIfNeeded(message);
+    }
+
+    onDetailContentClick(event: MouseEvent): void {
+        if (!this.router || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        const target = event.target as Element | null;
+        const anchor = (target?.closest ? target.closest('a') : closest(target, 'a')) as HTMLAnchorElement | null;
+        if (!anchor) {
+            return;
+        }
+        const rawHref = anchor.getAttribute('href')?.trim();
+        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('//')) {
+            return;
+        }
+        try {
+            const parsed = new URL(rawHref, window.location.origin);
+            if (parsed.origin === window.location.origin) {
+                event.preventDefault();
+                void this.router.navigateByUrl(`${parsed.pathname}${parsed.search}${parsed.hash}`);
+            }
+        } catch {
+            // Leave malformed href to browser default behavior.
+        }
+    }
+
+    formatDateTime(value: string | undefined): string {
+        if (!value) {
+            return '';
+        }
+        const parsed = new Date(value);
+        if (Number.isNaN(parsed.getTime())) {
+            return value;
+        }
+        const pad = (n: number) => String(n).padStart(2, '0');
+        return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())} ${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
+    }
+
+    private syncSelectionAfterLoad(loadedTab: 'Inbox' | 'Sent'): void {
+        if (this.requestedMessageId && this.applyRequestedSelection()) {
+            return;
+        }
+        if (loadedTab !== this.tabSelect) {
+            return;
+        }
+        const existingSelection = this.selectedMessage
+            ? this.currentMessageList.find(msg => msg.id === this.selectedMessage.id)
+            : undefined;
+        this.selectedMessage = existingSelection || this.currentMessageList[0];
+        this.onMessageChecked();
+    }
+
+    private applyRequestedSelection(): boolean {
+        if (!this.requestedMessageId) {
+            return false;
+        }
+        const inboxMatch = this.messageList.find(msg => msg.id === this.requestedMessageId);
+        if (inboxMatch) {
+            this.tabSelect = 'Inbox';
+            this.selectedMessage = inboxMatch;
+            this.requestedMessageId = null;
+            this.onMessageChecked();
+            this.markSingleInboxMessageReadIfNeeded(inboxMatch);
+            return true;
+        }
+        const sentMatch = this.sentMessageList.find(msg => msg.id === this.requestedMessageId);
+        if (sentMatch) {
+            this.tabSelect = 'Sent';
+            this.selectedMessage = sentMatch;
+            this.requestedMessageId = null;
+            this.onMessageChecked();
+            return true;
+        }
+        return false;
+    }
+
+    private markSingleInboxMessageReadIfNeeded(message: Message): void {
         if (this.tabSelect === 'Inbox' && !message.read) {
+            message.read = true;
             this.subscription.add(
                 this.messageService.markAsRead([message.id])
                     .subscribe({
-                        next: () => {
-                            message.read = true;
-                        },
                         error: (error) => {
+                            message.read = false;
                             this.toastRef.show(error.message);
                         }
                     })

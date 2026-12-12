@@ -6,6 +6,7 @@ export class Message {
     id!: string;
     threadId?: string;
     threadTitle?: string;
+    abstract?: string;
     threadType!: ThreadType;
     content!: string;
     contentType!: MessageContentType;

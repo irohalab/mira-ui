@@ -28,6 +28,11 @@
 
 .message-notification-list-dropdown {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 30rem;
+  max-width: calc(100vw - 1.5rem);
+  height: min(40rem, calc(100vh - 5rem));
   border: 1px solid #d6d6d6;
   border-radius: 4px;
   background: #ffffff;
@@ -35,6 +40,7 @@
   -webkit-box-shadow: 0 2px 4px 0 rgba(34,36,38,.12), 0 2px 10px 0 rgba(34,36,38,.15);
   -moz-box-shadow: 0 2px 4px 0 rgba(34,36,38,.12), 0 2px 10px 0 rgba(34,36,38,.15);
   box-shadow: 0 2px 4px 0 rgba(34,36,38,.12), 0 2px 10px 0 rgba(34,36,38,.15);
+
   &.dark-theme {
     background-color: @invertedBg;
     border-color: @invertedBorderColor;
@@ -42,25 +48,81 @@
     -webkit-box-shadow: 0 2px 4px 0 @invertedShadowColor, 0 2px 10px 0 @invertedShadowColor;
     -moz-box-shadow: 0 2px 4px 0 @invertedShadowColor, 0 2px 10px 0 @invertedShadowColor;
     box-shadow: 0 2px 4px 0 @invertedShadowColor, 0 2px 10px 0 @invertedShadowColor;
+
     &:before {
       background-color: @invertedBg;
       box-shadow: @invertedBottomArrowBoxShadow;
     }
+
     > .header-bar {
       color: @darkForeground;
+      border-bottom-color: @invertedBorderColor;
     }
-    > .ui.menu > .item {
-      color: @darkForeground;
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.08);
-      }
-      .message-content {
+
+    > .notification-list-menu {
+      > .item {
         color: @darkForeground;
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.08);
+        }
+        .message-title {
+          color: @darkForeground;
+        }
+        .message-abstract {
+          color: darken(@darkForeground, 20%);
+        }
+        .date-time {
+          color: darken(@darkForeground, 40%);
+        }
       }
-      .date-time {
-        color: darken(@darkForeground, 40%);
+      .empty-notifications {
+        color: darken(@darkForeground, 35%);
       }
     }
+
+    .stage-two-body {
+      .detail-header {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+        .detail-title {
+          color: @darkForeground;
+        }
+        .detail-date-time {
+          color: darken(@darkForeground, 35%);
+        }
+      }
+      .detail-content-wrapper.is-truncated::after {
+        background: linear-gradient(to bottom, rgba(47, 49, 51, 0), @invertedBg);
+      }
+      .detail-content {
+        color: @darkForeground;
+        ::ng-deep {
+          a[href] {
+            color: @darkLinkColor;
+            &:hover,
+            &:focus {
+              color: @darkLinkHoverColor;
+            }
+          }
+          table {
+            border-color: @invertedBorderColor;
+            color: @darkForeground;
+            th,
+            td {
+              border-color: @invertedBorderColor;
+            }
+            thead th {
+              background-color: rgba(255, 255, 255, 0.06);
+              color: @darkForeground;
+            }
+          }
+          h1, h2, h3, h4, h5, h6 {
+            color: @darkForeground;
+          }
+        }
+      }
+    }
+
     .anchor-button {
       color: @darkLinkColor;
       &:hover,
@@ -69,6 +131,7 @@
       }
     }
   }
+
   &:before {
     background-color: #ffffff;
     position: absolute;
@@ -90,59 +153,232 @@
   }
 
   > .header-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     box-sizing: border-box;
-    height: 2rem;
-    line-height: 2rem;
-    padding: 0.5rem 1.2rem;
-  }
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid #ececec;
+    font-size: 1rem;
+    font-weight: 600;
+    z-index: 12;
 
-  > .ui.menu {
-    position: relative;
-    z-index: 11;
-    overflow-x: hidden;
-    overflow-y: auto;
-    max-width: 20rem;
-    min-width: 20rem;
-    min-height: 10rem;
-    max-height: 30rem;
-    > .item {
-      position: relative;
-      cursor: pointer;
-      padding-left: 1.2rem;
-      &:hover {
-        background-color: #f0f0f0;
+    .header-title {
+      line-height: 1.4;
+    }
+
+    .view-all-button,
+    .message-center-link,
+    .back-button {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      padding: 0;
+      border: none;
+      background: transparent;
+      line-height: 1.2;
+
+      i.icon {
+        margin: 0 0.25rem 0 0;
+        width: auto;
+        height: auto;
+        line-height: 1;
       }
-      &.unread > .unread-dot {
-        position: absolute;
-        top: 1.4rem;
-        left: 0.4rem;
-        width: 5px;
-        height: 5px;
-        background-color: @teal-color;
-        border-radius: 50%;
-      }
-      .date-time {
-        font-size: 0.8rem;
-        color: rgb(124, 124, 124);
-        margin-top: 0.7rem;
-      }
+    }
+
+    .message-center-link {
+      line-height: 1.2;
     }
   }
 
-  .view-all-button {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.8rem;
-    font-size: 0.9rem;
-    font-weight: 500;
+  > .notification-list-menu {
+    position: relative;
+    z-index: 11;
+    flex: 1 1 auto;
+    width: 100%;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 0;
+
+    > .item.notification-item {
+      position: relative;
+      cursor: pointer;
+      padding: 0.75rem 1rem 0.75rem 1.4rem;
+      margin: 0;
+      border-radius: 0;
+      border-bottom: 1px solid #f2f2f2;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background-color: #f5f5f5;
+      }
+
+      &.unread {
+        > .unread-dot {
+          position: absolute;
+          top: 1.05rem;
+          left: 0.55rem;
+          width: 6px;
+          height: 6px;
+          background-color: @teal-color;
+          border-radius: 50%;
+        }
+
+        .message-title {
+          font-weight: 700;
+        }
+      }
+
+      .message-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #222222;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .message-abstract {
+        margin-top: 0.25rem;
+        font-size: 0.88rem;
+        line-height: 1.4;
+        color: #555555;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+      }
+
+      .date-time {
+        font-size: 0.78rem;
+        color: rgb(124, 124, 124);
+        margin-top: 0.4rem;
+      }
+    }
+
+    .empty-notifications {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: #888888;
+      font-size: 0.92rem;
+    }
+  }
+
+  .stage-two-body {
+    position: relative;
+    z-index: 11;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 0.85rem 1.1rem 1rem;
+
+    .detail-header {
+      padding-bottom: 0.6rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid #eeeeee;
+
+      .detail-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #222222;
+        word-break: break-word;
+      }
+
+      .detail-date-time {
+        margin-top: 0.25rem;
+        font-size: 0.8rem;
+        color: #7c7c7c;
+      }
+    }
+
+    .detail-content-wrapper {
+      position: relative;
+
+      &.is-truncated::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3.5rem;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #ffffff);
+        pointer-events: none;
+      }
+    }
+
+    .detail-content {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      word-break: break-word;
+
+      &.truncated-height {
+        max-height: max(10rem, calc(min(40rem, 100vh - 5rem) - 10.5rem));
+        overflow: hidden;
+      }
+
+      ::ng-deep {
+        a[href] {
+          color: #1e70bf;
+          cursor: pointer;
+          text-decoration: none;
+          &:hover,
+          &:focus {
+            text-decoration: underline;
+          }
+        }
+
+        li {
+          margin-left: 1.1rem;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 0.45rem 0 0.75rem;
+          font-size: 0.85rem;
+
+          th,
+          td {
+            border: 1px solid #e0e0e0;
+            padding: 0.3rem 0.5rem;
+            text-align: left;
+          }
+
+          thead th {
+            background-color: #f9fafb;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+
+    .show-more-container {
+      margin-top: 0.65rem;
+    }
   }
 }
 
 .anchor-button {
   cursor: pointer;
-  color: #9f9f9f;
+  color: #5f94c5;
+  text-decoration: none;
   &:hover,
   &:focus {
-    color: #5f94c5;
+    color: #2e6da4;
+    text-decoration: none;
   }
 }

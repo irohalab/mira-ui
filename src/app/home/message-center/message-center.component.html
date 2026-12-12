@@ -13,30 +13,33 @@
       <button class="ui basic tiny icon button" [disabled]="!isAllChecked && !indeterminateAllChecked" (click)="markAsRead(false)"><i class="envelope open icon"></i></button>
     </div>
     <div class="message-list">
-      @for (message of currentMessageList; track message) {
-        <div class="item" (click)="onMessageSelect($event, message)" [ngClass]="{read: message.read}">
+      @for (message of currentMessageList; track message.id) {
+        <div class="item" (click)="onMessageSelect($event, message)" [ngClass]="{read: message.read, active: selectedMessage?.id === message.id}">
           <div class="checkbox-wrapper">
             <div class="ui checkbox">
               <input type="checkbox" [name]="'check_' + message.id" [(ngModel)]="checkDict[message.id]" (change)="onMessageChecked()">
               <label></label>
             </div>
           </div>
-          <div class="account-name">{{tabSelect === 'Sent' ? message.sender?.nickName : message.recipient?.nickName || 'System'}}</div>
-          <div class="message-snip">{{message | messageContent:'text'}}</div>
-          <div class="date-time">{{message.createdTime}}</div>
+          <div class="message-title">{{message | messageContent:'title'}}</div>
+          <div class="message-snip">{{message | messageContent:'abstract'}}</div>
+          <div class="date-time">{{formatDateTime(message.createdTime)}}</div>
         </div>
       }
     </div>
     @if (selectedMessage) {
       <div class="message-detail">
-        <div class="account-info ui header">
-          <span>From: </span>
-          <span>{{tabSelect === 'Sent' ? selectedMessage.sender?.nickName : selectedMessage.recipient?.nickName || 'System'}}</span>
+        <div class="detail-header-left">
+          <div class="detail-title ui header">{{selectedMessage | messageContent:'title'}}</div>
+          <div class="account-info">
+            <span>From: </span>
+            <span>{{selectedMessage.sender?.nickName || 'System'}}</span>
+          </div>
         </div>
         <div class="date-time">
-          {{selectedMessage.createdTime}}
+          {{formatDateTime(selectedMessage.createdTime)}}
         </div>
-        <div class="message-content" [innerHTML]="selectedMessage | messageContent">
+        <div class="message-content" [innerHTML]="selectedMessage | messageContent" (click)="onDetailContentClick($event)">
         </div>
         <div class="message-actions">
           <!--                <button class="ui basic labeled icon button" (click)="markAsRead(true)"><i class="envelope open icon"></i>Done</button>-->

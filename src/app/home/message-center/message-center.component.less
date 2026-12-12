@@ -65,9 +65,13 @@
     &:hover {
       background-color: rgba(255, 255, 255, 0.08);
     }
+    &.active {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
     &.read {
-      > .account-name {
+      > .message-title {
         color: darken(@darkForeground, 30%);
+        font-weight: 500;
       }
       > .message-snip {
         color: darken(@darkForeground, 45%);
@@ -76,7 +80,7 @@
         color: darken(@darkForeground, 45%);
       }
     }
-    > .account-name {
+    > .message-title {
       color: @darkForeground;
     }
     > .message-snip {
@@ -88,16 +92,33 @@
   }
   .message-detail {
     color: @darkForeground;
-    .account-info {
+    .detail-title {
       color: @darkForeground;
+    }
+    .account-info {
+      color: darken(@darkForeground, 25%);
     }
     .message-content {
       border-top-color: @darkBorderColor;
-      a[href] {
-        color: @darkLinkColor;
-        &:focus,
-        &:hover {
-          color: @darkLinkHoverColor;
+      ::ng-deep {
+        a[href] {
+          color: @darkLinkColor;
+          &:focus,
+          &:hover {
+            color: @darkLinkHoverColor;
+          }
+        }
+        table {
+          border-color: @darkBorderColor;
+          color: @darkForeground;
+          th,
+          td {
+            border-color: @darkBorderColor;
+          }
+          thead th {
+            background-color: rgba(255, 255, 255, 0.06);
+            color: @darkForeground;
+          }
         }
       }
     }
@@ -117,7 +138,7 @@
   .content {
     grid-row: 2/3;
     display: grid;
-    grid-template-columns: 20rem 1fr;
+    grid-template-columns: 24rem 1fr;
     grid-template-rows: auto 1fr;
     min-height: 0; /* KEY FIX: allows grid item to shrink below content size */
   }
@@ -145,16 +166,20 @@
     display: grid;
     grid-template-columns: auto 1fr auto;
     grid-template-rows: auto auto;
-    height: 4rem;
+    min-height: 4.5rem;
     border: 1px solid #e0e0e0;
-    padding-right: 0.8rem;
+    padding: 0.45rem 0.8rem 0.45rem 0;
     cursor: pointer;
     &:hover {
-      background-color: #e0e0e0;
+      background-color: #ececec;
+    }
+    &.active {
+      background-color: #e2eef8;
     }
     &.read {
-      > .account-name {
-        color: lighten(#000, 50%);
+      > .message-title {
+        color: lighten(#000, 45%);
+        font-weight: 500;
       }
       > .message-snip {
         color: lighten(#444444, 30%);
@@ -167,18 +192,23 @@
       grid-column: 1;
       grid-row: 1/3;
       align-content: center;
-      padding: 0 0.5rem 0 1rem;
+      padding: 0 0.6rem 0 1rem;
     }
-    > .account-name {
-      grid-column: 2/-1;
+    > .message-title {
+      grid-column: 2;
       grid-row: 1;
       font-weight: 600;
-      font-size: 1.2rem;
-      line-height: 1.6;
+      font-size: 1rem;
+      line-height: 1.4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     > .message-snip {
       grid-column: 2;
       grid-row: 2;
+      font-size: 0.88rem;
+      line-height: 1.35;
       overflow-x: hidden;
       overflow-y: hidden;
       text-overflow: ellipsis;
@@ -187,11 +217,11 @@
     }
     > .date-time {
       grid-column: 3;
-      grid-row: 1/3;
-      padding-left: 1.5rem;
-      align-content: center;
-      font-size: 0.8rem;
+      grid-row: 1;
+      padding-left: 0.75rem;
+      font-size: 0.78rem;
       color: #656565;
+      white-space: nowrap;
     }
   }
 }
@@ -200,28 +230,54 @@
   grid-column: 2;
   grid-row: 2;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr auto;
   grid-template-rows: auto 1fr auto;
   min-height: 0; /* KEY FIX: allows grid item to shrink below content size */
   padding: 0.5rem 1rem 0.8rem 1rem; /* add some padding for better spacing */
-  .account-info {
+  .detail-header-left {
     grid-column: 1;
     grid-row: 1;
     text-align: left;
     padding-bottom: 0.5rem;
+    .detail-title {
+      margin-bottom: 0.2rem;
+    }
+    .account-info {
+      font-size: 0.9rem;
+      color: #666666;
+    }
   }
   .date-time {
     grid-column: 2;
     grid-row: 1;
     text-align: right;
+    padding-left: 1rem;
+    font-size: 0.85rem;
+    color: #666666;
   }
   .message-content {
     grid-column: 1/-1;
     grid-row: 2;
     overflow-x: hidden;
-    overflow-y: scroll;
+    overflow-y: auto;
     padding-top: 1rem;
     border-top: 1px solid #e0e0e0;
+    ::ng-deep {
+      table {
+        border-collapse: collapse;
+        margin: 0.5rem 0 1rem;
+        th,
+        td {
+          border: 1px solid #e0e0e0;
+          padding: 0.35rem 0.65rem;
+          text-align: left;
+        }
+        thead th {
+          background-color: #f9fafb;
+          font-weight: 600;
+        }
+      }
+    }
   }
   .message-actions {
     grid-column: 2;
