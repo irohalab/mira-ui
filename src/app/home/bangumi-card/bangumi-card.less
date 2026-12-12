@@ -108,6 +108,37 @@ a.ui.segment {
         text-overflow: ellipsis;
       }
     }
+
+    @media only screen and (min-width: 1800px) {
+      .summary-entry .entry-value {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        white-space: normal;
+        line-height: 1.45;
+        max-height: calc(1.45em * 3);
+      }
+      .meta-entry {
+        display: inline-flex;
+        align-items: baseline;
+        margin-right: 2.5rem;
+        margin-top: 0.25rem;
+        .entry-key {
+          position: static;
+          width: auto;
+          padding-left: 1.5rem;
+          padding-right: 0.6em;
+        }
+        & + .meta-entry .entry-key {
+          padding-left: 0;
+        }
+        .entry-value {
+          display: inline;
+          padding-left: 0;
+          width: auto;
+        }
+      }
+    }
   }
 
   .exist-indicator {

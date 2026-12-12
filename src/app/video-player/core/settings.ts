@@ -4,6 +4,7 @@ export class CorePlayer {
     static className = 'CorePlayer';
     static prefix = `${PREFIX}:${CorePlayer.className}`;
     static AUTO_PLAY_FROM_LAST_POSITION = `${CorePlayer.prefix}:AutoPlayFromLastPosition`;
+    static THEATER_MODE = `${CorePlayer.prefix}:TheaterMode`;
 }
 
 export class Capture {

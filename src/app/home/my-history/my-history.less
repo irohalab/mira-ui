@@ -39,6 +39,19 @@
     height: auto;
     overflow-y: auto;
   }
+  .history-cards-grid {
+    @media only screen and (min-width: 1800px) {
+      width: 1440px;
+      max-width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.2rem;
+    }
+    @media only screen and (min-width: 2400px) {
+      width: 1860px;
+    }
+  }
   .pagination-container {
     margin: 1rem;
     display: flex;

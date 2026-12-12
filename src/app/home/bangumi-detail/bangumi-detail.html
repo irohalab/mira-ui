@@ -78,7 +78,7 @@
         </div>
         <div class="ui divider"></div>
         @if (layoutType === eLayoutTypes.LIST) {
-          <div class="episode-list-view ui stackable two column grid">
+          <div class="episode-list-view ui stackable two column widescreen-three ultrawide-four grid">
             @for (episode of episodeList; track episode) {
               <div class="column">
                 <div class="ui segment episode-list-view-item">
@@ -163,7 +163,7 @@
           </div>
         }
         @if (layoutType === eLayoutTypes.GRID) {
-          <div class="ui six doubling cards">
+          <div class="ui six doubling widescreen-eight ultrawide-ten cards">
             @for (episode of episodeList; track episode) {
               <div class="card episode-card">
                 @if (episode.status!==2) {

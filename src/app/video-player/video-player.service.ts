@@ -156,6 +156,7 @@ export class VideoPlayerService {
             } else {
                 const videoPlayerElement = getComponentRootNode(this._videoPlayerComponentRef);
                 const containerElement = this._currentViewContainer.nativeElement as HTMLElement;
+                this._videoPlayerComponentRef.instance.observeContainer(null);
                 containerElement.removeChild(videoPlayerElement);
                 document.body.appendChild(videoPlayerElement);
                 this._currentViewContainer = null;
@@ -320,6 +321,7 @@ export class VideoPlayerService {
     private _reAttachPlayer():void {
         const containerElement = this._currentViewContainer.nativeElement as HTMLElement;
         containerElement.appendChild(getComponentRootNode(this._videoPlayerComponentRef));
+        this._videoPlayerComponentRef.instance.observeContainer(containerElement);
     }
 
     private _prepareData(episode: Episode, bangumi: Bangumi, nextEpisode: Episode, videoFile: VideoFile): void {

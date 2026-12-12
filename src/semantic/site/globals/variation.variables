@@ -1,0 +1,18 @@
+@variationButtonSocial: false;
+@variationButtonTertiary: false;
+@variationButtonAnimated: false;
+@variationButtonAnimatedFade: false;
+
+@variationInputColors: false;
+@variationLoaderColors: false;
+@variationGridColors: false;
+
+@variationTableColors: false;
+@variationTableMarked: false;
+@variationTableScrolling: false;
+@variationTableOverflowing: false;
+@variationTableStuck: false;
+
+@variationCardColors: false;
+@variationCheckboxColors: false;
+

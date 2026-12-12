@@ -12,7 +12,7 @@
     </div>
   }
   @if (!!announce_in_bangumi && announce_in_bangumi.length > 0) {
-    <div class="ui five doubling cards">
+    <div class="ui five doubling widescreen-six ultrawide-eight cards">
       @for (announce of announce_in_bangumi; track announce) {
         <div class="card bangumi-card">
           <a class="image" [routerLink]="['/bangumi', announce.bangumi.id]">
@@ -51,7 +51,7 @@
     </div>
 }
     @if (onAirBangumi) {
-<div class="ui five doubling cards">
+<div class="ui five doubling widescreen-six ultrawide-eight cards">
         @for (bangumi of onAirBangumi; track bangumi) {
 <div class="card bangumi-card">
             <a class="image" [routerLink]="['/bangumi', bangumi.id]">

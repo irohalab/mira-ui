@@ -22,6 +22,7 @@ import { RevealExtraComponent } from './reveal-extra/reveal-extra.component';
 import { CommentComponent } from './comment/comment.component';
 import { Home } from '../home.component';
 import { WatchService } from '../watch.service';
+import { CorePlayer } from '../../video-player/core/settings';
 
 export const MIN_WATCHED_PERCENTAGE = 0.95;
 
@@ -50,6 +51,8 @@ export class PlayEpisode extends HomeChild implements OnInit, OnDestroy, AfterVi
     commentEnabled: boolean;
 
     currentVideoFile: VideoFile;
+
+    isTheaterMode = false;
 
     layoutType: string;
     eLayoutTypes = LAYOUT_TYPES;
@@ -154,6 +157,14 @@ export class PlayEpisode extends HomeChild implements OnInit, OnDestroy, AfterVi
     ngOnInit(): void {
         this.layoutType = this.persistStorage.getItem(LAYOUT_TYPE, LAYOUT_TYPES.LIST);
         this.sortOrder = this.persistStorage.getItem(SORT_ORDER, 'asc') as 'asc' | 'desc';
+        this.isTheaterMode = this.persistStorage.getItem(CorePlayer.THEATER_MODE, 'false') === 'true';
+
+        this._subscription.add(
+            this.persistStorage.subscribe(CorePlayer.THEATER_MODE)
+                .subscribe(val => {
+                    this.isTheaterMode = val === 'true';
+                })
+        );
 
         this._subscription.add(
             this.darkThemeService.themeChange

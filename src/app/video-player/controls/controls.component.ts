@@ -30,6 +30,7 @@ import { VideoTimeIndicator } from './time-indicator/time-indicator.component';
 import { VideoPlayerHelpButton } from './help-button/help-button.component';
 import { VideoPlayerConfigButton } from './config-button/config-button.component';
 import { VideoCaptureButton } from './capture-button/capture-button.component';
+import { VideoTheaterButton } from './theater-button/theater-button.component';
 import { VideoFullscreenButton } from './fullscreen-button/fullscreen-button.component';
 import { VIDEO_CONTROL_HOST, VideoControlHost } from './control-host';
 
@@ -71,7 +72,7 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from './control-host';
         '[class.hide-cursor]': '!showControls'
     },
     providers: [{provide: VIDEO_CONTROL_HOST, useExisting: forwardRef(() => VideoControls)}],
-    imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoFullscreenButton]
+    imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoTheaterButton, VideoFullscreenButton]
 })
 export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoControlHost {
     private _subscription = new Subscription();
@@ -101,6 +102,20 @@ export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoCon
 
     get controlBarState(): string {
         return this.showControls ? 'in' : 'out';
+    }
+
+    get isTheaterMode(): boolean {
+        return this._videoPlayer ? this._videoPlayer.isTheaterMode : false;
+    }
+
+    get isFullscreen(): boolean {
+        return this._videoPlayer ? !!this._videoPlayer.isFullscreen : false;
+    }
+
+    onToggleTheater(): void {
+        if (this._videoPlayer) {
+            this._videoPlayer.toggleTheaterMode();
+        }
     }
 
     @ViewChild('controlWrapper', {read: ViewContainerRef, static: false}) controlWrapper: ViewContainerRef;

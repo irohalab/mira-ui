@@ -1,0 +1,59 @@
+/* Opt-in large-screen card column counts (keeping standard font-size on wide containers) */
+@media only screen and (min-width: @widescreenMonitorBreakpoint) {
+    .ui.ui.widescreen-six.cards {
+        margin-left: @sixCardOffset;
+        margin-right: @sixCardOffset;
+    }
+    .ui.ui.widescreen-six.cards > .card {
+        width: @sixCard;
+        margin-left: @sixCardSpacing;
+        margin-right: @sixCardSpacing;
+        font-size: @medium;
+    }
+
+    .ui.ui.widescreen-seven.cards {
+        margin-left: @sevenCardOffset;
+        margin-right: @sevenCardOffset;
+    }
+    .ui.ui.widescreen-seven.cards > .card {
+        width: @sevenCard;
+        margin-left: @sevenCardSpacing;
+        margin-right: @sevenCardSpacing;
+        font-size: @medium;
+    }
+
+    .ui.ui.widescreen-eight.cards {
+        margin-left: @eightCardOffset;
+        margin-right: @eightCardOffset;
+    }
+    .ui.ui.widescreen-eight.cards > .card {
+        width: @eightCard;
+        margin-left: @eightCardSpacing;
+        margin-right: @eightCardSpacing;
+        font-size: @medium;
+    }
+}
+
+@media only screen and (min-width: @ultrawideMonitorBreakpoint) {
+    .ui.ui.ultrawide-eight.cards {
+        margin-left: @eightCardOffset;
+        margin-right: @eightCardOffset;
+    }
+    .ui.ui.ultrawide-eight.cards > .card {
+        width: @eightCard;
+        margin-left: @eightCardSpacing;
+        margin-right: @eightCardSpacing;
+        font-size: @medium;
+    }
+
+    .ui.ui.ultrawide-ten.cards {
+        margin-left: @tenCardOffset;
+        margin-right: @tenCardOffset;
+    }
+    .ui.ui.ultrawide-ten.cards > .card {
+        width: @tenCard;
+        margin-left: @tenCardSpacing;
+        margin-right: @tenCardSpacing;
+        font-size: @medium;
+    }
+}

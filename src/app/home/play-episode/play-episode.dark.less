@@ -2,47 +2,57 @@
 
 .dark-episode-info-container() {
   .episode-info-container {
-    .episode-title {
-      .episode-name {
+    .episode-title .episode-name {
+      color: darken(@darkForeground, 25%);
+    }
+    .bangumi-info .bangumi-basic-info .bangumi-title {
+      &.name {
+        color: darken(@darkForeground, 20%);
+      }
+      .external-link {
         color: darken(@darkForeground, 25%);
       }
     }
-    .episode-layout-button-groups {
-      > .layout-button {
-        color: @darkLinkColor;
-        &:focus,
-        &:hover {
-          color: @darkLinkHoverColor;
-        }
+  }
+}
+
+.dark-episode-sidebar-panel() {
+  @media only screen and (min-width: 1800px) {
+    .play-episode-workspace:not(.theater-mode) .episode-sidebar-panel {
+      background: lighten(@darkBackground, 4%);
+      border-color: @darkBorderColor;
+      box-shadow: 0 1px 3px 0 @darkBoxShadowColor;
+    }
+  }
+  .episode-sidebar-panel {
+    .layout-button {
+      color: @darkLinkColor;
+      &:focus,
+      &:hover {
+        color: @darkLinkHoverColor;
       }
     }
-    .episode-list-view, .episode-grid-view {
-      .episode-link.ui.segment {
-        background: @darkPanelBg;
-        color: @darkLinkColor;
-        &:focus,
-        &:hover {
-          color: @darkLinkHoverColor;
-        }
+    .episode-link.ui.segment {
+      background: @darkPanelBg;
+      color: @darkLinkColor;
+      &:focus,
+      &:hover {
+        color: @darkLinkHoverColor;
+      }
+      &.current-episode {
+        border-color: #54c8ff !important;
+        box-shadow: inset 3px 0 0 0 #54c8ff;
+        color: #fff;
       }
     }
-    .bangumi-info {
-      .bangumi-basic-info {
-        .bangumi-title {
-          &.name {
-            color: darken(@darkForeground, 20%);
-          }
-          .external-link {
-            color: darken(@darkForeground, 25%);
-          }
-        }
-      }
+    .episode-grid-view .episode-link.ui.segment.current-episode {
+      box-shadow: 0 0 0 1.5px #54c8ff inset;
     }
   }
 }
 
 .dark-theater-backdrop() {
   .theater-backdrop {
-    background-color: @darkBackground;
+    background-color: #000000;
   }
 }
