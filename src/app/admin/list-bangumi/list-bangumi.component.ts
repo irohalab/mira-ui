@@ -34,10 +34,12 @@ export class ListBangumi implements OnDestroy, OnInit {
     name: string;
     total: number = 0;
     orderBy!: string;
+    searchOrderBy: string = 'relevance';
     sort!: string;
     type!: string;
 
     orderByMenuLabel: {[key: string]:string} = {
+        relevance: '按相关度',
         createTime: '按创建时间',
         updateTime: '按修改时间',
         airDate: '按开播日期'
@@ -72,7 +74,11 @@ export class ListBangumi implements OnDestroy, OnInit {
     set isMovie(v: boolean) {
         this._isMovie = v;
         this._listBangumiService.isMovie = v;
-        this.loadFromServer();
+        if (this.name) {
+            this.searchFromServer();
+        } else {
+            this.loadFromServer();
+        }
     }
 
     constructor(private adminService: AdminService,
@@ -104,19 +110,28 @@ export class ListBangumi implements OnDestroy, OnInit {
     }
 
     onOrderChange(orderBy: string, isSortChange: boolean) {
-        this.orderBy = orderBy;
         if (isSortChange) {
             this.sort = this.sort === 'desc' ? 'asc' : 'desc';
+            this._listBangumiService.sort = this.sort;
         }
+        if (this.name) {
+            this.searchOrderBy = orderBy;
+            this.searchFromServer();
+            return;
+        }
+        this.orderBy = orderBy;
         this._listBangumiService.orderBy = this.orderBy;
-        this._listBangumiService.sort = this.sort;
         this.loadFromServer();
     }
 
     onTypeChange(type: string) {
         this.type = type;
         this._listBangumiService.type = this.type;
-        this.loadFromServer();
+        if (this.name) {
+            this.searchFromServer();
+        } else {
+            this.loadFromServer();
+        }
     }
 
     addBangumi(): void {
@@ -146,10 +161,13 @@ export class ListBangumi implements OnDestroy, OnInit {
 
     onFilterAction(): void {
         const searchBoxElement = this.searchBox.nativeElement;
-        this.name = searchBoxElement.value;
+        this.name = searchBoxElement.value.trim();
         if (this.name) {
+            this.searchOrderBy = 'relevance';
+            this.sort = 'desc';
             this.searchFromServer();
         } else {
+            this.sort = this._listBangumiService.sort || 'desc';
             this.loadFromServer();
         }
     }
@@ -160,14 +178,16 @@ export class ListBangumi implements OnDestroy, OnInit {
 
     private searchFromServer(): void {
         this.isLoading = true;
-        const eps = this.isMovie ? 1 : -1;
         const options: any = {
             offset: 0,
             limit: 100,
-            orderBy: this.orderBy,
+            orderBy: this.searchOrderBy,
             sort: this.sort,
             keyword: this.name,
             type: this.type,
+        };
+        if (this.isMovie) {
+            options.eps = 1;
         }
         this._subscription.add(
             this.adminService.listBangumi(options)

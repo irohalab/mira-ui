@@ -135,7 +135,7 @@ export class BangumiList extends HomeChild implements OnInit, OnDestroy {
                 keyword: this.name,
                 offset: 0,
                 limit: 100,
-                orderBy: 'airDate',
+                orderBy: 'relevance',
                 sort: 'desc'
             })
                 .subscribe({
