@@ -1,3 +1,5 @@
+@import "../../_dark-theme-helpers";
+
 .almanac-list-container {
   padding-top: 2rem;
   padding-bottom: 3rem;
@@ -31,6 +33,35 @@
   }
 
   &.dark-theme {
+    color: @darkForeground;
+
+    .ui.form {
+      .field > label {
+        color: rgba(255, 255, 255, 0.9) !important;
+      }
+
+      input[type="text"],
+      select.ui.dropdown {
+        background-color: #242629 !important;
+        color: @darkForeground !important;
+        border-color: @darkBorderColor !important;
+
+        &::placeholder {
+          color: rgba(255, 255, 255, 0.45);
+        }
+      }
+
+      select.ui.dropdown option {
+        background-color: #242629;
+        color: @darkForeground;
+      }
+    }
+
+    .ui.label {
+      background-color: #3d4043;
+      color: @darkForeground;
+    }
+
     .almanac-list-item {
       .header {
         color: rgba(255, 255, 255, 0.9) !important;
@@ -39,7 +70,7 @@
         }
       }
       .updated-time {
-        color: rgba(255, 255, 255, 0.55);
+        color: rgba(255, 255, 255, 0.6);
       }
     }
   }

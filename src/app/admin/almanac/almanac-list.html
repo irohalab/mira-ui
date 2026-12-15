@@ -45,7 +45,7 @@
     } @else if (entries.length === 0) {
       <div class="empty-tip">暂无内容</div>
     } @else {
-      <table class="ui very basic table" [ngClass]="{inverted: isDarkTheme}">
+      <table class="ui selectable padded table" [ngClass]="{inverted: isDarkTheme}">
         <thead>
           <tr>
             <th>标题</th>
@@ -112,7 +112,7 @@
                     (onConfirm)="deleteEntry(row)"
                     title="删除"
                   >
-                    <i class="remove circle outline icon"></i>
+                    <i class="trash alternate outline icon"></i>
                   </a>
                 }
               </td>

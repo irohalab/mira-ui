@@ -1,3 +1,4 @@
+@import "../../_dark-theme-helpers";
 @import "../_markdown-body";
 
 .almanac-detail-container {
@@ -42,11 +43,18 @@
   }
 
   &.dark-theme {
+    color: @darkForeground;
+    .dark-segment-panel();
+
     .detail-header {
       border-bottom-color: rgba(255, 255, 255, 0.12);
     }
     .detail-meta {
-      color: rgba(255, 255, 255, 0.6);
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .ui.label {
+      background-color: #3d4043;
+      color: @darkForeground;
     }
     .linked-bangumi-box .header {
       color: rgba(255, 255, 255, 0.92) !important;
