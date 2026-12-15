@@ -3,6 +3,8 @@ import { EventEmitter, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { BaseService } from '../../helpers/base.service';
+import { AuthError } from '../../helpers/error';
+import { reportError } from '../../helpers/error-reporting';
 import { PersistStorage } from '../user-service';
 import { WatchProgress } from '../entity/watch-progress';
 import { environment } from '../../environments/environment';
@@ -138,7 +140,10 @@ export class WatchService extends BaseService {
                         }
                     });
                 }, error: (error) => {
-                    console.log(error);
+                    if (error instanceof AuthError && error.isUnauthorized()) {
+                        return;
+                    }
+                    reportError(error, { context: 'WatchService.synchronizeWatchProgress' });
                 }
             });
     }

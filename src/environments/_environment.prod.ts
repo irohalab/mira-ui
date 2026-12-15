@@ -1,10 +1,9 @@
 export const environment = {
     production: true,
     siteTitle: '<%= SITE_TITLE %>',
-    chromeExtensionId: '<%= CHROME_EXTENSION_ID %>',
-    firefoxExtensionId: '<%= FIREFOX_EXTENSION_ID %>',
-    firefoxExtensionUrl: '<%= FIREFOX_EXTENSION_URL %>',
-    edgeExtensionId: '<%= EDGE_EXTENSION_ID %>',
+    sentryDsn: '<%= SENTRY_DSN %>',
+    sentryEnvironment: '<%= SENTRY_ENVIRONMENT %>',
+    sentryRelease: '<%= SENTRY_RELEASE %>',
     authAudience: '<%= AUTH_AUDIENCE %>',
     authIssuer: 'https://authorization.box.moe',
     authRedirectUri: '<%= AUTH_REDIRECT_URI %>',

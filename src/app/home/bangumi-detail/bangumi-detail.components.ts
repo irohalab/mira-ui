@@ -9,6 +9,7 @@ import { Title } from '@angular/platform-browser';
 import { PersistStorage, UserService } from '../../user-service';
 import { DARK_THEME, DarkThemeService, UIDialog, UIToast, UIToastComponent, UIToastRef, UIResponsiveImageWrapper, UIDropdown } from '@irohalab/deneb-ui';
 import { AuthError } from '../../../helpers/error';
+import { reportError } from '../../../helpers/error-reporting';
 import { WatchService } from '../watch.service';
 import { environment } from '../../../environments/environment';
 import { FavoriteService } from '../favorite.service';
@@ -165,10 +166,10 @@ export class BangumiDetail extends HomeChild implements OnInit, OnDestroy {
                         this.bangumi = bangumi;
                     },
                     error: (error) => {
-                        console.log(error);
                         if (error instanceof AuthError && (error as AuthError).isPermission()) {
                             this._toastRef.show('没有权限');
                         } else {
+                            reportError(error, { context: 'BangumiDetail.loadBangumiDetail' });
                             this._toastRef.show(error.message);
                         }
                     }

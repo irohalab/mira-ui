@@ -29,6 +29,7 @@ import { EpisodeAdminEntity } from '../../entity/admin/EpisodeAdminEntity';
 import { VideoFileAdminEntity } from '../../entity/admin/VideoFileAdminEntity';
 import { AgentLogStreamEvent, AgentPlanningLog, AgentToolExecutionRecord } from '../../entity/AgentPlanningLog';
 import { JobType } from '../../entity/JobType';
+import { reportError } from '../../../helpers/error-reporting';
 
 @Component({
     selector: 'video-process-job-detail',
@@ -247,7 +248,10 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
                             })
                         },
                         error: (error) => {
-                            console.log(error);
+                            reportError(error, {
+                                context: 'VideoProcessJobDetailComponent.showJobLog',
+                                extra: { jobId: this.job?.id },
+                            });
                         }
                     })
             );
@@ -290,7 +294,11 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
             .streamingAgentLog(this.job.id)
             .subscribe({
                 next: (event) => this.applyAgentLogEvent(event),
-                error: () => {
+                error: (error) => {
+                    reportError(error, {
+                        context: 'VideoProcessJobDetailComponent.startStreamingAgentLog',
+                        extra: { jobId: this.job?.id },
+                    });
                     this.agentLogStreaming = false;
                 },
                 complete: () => {

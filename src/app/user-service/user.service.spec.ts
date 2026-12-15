@@ -3,6 +3,7 @@ import { OAuthEvent, OAuthService, TokenResponse } from 'angular-oauth2-oidc';
 import { of, Subject } from 'rxjs';
 import { Account } from '../entity/Account';
 import { User } from '../entity';
+import { sentryBridge } from '../../helpers/error-reporting';
 import { UserService } from './user.service';
 
 describe('UserService', () => {
@@ -79,5 +80,17 @@ describe('UserService', () => {
         expect(httpClient.get).toHaveBeenCalledTimes(1);
         expect(resolvedUser.id).toBe(userProfile.sub);
         expect(resolvedUser.role).toBe(account.role);
+    });
+
+    it('reports unexpected failures during getUserInfo to Sentry', async () => {
+        spyOn(console, 'error');
+        const captureSpy = spyOn(sentryBridge, 'captureException');
+        const failure = new Error('profile endpoint 500');
+        oAuthService.loadUserProfile.and.returnValue(Promise.reject(failure));
+        const service = new UserService(httpClient, oAuthService);
+
+        await service.getUserInfo();
+
+        expect(captureSpy).toHaveBeenCalledWith(failure);
     });
 });

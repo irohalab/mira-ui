@@ -11,6 +11,7 @@ import { filter, switchMap } from 'rxjs/operators';
 import { User } from '../../entity';
 import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { reportError } from '../../../helpers/error-reporting';
 
 const BANGUMI_TYPE_KEY = 'default_bangumi_type_2';
 
@@ -61,7 +62,10 @@ export class DefaultComponent extends HomeChild implements OnInit, OnDestroy {
                         next:(bangumiList: Bangumi[]) => {
                             this.onAirBangumi = bangumiList;
                         },
-                        error: (error) => console.log(error)
+                        error: (error) => reportError(error, {
+                            context: 'DefaultComponent.getOnAir',
+                            extra: { bangumiType: this.bangumiType },
+                        })
                     }
                 )
         );

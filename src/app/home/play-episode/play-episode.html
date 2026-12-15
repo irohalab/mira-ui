@@ -75,7 +75,6 @@
             <div class="summary">
               {{episode.bangumi.summary}}
             </div>
-            <reveal-extra [bangumi]="episode.bangumi"></reveal-extra>
           </div>
         </div>
       </div>
@@ -166,13 +165,6 @@
         </div>
       </div>
     </aside>
-    @if (commentEnabled) {
-      <div class="comment-section">
-        <div class="ui container">
-          <bangumi-comment [bgmEpsId]="episode.bgmEpsId"></bangumi-comment>
-        </div>
-      </div>
-    }
   }
 </div>
 

@@ -3,14 +3,14 @@
 const fs = require('fs');
 const path = require('path');
 const _ = require('lodash');
+const pkg = require('../package.json');
 
 const DefaultEnv = {
     SITE_TITLE: 'mira',
     BASE_URL: '/',
-    CHROME_EXTENSION_ID: '',
-    FIREFOX_EXTENSION_ID: '',
-    FIREFOX_EXTENSION_URL: '',
-    EDGE_EXTENSION_ID: ''
+    SENTRY_DSN: '',
+    SENTRY_ENVIRONMENT: 'production',
+    SENTRY_RELEASE: `${pkg.name}@${pkg.version}`
 };
 
 const envDict = Object.assign({}, DefaultEnv, process.env);
