@@ -5,10 +5,9 @@ import { UIDialog, UIToast, UIToastComponent, UIToastRef, DARK_THEME, DarkThemeS
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { filter, mergeMap, switchMap } from 'rxjs/operators';
 import { BaseError } from '../../../helpers/error';
-import { Announce } from '../../entity/announce';
 import { AdminService } from '../admin.service';
-import { AnnounceService } from '../announce/announce.service';
-import { EditBangumiRecommendComponent } from '../announce/edit-bangumi-recommend/edit-bangumi-recommend.component';
+import { AlmanacAdminService } from '../almanac/almanac-admin.service';
+import { AdminAlmanacEntrySummary } from '../../entity/almanac';
 import { UserManagerSerivce } from '../user-manager/user-manager.service';
 import { environment } from '../../../environments/environment';
 import { Account } from '../../entity/Account';
@@ -49,7 +48,7 @@ export class BangumiDetail implements OnInit, OnDestroy {
 
     adminList: Account[];
 
-    announceList: Announce[];
+    announceList: AdminAlmanacEntrySummary[] = [];
     announceStatus: AnnounceStatus;
     announceStatusText: string;
 
@@ -61,7 +60,7 @@ export class BangumiDetail implements OnInit, OnDestroy {
                 private _router: Router,
                 private _adminService: AdminService,
                 private _userManagerService: UserManagerSerivce,
-                private _announceService: AnnounceService,
+                private _almanacAdminService: AlmanacAdminService,
                 private _uiDialog: UIDialog,
                 private _darkThemeService: DarkThemeService,
                 titleService: Title,
@@ -152,46 +151,50 @@ export class BangumiDetail implements OnInit, OnDestroy {
     }
 
     addOrEditAnnounce() {
-        const dialogRef = this._uiDialog.open(EditBangumiRecommendComponent, {stickyDialog: true, backdrop: true});
-        dialogRef.componentInstance.bangumi = this.bangumi;
         if (this.announceList.length > 0) {
-            dialogRef.componentInstance.announce = this.announceList[0];
+            this._router.navigate(['/admin/almanac', this.announceList[0].id, 'edit']);
+        } else {
+            this._router.navigate(['/admin/almanac/new'], {
+                queryParams: {
+                    type: 'bangumi_recommend',
+                    bangumiId: this.bangumi.id,
+                },
+            });
         }
-        this._subscription.add(
-            dialogRef.afterClosed().pipe(
-                filter(result => !!result),
-                mergeMap((info) => {
-                    if (this.announceList.length > 0) {
-                        return this._announceService.updateAnnounce(this.announceList[0].id, info as Announce);
-                    }
-                    return this._announceService.addAnnounce(info as Announce);
-                }),)
-                .subscribe(() => {
-                    this._toastRef.show('添加成功');
-                    this.fetchAnnounceList(this.bangumi.id);
-                })
-        );
     }
 
     private fetchAnnounceList(bangumi_id: string) {
         this._subscription.add(
-            this._announceService.listAnnounce(2,0, 10, bangumi_id)
-                .subscribe(({data}) => {
+            this._almanacAdminService
+                .listEntries({
+                    type: 'bangumi_recommend',
+                    bangumiId: bangumi_id,
+                    offset: 0,
+                    limit: 10,
+                })
+                .subscribe(({ data }) => {
                     this.announceList = data;
-                    let currentTime = new Date();
+                    const currentTime = Date.now();
                     this.announceStatus = AnnounceStatus.NOT_SET;
                     this.announceStatusText = '推荐这个番組';
                     if (data.length > 0) {
-                        let announce = data[0];
-                        if (announce.startTime < currentTime && announce.endTime > currentTime) {
-                            this.announceStatus = AnnounceStatus.ANNOUNCING;
-                            this.announceStatusText = '推荐中';
-                        } else if (announce.endTime < currentTime) {
+                        const rec = data[0];
+                        if (rec.status !== 'published') {
+                            this.announceStatus = AnnounceStatus.NOT_YET;
+                            this.announceStatusText = '推荐草稿';
+                            return;
+                        }
+                        const startMs = rec.startTime ? new Date(rec.startTime).getTime() : null;
+                        const endMs = rec.endTime ? new Date(rec.endTime).getTime() : null;
+                        if (endMs !== null && endMs < currentTime) {
                             this.announceStatus = AnnounceStatus.EXPIRED;
                             this.announceStatusText = '已过期';
-                        } else if (announce.startTime > currentTime) {
+                        } else if (startMs !== null && startMs > currentTime) {
                             this.announceStatus = AnnounceStatus.NOT_YET;
                             this.announceStatusText = '即将推荐';
+                        } else {
+                            this.announceStatus = AnnounceStatus.ANNOUNCING;
+                            this.announceStatusText = '推荐中';
                         }
                     }
                 })

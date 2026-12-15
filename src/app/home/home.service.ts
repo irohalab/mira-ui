@@ -46,6 +46,10 @@ export class HomeService extends BaseService {
                         this.childRouteChanges.emit('Settings');
                     } else if (urlSegements.paths[0] === 'message') {
                         this.childRouteChanges.emit('Message');
+                    } else if (urlSegements.paths.length === 1 && urlSegements.paths[0] === 'almanac') {
+                        this.childRouteChanges.emit('Almanac');
+                    } else if (urlSegements.paths.length === 2 && urlSegements.paths[0] === 'almanac') {
+                        this.childRouteChanges.emit('AlmanacDetail');
                     }
                 }
             }

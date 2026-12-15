@@ -1,11 +1,6 @@
 import { Routes } from '@angular/router';
-import { TosComponent } from './tos/tos.component';
 import { StaticContentComponent } from './static-content.component';
-import { PrivacyComponent } from './privacy/privacy.component';
-import { DevelopersComponent } from './developers/developers.component';
-import { AppsComponent } from './apps/apps.component';
-import { roleGuard } from '../user-service';
-import { User } from '../entity';
+import { StaticAlmanacPageComponent } from './static-almanac-page/static-almanac-page.component';
 
 export const staticContentRoutes: Routes = [
     {
@@ -14,28 +9,32 @@ export const staticContentRoutes: Routes = [
         children: [
             {
                 path: 'tos',
-                component: TosComponent
+                component: StaticAlmanacPageComponent,
+                data: {
+                    slug: 'tos',
+                },
             },
             {
                 path: 'privacy',
-                component: PrivacyComponent
+                component: StaticAlmanacPageComponent,
+                data: {
+                    slug: 'privacy',
+                },
             },
             {
                 path: 'developers',
-                component: DevelopersComponent,
+                component: StaticAlmanacPageComponent,
                 data: {
-                    minRole: User.INVITED_ROLE
+                    slug: 'developers',
                 },
-                canActivate: [roleGuard]
             },
             {
                 path: 'apps',
-                component: AppsComponent,
+                component: StaticAlmanacPageComponent,
                 data: {
-                    minRole: User.INVITED_ROLE
+                    slug: 'apps',
                 },
-                canActivate: [roleGuard]
-            }
-        ]
-    }
+            },
+        ],
+    },
 ];

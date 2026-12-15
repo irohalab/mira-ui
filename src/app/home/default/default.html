@@ -1,46 +1,93 @@
 <div class="ui container default-container" [ngClass]="{'dark-theme': isDarkTheme}">
-  @if (announce_in_banner) {
-    <div class="announce-container">
-      <a class="announcement" [href]="announce_in_banner.content" target="_blank">
-        <img [src]="announce_in_banner.imageUrl" alt="">
-      </a>
+  @if (textBanners.length > 0) {
+    <div class="text-banner-stack">
+      @for (banner of textBanners; track banner.id) {
+        <div class="ui small message almanac-text-banner" [ngClass]="{inverted: isDarkTheme}">
+          <a class="banner-link" [routerLink]="['/almanac', banner.slug]">
+            <i class="bullhorn icon"></i>
+            <span class="banner-title">{{ banner.title }}</span>
+            <i class="angle right icon chevron-icon"></i>
+          </a>
+          @if (isLoggedIn) {
+            <button
+              type="button"
+              class="banner-dismiss-btn"
+              (click)="dismissTextBanner(banner, $event)"
+              aria-label="关闭公告"
+              title="不再显示"
+            >
+              <i class="close icon"></i>
+            </button>
+          }
+        </div>
+      }
     </div>
   }
-  @if (!!announce_in_bangumi && announce_in_bangumi.length > 0) {
+
+  @if (imageBanner) {
+    <div class="announce-container">
+      <a class="announcement" [routerLink]="['/almanac', imageBanner.slug]">
+        <img [src]="imageBanner.bannerImageUrl" [alt]="imageBanner.title">
+      </a>
+      @if (isLoggedIn) {
+        <button
+          type="button"
+          class="image-banner-dismiss-btn"
+          (click)="dismissImageBanner($event)"
+          aria-label="关闭图片公告"
+          title="不再显示"
+        >
+          <i class="close icon"></i>
+        </button>
+      }
+    </div>
+  }
+
+  @if (bangumiRecommends.length > 0) {
     <div class="recommend-header">
       推荐观看
     </div>
-  }
-  @if (!!announce_in_bangumi && announce_in_bangumi.length > 0) {
-    <div class="ui five doubling widescreen-six ultrawide-eight cards">
-      @for (announce of announce_in_bangumi; track announce) {
-        <div class="card bangumi-card">
-          <a class="image" [routerLink]="['/bangumi', announce.bangumi.id]">
-            <ui-responsive-image [src]="announce.bangumi.coverImage.url"
-                                  [size]="{
-                                    width: '100%',
-                                    ratio: 0.8,
-                                    originalWidth: announce.bangumi.coverImage.width,
-                                    originalHeight: announce.bangumi.coverImage.height}"
-            [background]="announce.bangumi.coverImage.dominantColor"></ui-responsive-image>
+    <div class="recommend-scroll-track">
+      @for (recommend of bangumiRecommends; track recommend.id) {
+        <div class="ui segment recommend-card" [ngClass]="{inverted: isDarkTheme}">
+          @if (isLoggedIn) {
+            <button
+              type="button"
+              class="recommend-dismiss-btn"
+              (click)="dismissBangumiRecommend(recommend, $event)"
+              aria-label="关闭推荐"
+              title="不再显示"
+            >
+              <i class="close icon"></i>
+            </button>
+          }
+          <a class="recommend-cover" [routerLink]="['/bangumi', recommend.bangumi.id]">
+            <ui-responsive-image
+              [src]="recommend.bangumi.coverImage.url"
+              [size]="{
+                width: '100%',
+                ratio: 1.405152224824,
+                originalWidth: recommend.bangumi.coverImage.width,
+                originalHeight: recommend.bangumi.coverImage.height
+              }"
+              [background]="recommend.bangumi.coverImage.dominantColor"
+            ></ui-responsive-image>
           </a>
-          <!-- TODO: comment out because we don't support favorite status for announcement -->
-          <!--            <div *ngIf="announce.bangumi.favorite_status" class="ui ribbon label"-->
-<!--                 [ngClass]="{-->
-<!--                   orange: announce.bangumi.favorite_status === 1,-->
-<!--                   olive: announce.bangumi.favorite_status === 2,-->
-<!--                   blue: announce.bangumi.favorite_status === 3,-->
-<!--                   brown: announce.bangumi.favorite_status === 4,-->
-<!--                   grey: announce.bangumi.favorite_status === 5-->
-<!--                   }">{{FAVORITE_LABEL[announce.bangumi.favorite_status]}}-->
-<!--            </div>-->
-            <a class="content" [routerLink]="['/bangumi', announce.bangumi.id]">
-                <span>{{announce.bangumi.nameCn}}</span>
+          <div class="recommend-body">
+            <a class="recommend-title" [routerLink]="['/bangumi', recommend.bangumi.id]">
+              {{ recommend.title || recommend.bangumi.nameCn || recommend.bangumi.name }}
             </a>
+            @if (getRecommendExcerpt(recommend)) {
+              <p class="recommend-text">{{ getRecommendExcerpt(recommend) }}</p>
+            }
+            @if (hasLongRecommendContent(recommend)) {
+              <a class="recommend-more" [routerLink]="['/almanac', recommend.slug]">查看详情</a>
+            }
+          </div>
         </div>
-}
+      }
     </div>
-}
+  }
     <div class="ui fluid two item secondary pointing menu" [ngClass]="{inverted: isDarkTheme}">
         <a class="item" [ngClass]="{active: bangumiType === eBangumiType.Anime}" (click)="changeBangumiType(eBangumiType.Anime)">动画</a>
         <a class="item" [ngClass]="{active: bangumiType === eBangumiType.Real}" (click)="changeBangumiType(eBangumiType.Real)">日剧</a>

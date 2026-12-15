@@ -12,6 +12,8 @@ import { MyHistoryComponent } from './my-history/my-history.component';
 import { MessageCenterComponent } from './message-center/message-center.component';
 import { authGuard, roleGuard } from '../user-service';
 import { User } from '../entity';
+import { AlmanacListComponent } from '../almanac/almanac-list/almanac-list.component';
+import { AlmanacDetailComponent } from '../almanac/almanac-detail/almanac-detail.component';
 
 export const homeRoutes: Routes = [
     {
@@ -82,6 +84,15 @@ export const homeRoutes: Routes = [
                     minRole: User.INVITED_ROLE
                 },
                 canActivate: [roleGuard]
+            },
+            {
+                path: 'almanac',
+                component: AlmanacListComponent,
+                canActivate: [authGuard]
+            },
+            {
+                path: 'almanac/:slug',
+                component: AlmanacDetailComponent
             }
         ]
     },

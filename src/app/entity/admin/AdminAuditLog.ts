@@ -20,6 +20,9 @@ export const AUDIT_RESOURCES = {
     'announce.create': 'announcement',
     'announce.update': 'announcement',
     'announce.delete': 'announcement',
+    'almanac.create': 'almanac',
+    'almanac.update': 'almanac',
+    'almanac.delete': 'almanac',
 } as const;
 
 export type AdminAuditAction = keyof typeof AUDIT_RESOURCES;
@@ -47,6 +50,9 @@ export const ADMIN_AUDIT_ACTION_LABELS: Record<AdminAuditAction, string> = {
     'announce.create': '创建公告',
     'announce.update': '更新公告',
     'announce.delete': '删除公告',
+    'almanac.create': '创建内容',
+    'almanac.update': '更新内容',
+    'almanac.delete': '删除内容',
 };
 
 export interface AdminAuditActor {

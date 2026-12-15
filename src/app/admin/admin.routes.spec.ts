@@ -10,4 +10,15 @@ describe('admin storage migration routes', () => {
         expect(migrationRoutes.every(route => route.data?.['minRole'] === User.SUPER_ADMIN_ROLE)).toBeTrue();
         expect(migrationRoutes.every(route => (route.canActivate?.length || 0) > 0)).toBeTrue();
     });
+
+    it('lazy-loads almanac editor routes and redirects legacy announce route', () => {
+        const children = adminRoutes[0].children || [];
+        const newRoute = children.find(route => route.path === 'almanac/new');
+        const editRoute = children.find(route => route.path === 'almanac/:id/edit');
+        const legacyAnnounceRoute = children.find(route => route.path === 'announce');
+
+        expect(typeof newRoute?.loadComponent).toBe('function');
+        expect(typeof editRoute?.loadComponent).toBe('function');
+        expect(legacyAnnounceRoute?.redirectTo).toBe('almanac');
+    });
 });

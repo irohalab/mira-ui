@@ -18,8 +18,8 @@
         <a class="item" [routerLink]="['/admin/task']">
             任务管理
         </a>
-        <a class="item" [routerLink]="['/admin/announce']">
-            公告管理
+        <a class="item" [routerLink]="['/admin/almanac']">
+            内容管理
         </a>
         @if (user?.role === 'SuperAdmin') {
             <a class="item" [routerLink]="['/admin/storage-migration']">

@@ -1,0 +1,67 @@
+@if (notFound) {
+  <app-not-found></app-not-found>
+} @else {
+  <div class="ui container almanac-detail-container" [ngClass]="{'dark-theme': isDarkTheme}">
+    @if (loading) {
+      <div class="ui active centered inline loader loading-spacer"></div>
+    } @else if (errorMessage) {
+      <div class="ui negative message">
+        <p>{{ errorMessage }}</p>
+      </div>
+    } @else if (entry) {
+      <div class="ui segment detail-card" [ngClass]="{inverted: isDarkTheme}">
+        <div class="detail-header">
+          <h1 class="ui header" [ngClass]="{inverted: isDarkTheme}">{{ entry.title }}</h1>
+          <div class="detail-meta">
+            <span class="ui mini label" [ngClass]="{inverted: isDarkTheme}">{{ typeLabels[entry.type] }}</span>
+            <span>更新于 {{ entry.updatedAt | date:'yyyy-MM-dd HH:mm' }}</span>
+          </div>
+        </div>
+
+        @if (entry.type === 'image_banner' && entry.bannerImageUrl) {
+          <div class="detail-hero-image">
+            <img [src]="entry.bannerImageUrl" [alt]="entry.title" />
+          </div>
+        }
+
+        @if (entry.type === 'bangumi_recommend' && entry.bangumi) {
+          <div class="ui segment linked-bangumi-box" [ngClass]="{inverted: isDarkTheme}">
+            <div class="ui unstackable items">
+              <div class="item">
+                @if (entry.bangumi.coverImage?.url) {
+                  <a class="ui tiny image" [routerLink]="['/bangumi', entry.bangumi.id]">
+                    <ui-responsive-image
+                      [src]="entry.bangumi.coverImage.url"
+                      [size]="{
+                        width: '100%',
+                        ratio: 1.4,
+                        originalWidth: entry.bangumi.coverImage.width,
+                        originalHeight: entry.bangumi.coverImage.height
+                      }"
+                      [background]="entry.bangumi.coverImage.dominantColor"
+                    ></ui-responsive-image>
+                  </a>
+                }
+                <div class="middle aligned content">
+                  <a class="header" [routerLink]="['/bangumi', entry.bangumi.id]">
+                    {{ entry.bangumi.nameCn || entry.bangumi.name }}
+                  </a>
+                  @if (entry.bangumi.name && entry.bangumi.nameCn && entry.bangumi.name !== entry.bangumi.nameCn) {
+                    <div class="meta">{{ entry.bangumi.name }}</div>
+                  }
+                  <div class="extra">
+                    <a class="ui tiny primary button" [routerLink]="['/bangumi', entry.bangumi.id]">
+                      前往番组详情
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="almanac-markdown-body" [innerHTML]="renderedContent"></div>
+      </div>
+    }
+  </div>
+}
