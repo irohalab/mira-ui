@@ -1,0 +1,77 @@
+@import "../../_dark-theme-helpers";
+
+.almanac-list-container {
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+
+  .filter-bar {
+    margin-bottom: 1.5rem;
+  }
+
+  .loading-spacer {
+    margin: 3rem auto;
+  }
+
+  .almanac-list-item {
+    .item-thumb {
+      width: 60px !important;
+      flex: 0 0 60px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.4rem;
+    }
+  }
+
+  .pagination-container {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  &.dark-theme {
+    color: @darkForeground;
+
+    .ui.form {
+      .field > label {
+        color: rgba(255, 255, 255, 0.9) !important;
+      }
+
+      input[type="text"],
+      select.ui.dropdown {
+        background-color: #242629 !important;
+        color: @darkForeground !important;
+        border-color: @darkBorderColor !important;
+
+        &::placeholder {
+          color: rgba(255, 255, 255, 0.45);
+        }
+      }
+
+      select.ui.dropdown option {
+        background-color: #242629;
+        color: @darkForeground;
+      }
+    }
+
+    .ui.label {
+      background-color: #3d4043;
+      color: @darkForeground;
+    }
+
+    .almanac-list-item {
+      .header {
+        color: rgba(255, 255, 255, 0.9) !important;
+        &:hover {
+          color: #64b5f6 !important;
+        }
+      }
+      .updated-time {
+        color: rgba(255, 255, 255, 0.6);
+      }
+    }
+  }
+}

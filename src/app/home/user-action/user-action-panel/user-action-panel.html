@@ -1,5 +1,6 @@
 <div class="user-action-panel-container" [ngClass]="{'dark-theme': isDarkTheme}">
     <div class="ui secondary vertical compact menu" [ngClass]="{inverted: isDarkTheme}">
+        <a class="item" routerLink="/almanac">公告与内容</a>
         <a class="item" routerLink="/settings/user">用户设置</a>
         <a class="item" (click)="logout($event)">登出</a>
     </div>

@@ -1,0 +1,146 @@
+@import "../../_dark-theme-helpers";
+
+.content-area {
+  position: fixed;
+  top: 4.8rem;
+  left: 260px;
+  bottom: 0;
+  right: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0.75rem 1.25rem;
+  background-color: #f0f0f0;
+}
+
+@media (max-width: 700px) {
+  .content-area {
+    left: 0;
+  }
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  .filter-form .inline.fields {
+    margin-bottom: 0;
+  }
+}
+
+.loading-spacer {
+  margin: 2rem auto;
+}
+
+.empty-tip {
+  padding: 2rem 0;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.entry-title {
+  font-weight: 500;
+}
+
+.entry-slug {
+  font-size: 0.8rem;
+  opacity: 0.65;
+  font-family: monospace;
+}
+
+.muted-text {
+  opacity: 0.65;
+}
+
+.actions-cell {
+  white-space: nowrap;
+
+  .anchor-button {
+    display: inline-block;
+    margin: 0 0.25rem;
+    padding: 0.25em;
+    color: #333333;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      color: #5f94c5;
+    }
+  }
+
+  .readonly-badge {
+    opacity: 0.6;
+    margin: 0 0.35rem;
+  }
+}
+
+.pagination-container {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+}
+
+:host.dark-theme {
+  color: @darkForeground;
+  .dark-segment-panel();
+
+  .content-area {
+    background-color: @darkBackground;
+    color: @darkForeground;
+  }
+
+  .ui.table {
+    color: rgba(255, 255, 255, 0.9);
+
+    thead th {
+      color: rgba(255, 255, 255, 0.95);
+      border-bottom-color: @darkBorderColor;
+    }
+
+    tbody td {
+      color: rgba(255, 255, 255, 0.88);
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  .ui.label:not(.green):not(.grey) {
+    background-color: #3d4043;
+    color: @darkForeground;
+  }
+
+  .ui.form {
+    input[type="text"],
+    select.ui.dropdown {
+      background-color: #242629 !important;
+      color: @darkForeground !important;
+      border-color: @darkBorderColor !important;
+
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.45);
+      }
+    }
+
+    select.ui.dropdown option {
+      background-color: #242629;
+      color: @darkForeground;
+    }
+  }
+
+  .actions-cell {
+    .anchor-button {
+      color: @darkLinkColor;
+
+      &:hover,
+      &:focus {
+        color: @darkLinkHoverColor;
+      }
+    }
+
+    .readonly-badge {
+      color: rgba(255, 255, 255, 0.65);
+    }
+  }
+}

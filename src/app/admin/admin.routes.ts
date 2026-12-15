@@ -3,7 +3,7 @@ import { Admin } from './admin.component';
 import { BangumiDetail } from './bangumi-detail';
 import { ListBangumi } from './list-bangumi/list-bangumi.component';
 import { UserManager } from './user-manager/user-manager.component';
-import { AnnounceComponent } from './announce/announce.component';
+import { AdminAlmanacListComponent } from './almanac/almanac-list.component';
 import { DownloadManagerComponent } from './download-manager/download-manager.component';
 import { VideoProcessManagerComponent } from './video-process-manager/video-process-manager.component';
 import { VideoProcessJobDetailComponent } from './video-process-job-detail/video-process-job-detail.component';
@@ -43,8 +43,27 @@ export const adminRoutes: Routes = [
                 component: UserManager
             },
             {
+                path: 'almanac',
+                component: AdminAlmanacListComponent
+            },
+            {
+                path: 'almanac/new',
+                loadComponent: () =>
+                    import('./almanac/almanac-editor/almanac-editor.component').then(
+                        (m) => m.AdminAlmanacEditorComponent
+                    )
+            },
+            {
+                path: 'almanac/:id/edit',
+                loadComponent: () =>
+                    import('./almanac/almanac-editor/almanac-editor.component').then(
+                        (m) => m.AdminAlmanacEditorComponent
+                    )
+            },
+            {
                 path: 'announce',
-                component: AnnounceComponent
+                redirectTo: 'almanac',
+                pathMatch: 'full'
             },
             {
                 path: 'storage-migration',

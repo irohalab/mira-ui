@@ -1,0 +1,315 @@
+<admin-navbar [navTitle]="navTitle"></admin-navbar>
+<div class="content-area">
+  <div class="ui segment" [ngClass]="{inverted: isDarkTheme}">
+    <div class="editor-top-bar">
+      <a class="ui basic button" [ngClass]="{inverted: isDarkTheme}" [routerLink]="['/admin/almanac']">
+        <i class="arrow left icon"></i> 返回列表
+      </a>
+      <button
+        type="button"
+        class="ui primary button"
+        [ngClass]="{loading: saving}"
+        [disabled]="!canEdit || saving || loading"
+        (click)="save()"
+      >
+        <i class="save icon"></i> 保存
+      </button>
+    </div>
+
+    @if (loading) {
+      <div class="ui active centered inline loader loading-spacer"></div>
+    } @else {
+      @if (!canEdit) {
+        <div class="ui warning message">
+          <div class="header">只读模式</div>
+          <p>您没有权限编辑该类型或该权限级别的内容（静态页面仅允许 SuperAdmin 编辑）。</p>
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="ui negative message">
+          <p>{{ errorMessage }}</p>
+        </div>
+      }
+
+      <form class="ui form" [ngClass]="{inverted: isDarkTheme}" (submit)="$event.preventDefault()">
+        <div class="three fields">
+          <div class="field">
+            <label>类型</label>
+            @if (isStaticPage) {
+              <input type="text" [value]="typeLabels['static_page']" disabled />
+            } @else {
+              <select class="ui dropdown" [(ngModel)]="type" name="type" [disabled]="!canEdit">
+                @for (t of creatableTypes; track t) {
+                  <option [value]="t">{{ typeLabels[t] }}</option>
+                }
+              </select>
+            }
+          </div>
+          <div class="field">
+            <label>状态</label>
+            <select class="ui dropdown" [(ngModel)]="status" name="status" [disabled]="!canEdit">
+              <option value="draft">草稿</option>
+              <option value="published">已发布</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>最低查看权限</label>
+            <select class="ui dropdown" [(ngModel)]="minRole" name="minRole" [disabled]="!canEdit">
+              @for (role of availableMinRoles; track role) {
+                <option [value]="role">{{ roleLabels[role] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="three fields">
+          <div class="eight wide field">
+            <label>标题</label>
+            <input
+              type="text"
+              name="title"
+              [(ngModel)]="title"
+              placeholder="文字公告将直接展示此标题；推荐番组留空则使用番组中文名"
+              [disabled]="!canEdit"
+            />
+          </div>
+          <div class="five wide field">
+            <label>Slug（可选）</label>
+            <input
+              type="text"
+              name="slug"
+              [(ngModel)]="slug"
+              placeholder="小写字母、数字和连字符，留空自动生成"
+              [disabled]="!canEdit || isStaticPage"
+            />
+          </div>
+          <div class="three wide field">
+            <label>排序（越小越靠前）</label>
+            <input type="number" name="sortOrder" [(ngModel)]="sortOrder" [disabled]="!canEdit" />
+          </div>
+        </div>
+
+        @if (isShowcaseType) {
+          <div class="two fields">
+            <div class="field">
+              <label>开始展示时间（可选）</label>
+              <div class="ui action input">
+                <input type="datetime-local" name="startTime" [(ngModel)]="startTimeLocal" [disabled]="!canEdit" />
+                @if (startTimeLocal && canEdit) {
+                  <button type="button" class="ui icon button" (click)="clearStartTime()" title="清空">
+                    <i class="close icon"></i>
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="field">
+              <label>结束展示时间（可选）</label>
+              <div class="ui action input">
+                <input type="datetime-local" name="endTime" [(ngModel)]="endTimeLocal" [disabled]="!canEdit" />
+                @if (endTimeLocal && canEdit) {
+                  <button type="button" class="ui icon button" (click)="clearEndTime()" title="清空">
+                    <i class="close icon"></i>
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (type === 'image_banner') {
+          <div class="field">
+            <label>Banner 图片 URL</label>
+            <div class="ui action input">
+              <input
+                type="text"
+                name="bannerImageUrl"
+                [(ngModel)]="bannerImageUrl"
+                placeholder="https://... 或点击右侧上传到 Azure Blob Storage"
+                [disabled]="!canEdit"
+              />
+              <button
+                type="button"
+                class="ui button"
+                [ngClass]="{loading: uploadingBannerImage}"
+                [disabled]="!canEdit || uploadingBannerImage"
+                (click)="bannerFileInput.click()"
+              >
+                <i class="upload icon"></i> 上传图片
+              </button>
+              <input
+                #bannerFileInput
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                hidden
+                (change)="onBannerImageFileSelected($event)"
+              />
+            </div>
+            @if (bannerImageUrl) {
+              <div class="banner-image-preview">
+                <img [src]="bannerImageUrl" alt="Banner preview" />
+              </div>
+            }
+          </div>
+        }
+
+        @if (type === 'bangumi_recommend') {
+          <div class="field">
+            <label>关联番组</label>
+            @if (selectedBangumi) {
+              <div class="ui segment selected-bangumi-box" [ngClass]="{inverted: isDarkTheme}">
+                @if (selectedBangumi.coverImage?.url) {
+                  <div class="selected-bangumi-cover">
+                    <ui-responsive-image
+                      [src]="selectedBangumi.coverImage.url"
+                      [size]="{
+                        width: '100%',
+                        ratio: 1.4,
+                        originalWidth: selectedBangumi.coverImage.width,
+                        originalHeight: selectedBangumi.coverImage.height
+                      }"
+                      [background]="selectedBangumi.coverImage.dominantColor"
+                    ></ui-responsive-image>
+                  </div>
+                }
+                <div class="selected-bangumi-info">
+                  <div class="selected-bangumi-name">{{ selectedBangumi.nameCn || selectedBangumi.name }}</div>
+                  @if (selectedBangumi.name && selectedBangumi.nameCn && selectedBangumi.name !== selectedBangumi.nameCn) {
+                    <div class="selected-bangumi-sub">{{ selectedBangumi.name }}</div>
+                  }
+                  <div class="selected-bangumi-actions">
+                    <button
+                      type="button"
+                      class="ui tiny teal button"
+                      [disabled]="!canEdit"
+                      (click)="insertBangumiSummary()"
+                    >
+                      <i class="file alternate outline icon"></i> 插入番组简介到正文
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+            @if (canEdit) {
+              <div class="ui action input bangumi-search-input">
+                <input
+                  type="text"
+                  name="bangumiKeyword"
+                  [(ngModel)]="bangumiKeyword"
+                  placeholder="搜索番组名称以选择或更换..."
+                  (keydown.enter)="$event.preventDefault(); searchBangumi()"
+                />
+                <button
+                  type="button"
+                  class="ui button"
+                  [ngClass]="{loading: searchingBangumi}"
+                  (click)="searchBangumi()"
+                >
+                  <i class="search icon"></i> 查找番组
+                </button>
+              </div>
+              @if (bangumiSearchResults.length > 0) {
+                <div class="ui selection list bangumi-search-results" [ngClass]="{inverted: isDarkTheme}">
+                  @for (bgm of bangumiSearchResults; track bgm.id) {
+                    <div class="item" (click)="selectBangumi(bgm)">
+                      <div class="content">
+                        <div class="header">{{ bgm.nameCn || bgm.name }}</div>
+                        <div class="description">{{ bgm.name }}</div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
+        }
+
+        @if (isEditMode && isShowcaseType && canEdit) {
+          <div class="field">
+            <div class="ui checkbox">
+              <input id="resetDismissals" type="checkbox" name="resetDismissals" [(ngModel)]="resetDismissals" />
+              <label for="resetDismissals">保存时重置用户关闭记录（让已关闭该公告的用户再次看到）</label>
+            </div>
+          </div>
+        }
+
+        <div class="field">
+          <label>正文内容 (Markdown)</label>
+          <div class="markdown-editor-shell" [ngClass]="{'dark-theme': isDarkTheme}">
+            <div class="markdown-toolbar">
+              <div class="toolbar-buttons">
+                <button type="button" class="ui mini basic icon button" [ngClass]="{inverted: isDarkTheme}" [disabled]="!canEdit" (click)="insertMarkdownSnippet('## ', '', '标题')" title="标题">
+                  <i class="heading icon"></i>
+                </button>
+                <button type="button" class="ui mini basic icon button" [ngClass]="{inverted: isDarkTheme}" [disabled]="!canEdit" (click)="insertMarkdownSnippet('**', '**', '加粗文字')" title="加粗">
+                  <i class="bold icon"></i>
+                </button>
+                <button type="button" class="ui mini basic icon button" [ngClass]="{inverted: isDarkTheme}" [disabled]="!canEdit" (click)="insertMarkdownSnippet('*', '*', '斜体文字')" title="斜体">
+                  <i class="italic icon"></i>
+                </button>
+                <button type="button" class="ui mini basic icon button" [ngClass]="{inverted: isDarkTheme}" [disabled]="!canEdit" (click)="insertMarkdownSnippet('> ', '', '引用内容')" title="引用">
+                  <i class="quote left icon"></i>
+                </button>
+                <button type="button" class="ui mini basic icon button" [ngClass]="{inverted: isDarkTheme}" [disabled]="!canEdit" (click)="insertMarkdownSnippet('- ', '', '列表项')" title="无序列表">
+                  <i class="list ul icon"></i>
+                </button>
+                <button type="button" class="ui mini basic icon button" [ngClass]="{inverted: isDarkTheme}" [disabled]="!canEdit" (click)="insertMarkdownSnippet('```\n', '\n```', 'code')" title="代码块">
+                  <i class="code icon"></i>
+                </button>
+                <button type="button" class="ui mini basic icon button" [ngClass]="{inverted: isDarkTheme}" [disabled]="!canEdit" (click)="insertMarkdownSnippet('[', '](https://example.com)', '链接文字')" title="链接">
+                  <i class="linkify icon"></i>
+                </button>
+                <button
+                  type="button"
+                  class="ui mini basic button"
+                  [ngClass]="{inverted: isDarkTheme, loading: uploadingContentImage}"
+                  [disabled]="!canEdit || uploadingContentImage"
+                  (click)="contentFileInput.click()"
+                  title="上传图片"
+                >
+                  <i class="image outline icon"></i> 上传图片
+                </button>
+                <input
+                  #contentFileInput
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                  hidden
+                  (change)="onContentImageFileSelected($event)"
+                />
+              </div>
+
+              <div class="ui mini buttons view-mode-switch">
+                <button type="button" class="ui button" [ngClass]="{active: viewMode === 'write', inverted: isDarkTheme}" (click)="setViewMode('write')">编辑</button>
+                <button type="button" class="ui button" [ngClass]="{active: viewMode === 'split', inverted: isDarkTheme}" (click)="setViewMode('split')">分栏</button>
+                <button type="button" class="ui button" [ngClass]="{active: viewMode === 'preview', inverted: isDarkTheme}" (click)="setViewMode('preview')">预览</button>
+              </div>
+            </div>
+
+            <div class="markdown-panes" [ngClass]="'mode-' + viewMode">
+              @if (viewMode === 'write' || viewMode === 'split') {
+                <textarea
+                  #markdownTextarea
+                  class="markdown-textarea"
+                  name="content"
+                  rows="16"
+                  [(ngModel)]="content"
+                  (ngModelChange)="onContentChange()"
+                  (paste)="onTextareaPaste($event)"
+                  (drop)="onTextareaDrop($event)"
+                  (dragover)="onTextareaDragOver($event)"
+                  [disabled]="!canEdit"
+                  placeholder="支持 Markdown 语法，可直接粘贴或拖拽图片上传..."
+                ></textarea>
+              }
+              @if (viewMode === 'preview' || viewMode === 'split') {
+                <div class="markdown-preview-pane">
+                  <div class="almanac-markdown-body" [innerHTML]="previewHtml"></div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </form>
+    }
+  </div>
+</div>

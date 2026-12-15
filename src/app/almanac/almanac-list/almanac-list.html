@@ -1,0 +1,94 @@
+<div class="ui container almanac-list-container" [ngClass]="{'dark-theme': isDarkTheme}">
+  <h2 class="ui header" [ngClass]="{inverted: isDarkTheme}">公告与内容</h2>
+
+  <div class="ui form filter-bar" [ngClass]="{inverted: isDarkTheme}">
+    <div class="fields">
+      <div class="four wide field">
+        <label>类型</label>
+        <select class="ui fluid dropdown" [(ngModel)]="selectedType" (ngModelChange)="onFilterChange()">
+          <option value="">全部内容</option>
+          @for (type of entryTypes; track type) {
+            <option [value]="type">{{ typeLabels[type] }}</option>
+          }
+        </select>
+      </div>
+      <div class="ten wide field">
+        <label>名称搜索</label>
+        <div class="ui action input">
+          <input
+            type="text"
+            placeholder="按标题或番组名搜索..."
+            [(ngModel)]="keyword"
+            (keyup.enter)="onFilterChange()"
+          />
+          @if (keyword) {
+            <button type="button" class="ui icon button" [ngClass]="{inverted: isDarkTheme}" (click)="clearKeyword()" title="清空">
+              <i class="close icon"></i>
+            </button>
+          }
+          <button type="button" class="ui primary button" (click)="onFilterChange()">
+            <i class="search icon"></i> 搜索
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="ui negative message">
+      <p>{{ errorMessage }}</p>
+      <button type="button" class="ui tiny button" (click)="loadPage(page)">重试</button>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="ui active centered inline loader loading-spacer"></div>
+  } @else if (entries.length === 0) {
+    <div class="ui placeholder segment" [ngClass]="{inverted: isDarkTheme}">
+      <div class="ui icon header" [ngClass]="{inverted: isDarkTheme}">
+        <i class="file alternate outline icon"></i>
+        暂无符合条件的内容
+      </div>
+    </div>
+  } @else {
+    <div class="ui divided items" [ngClass]="{inverted: isDarkTheme}">
+      @for (entry of entries; track entry.id) {
+        <div class="item almanac-list-item">
+          @if (entry.type === 'bangumi_recommend' && entry.bangumi?.coverImage?.url) {
+            <a class="ui tiny image item-thumb" [routerLink]="entryRoute(entry)">
+              <ui-responsive-image
+                [src]="entry.bangumi.coverImage.url"
+                [size]="{
+                  width: '100%',
+                  ratio: 1.4,
+                  originalWidth: entry.bangumi.coverImage.width,
+                  originalHeight: entry.bangumi.coverImage.height
+                }"
+                [background]="entry.bangumi.coverImage.dominantColor"
+              ></ui-responsive-image>
+            </a>
+          }
+          <div class="content">
+            <a class="header" [routerLink]="entryRoute(entry)">{{ entry.title }}</a>
+            <div class="meta">
+              <span class="ui mini label" [ngClass]="{inverted: isDarkTheme}">{{ typeLabels[entry.type] }}</span>
+              <span class="updated-time">更新于 {{ entry.updatedAt | date:'yyyy-MM-dd HH:mm' }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (total > countPerPage) {
+      <div class="pagination-container">
+        <ui-pagination
+          [currentPage]="page"
+          [total]="total"
+          [countPerPage]="countPerPage"
+          [max]="6"
+          (pageChange)="loadPage($event)"
+        ></ui-pagination>
+      </div>
+    }
+  }
+</div>

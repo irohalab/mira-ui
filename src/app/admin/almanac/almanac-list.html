@@ -1,0 +1,137 @@
+<admin-navbar navTitle="内容管理"></admin-navbar>
+<div class="content-area">
+  <div class="ui segment" [ngClass]="{inverted: isDarkTheme}">
+    <div class="toolbar-row">
+      <a class="ui primary button" [routerLink]="['/admin/almanac/new']">
+        <i class="plus icon"></i> 新建内容
+      </a>
+
+      <div class="ui form filter-form" [ngClass]="{inverted: isDarkTheme}">
+        <div class="inline fields">
+          <div class="field">
+            <select class="ui dropdown" [(ngModel)]="filterType" (ngModelChange)="onFilterChange()">
+              <option value="">全部类型</option>
+              @for (type of entryTypes; track type) {
+                <option [value]="type">{{ typeLabels[type] }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <select class="ui dropdown" [(ngModel)]="filterStatus" (ngModelChange)="onFilterChange()">
+              <option value="">全部状态</option>
+              <option value="published">已发布</option>
+              <option value="draft">草稿</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="ui action input">
+              <input
+                type="text"
+                placeholder="搜索标题或 slug..."
+                [(ngModel)]="filterKeyword"
+                (keyup.enter)="onFilterChange()"
+              />
+              <button type="button" class="ui icon button" (click)="onFilterChange()" title="搜索">
+                <i class="search icon"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="ui active centered inline loader loading-spacer"></div>
+    } @else if (entries.length === 0) {
+      <div class="empty-tip">暂无内容</div>
+    } @else {
+      <table class="ui selectable padded table" [ngClass]="{inverted: isDarkTheme}">
+        <thead>
+          <tr>
+            <th>标题</th>
+            <th style="width: 7rem;">类型</th>
+            <th style="width: 5.5rem;">状态</th>
+            <th style="width: 6.5rem;">最低权限</th>
+            <th style="width: 4rem;">排序</th>
+            <th>展示窗口</th>
+            <th style="width: 10rem;">更新时间</th>
+            <th style="width: 8rem;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of entries; track row.id) {
+            <tr>
+              <td>
+                <div class="entry-title">{{ row.title }}</div>
+                <div class="entry-slug">{{ row.slug }}</div>
+              </td>
+              <td>
+                <span class="ui mini label" [ngClass]="{inverted: isDarkTheme}">{{ typeLabels[row.type] }}</span>
+              </td>
+              <td>
+                <span
+                  class="ui mini label"
+                  [ngClass]="{green: row.status === 'published', grey: row.status === 'draft'}"
+                >
+                  {{ statusLabels[row.status] }}
+                </span>
+              </td>
+              <td>{{ row.minRole }}</td>
+              <td>{{ row.sortOrder }}</td>
+              <td>
+                @if (row.startTime || row.endTime) {
+                  <span>{{ row.startTime ? (row.startTime | date:'yyyy-MM-dd HH:mm') : '立即' }}</span>
+                  <span> ~ </span>
+                  <span>{{ row.endTime ? (row.endTime | date:'yyyy-MM-dd HH:mm') : '长期' }}</span>
+                } @else {
+                  <span class="muted-text">长期有效</span>
+                }
+              </td>
+              <td>{{ row.updatedAt | date:'yyyy-MM-dd HH:mm' }}</td>
+              <td class="actions-cell">
+                @if (row.status === 'published') {
+                  <a class="anchor-button" [routerLink]="publicRoute(row)" target="_blank" title="查看页面">
+                    <i class="external alternate icon"></i>
+                  </a>
+                }
+                @if (row.canEdit) {
+                  <a class="anchor-button" [routerLink]="['/admin/almanac', row.id, 'edit']" title="编辑">
+                    <i class="edit icon"></i>
+                  </a>
+                } @else {
+                  <span class="readonly-badge" title="仅 SuperAdmin 可编辑">
+                    <i class="lock icon"></i>
+                  </span>
+                }
+                @if (row.canEdit && row.type !== 'static_page') {
+                  <a
+                    class="anchor-button"
+                    confirmDialog
+                    dialogTitle="确认删除"
+                    [dialogContent]="'确认删除「' + row.title + '」吗？该操作不可恢复'"
+                    (onConfirm)="deleteEntry(row)"
+                    title="删除"
+                  >
+                    <i class="trash alternate outline icon"></i>
+                  </a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (total > countPerPage) {
+        <div class="pagination-container">
+          <ui-pagination
+            [currentPage]="page"
+            [total]="total"
+            [countPerPage]="countPerPage"
+            [max]="6"
+            (pageChange)="refresh($event)"
+          ></ui-pagination>
+        </div>
+      }
+    }
+  </div>
+</div>

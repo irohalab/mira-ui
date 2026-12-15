@@ -1,0 +1,15 @@
+@if (notFound) {
+  <app-not-found></app-not-found>
+} @else {
+  <div class="static-almanac-page" [ngClass]="{'dark-theme': isDarkTheme}">
+    @if (loading) {
+      <div class="ui active centered inline loader loading-spacer"></div>
+    } @else if (errorMessage) {
+      <div class="ui negative message">
+        <p>{{ errorMessage }}</p>
+      </div>
+    } @else {
+      <div class="almanac-markdown-body" [innerHTML]="renderedContent"></div>
+    }
+  </div>
+}
