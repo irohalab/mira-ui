@@ -8,7 +8,6 @@ import { UserCenter } from './user-center/user-center.component';
 // import { WebHookComponent } from './web-hook/web-hook.component';
 import { PreviewVideoComponent } from './preview-video/preview-video.component';
 import { FavoriteListComponent } from './favorite-list/favorite-list.component';
-// import { BangumiAccountBindingComponent } from './bangumi-account-binding/bangumi-account-binding.component';
 import { MyHistoryComponent } from './my-history/my-history.component';
 import { MessageCenterComponent } from './message-center/message-center.component';
 import { authGuard, roleGuard } from '../user-service';
@@ -51,10 +50,6 @@ export const homeRoutes: Routes = [
             // {
             //     path: 'settings/web-hook',
             //     component: WebHookComponent
-            // },
-            // {
-            //     path: 'settings/bangumi',
-            //     component: BangumiAccountBindingComponent
             // },
             {
                 path: 'pv',

@@ -5,10 +5,9 @@
 export const environment = {
     production: false,
     siteTitle: 'mira',
-    chromeExtensionId: '',
-    firefoxExtensionId: '',
-    firefoxExtensionUrl: '',
-    edgeExtensionId: '',
+    sentryDsn: '',
+    sentryEnvironment: 'development',
+    sentryRelease: '',
     authAudience: 'https://iroha.io',
     authIssuer: 'http://box.moe:4444',
     authRedirectUri: 'http://localhost:4200',

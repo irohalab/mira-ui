@@ -17,6 +17,7 @@ import { AdminNavbar } from '../admin-navbar/admin-navbar.component';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Admin } from '../admin.component';
+import { reportError } from '../../../helpers/error-reporting';
 
 @Component({
     selector: 'list-bangumi',
@@ -223,7 +224,7 @@ export class ListBangumi implements OnDestroy, OnInit {
                     this.isLoading = false
                 },
                 error: (err) => {
-                    console.log(err);
+                    reportError(err, { context: 'ListBangumi.loadFromServer' });
                     this._toastRef.show(err.message);
                     this.isLoading = false
                 }

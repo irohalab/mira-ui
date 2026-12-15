@@ -10,6 +10,7 @@ import { Vertex } from '../../entity/Vertex';
 import { AgentLogStreamEvent } from '../../entity/AgentPlanningLog';
 import { LogType } from './LogType';
 import { environment } from '../../../environments/environment';
+import { reportError } from '../../../helpers/error-reporting';
 
 type ReqData = {
     method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -168,8 +169,11 @@ export class VideoProcessManagerService extends BaseService {
                         socket.emit('log_stream', payload);
                         console.log('connected to socket ' + namespace);
                     });
-                    socket.on('connect_error', () => {
-                        console.log('connect_error to socket ' + namespace);
+                    socket.on('connect_error', (err) => {
+                        reportError(err, {
+                            context: 'VideoProcessManagerService.socketConnectError',
+                            extra: { namespace },
+                        });
                     });
                     socket.on('disconnect', (reason) => {
                         if (reason !== 'io client disconnect' && !isComplete) {
@@ -203,7 +207,10 @@ export class VideoProcessManagerService extends BaseService {
                     });
 
                     socket.on('error', (error) => {
-                        console.log('error' + JSON.stringify(error));
+                        reportError(error, {
+                            context: 'VideoProcessManagerService.socketError',
+                            extra: { namespace },
+                        });
                     });
 
                     return function unsubscribe() {

@@ -12,6 +12,7 @@ import { TorrentFile } from '../../entity/TorrentFile';
 import { environment } from '../../../environments/environment';
 import { FinishMessageResendState } from '../../entity/FinishMessageResendState';
 import { BangumiAdminEntity } from '../../entity/admin/BangumiAdminEntity';
+import { reportError } from '../../../helpers/error-reporting';
 
 type ReqData = {
     method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -68,7 +69,10 @@ export class DownloadManagerService extends BaseService {
                         }));
                 }),
                 catchError((err) => {
-                    console.log(err);
+                    reportError(err, {
+                        context: 'DownloadManagerService.list_jobs',
+                        extra: { status, bangumiId },
+                    });
                     return of([] as DownloadJob[]);
                 }));
     }

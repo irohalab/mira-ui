@@ -2,9 +2,6 @@
   <div class="ui secondary pointing menu" [ngClass]="{inverted: isDarkTheme}">
     <a routerLink="/settings/user" class="item">用户设置</a>
     <a routerLink="/settings/web-hook" class="active item">Web Hook列表</a>
-    @if (isBgmEnabled) {
-      <a routerLink="/settings/bangumi" class="item">Bangumi账户</a>
-    }
   </div>
   <div class="ui segment" [ngClass]="{inverted: isDarkTheme}">
     <h4>可用的Web Hook</h4>

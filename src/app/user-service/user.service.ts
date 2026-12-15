@@ -9,6 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Account } from '../entity/Account';
 import { storageAPI } from '../../helpers/localstorage';
+import { reportError } from '../../helpers/error-reporting';
 
 const baseUrl = environment.resourceProvider + '/account';
 
@@ -71,7 +72,7 @@ export class UserService extends BaseService {
                 console.log('user', this._userInfoSubject.getValue());
             })
             .catch((error) => {
-                console.log(error);
+                reportError(error, { context: 'UserService.loadDiscoveryDocumentAndTryLogin' });
             })
             .finally(() => {
                 this._userLoadedSubject.next(true);
@@ -91,7 +92,7 @@ export class UserService extends BaseService {
             )
             .subscribe(() => {
                 this.refreshOnce().catch((err) => {
-                    console.error('Automatic token refresh failed', err);
+                    reportError(err, { context: 'UserService.automaticTokenRefresh' });
                 });
             });
 
@@ -170,7 +171,7 @@ export class UserService extends BaseService {
             console.log('userProfile: ', userProfile, account);
             this.updateUser(userProfile, account);
         } catch (ex) {
-            console.log(ex);
+            reportError(ex, { context: 'UserService.getUserInfo' });
         }
     }
 

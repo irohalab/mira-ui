@@ -5,7 +5,6 @@ import { DARK_THEME, DarkThemeService, UIDialog, UIToast, UIToastComponent, UITo
 import { fromEvent as observableFromEvent, Subscription } from 'rxjs';
 
 import { filter, mergeMap, switchMap, tap } from 'rxjs/operators';
-import { ChromeExtensionService, ENABLED_STATUS, LOGON_STATUS } from '../../browser-extension/chrome-extension.service';
 import { Episode } from "../../entity";
 import { VideoFile } from '../../entity/video-file';
 import { VideoPlayerHelpers } from '../../video-player/core/helpers';
@@ -18,11 +17,9 @@ import { FavoriteService } from '../favorite.service';
 import { FeedbackPayload } from '../../entity/FeedbackPayload';
 import { NgClass } from '@angular/common';
 import { FavoriteChooser } from '../favorite-chooser/favorite-chooser.component';
-import { RevealExtraComponent } from './reveal-extra/reveal-extra.component';
-import { CommentComponent } from './comment/comment.component';
-import { Home } from '../home.component';
 import { WatchService } from '../watch.service';
 import { CorePlayer } from '../../video-player/core/settings';
+import { reportError } from '../../../helpers/error-reporting';
 
 export const MIN_WATCHED_PERCENTAGE = 0.95;
 
@@ -37,7 +34,7 @@ const SORT_ORDER: string = 'play_episode_eps_sort_order';
     selector: 'play-episode',
     templateUrl: './play-episode.html',
     styleUrls: ['./play-episode.less'],
-    imports: [UIDropdown, NgClass, UIResponsiveImageWrapper, RouterLink, FavoriteChooser, RevealExtraComponent, CommentComponent]
+    imports: [UIDropdown, NgClass, UIResponsiveImageWrapper, RouterLink, FavoriteChooser]
 })
 export class PlayEpisode extends HomeChild implements OnInit, OnDestroy, AfterViewInit {
     private _subscription = new Subscription();
@@ -47,8 +44,6 @@ export class PlayEpisode extends HomeChild implements OnInit, OnDestroy, AfterVi
     episode: Episode;
 
     nextEpisode: Episode;
-
-    commentEnabled: boolean;
 
     currentVideoFile: VideoFile;
 
@@ -212,7 +207,7 @@ export class PlayEpisode extends HomeChild implements OnInit, OnDestroy, AfterVi
                         this.videoPlayerService.onLoadAndPlay(
                             this.videoPlayerContainer, this.episode, this.episode.bangumi, this.nextEpisode, this.currentVideoFile);
                     },
-                    error: error => console.log(error)
+                    error: error => reportError(error, { context: 'PlayEpisode.loadEpisodeDetail' })
                 })
         );
 
@@ -231,22 +226,6 @@ export class PlayEpisode extends HomeChild implements OnInit, OnDestroy, AfterVi
                     }
                 })
         );
-
-        // this._subscription.add(
-        //     this.chromeExtensionService.isEnabled.pipe(
-        //         filter(enabled => enabled === ENABLED_STATUS.TRUE),
-        //         switchMap(() => {
-        //             return this.chromeExtensionService.authInfo;
-        //         }),
-        //         filter(authInfo => !!authInfo),
-        //         switchMap(() => {
-        //             return this.chromeExtensionService.isBgmTvLogon;
-        //         }),
-        //         filter(isLogon => isLogon === LOGON_STATUS.TRUE),)
-        //         .subscribe(() => {
-        //             this.commentEnabled = true;
-        //         })
-        // );
 
         this.isPortrait = VideoPlayerHelpers.isPortrait();
     }

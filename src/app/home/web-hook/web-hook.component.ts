@@ -4,18 +4,16 @@ import { Title } from '@angular/platform-browser';
 import { DARK_THEME, DarkThemeService, UIToast, UIToastComponent, UIToastRef } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { ChromeExtensionService, ENABLED_STATUS } from '../../browser-extension/chrome-extension.service';
 import { PERM_NAME, WebHook } from '../../entity/web-hook';
 import { environment } from '../../../environments/environment';
 import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Home } from '../home.component';
 
 @Component({
     selector: 'web-hook',
     templateUrl: './web-hook.html',
     styleUrls: ['./web-hook.less'],
-    imports: [NgClass, RouterLink, Home]
+    imports: [NgClass, RouterLink]
 })
 export class WebHookComponent implements OnInit, OnDestroy {
     private _subscription = new Subscription();
@@ -24,13 +22,10 @@ export class WebHookComponent implements OnInit, OnDestroy {
     webHookList: WebHook[];
     siteTitle = environment.siteTitle;
 
-    isBgmEnabled: boolean;
-
     @HostBinding('class.dark-theme')
     isDarkTheme: boolean;
 
     constructor(private _http: HttpClient,
-                private _chromeExtensionService: ChromeExtensionService,
                 private _darkThemeService: DarkThemeService,
                 toastService: UIToast,
                 titleService: Title) {
@@ -64,12 +59,6 @@ export class WebHookComponent implements OnInit, OnDestroy {
                     } else {
                         this._toastRef.show('网络错误');
                     }
-                })
-        );
-        this._subscription.add(
-            this._chromeExtensionService.isEnabled
-                .subscribe(isEnabled => {
-                    this.isBgmEnabled = isEnabled === ENABLED_STATUS.TRUE;
                 })
         );
     }

@@ -52,7 +52,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "500kb",
-                  "maximumError": "2mb"
+                  "maximumError": "2.5mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -69,6 +69,18 @@
               "index": {
                 "input": "src/index.prod.html",
                 "output": "index.html"
+              },
+              "define": {
+                "__SENTRY_DEBUG__": "false",
+                "__SENTRY_TRACING__": "false",
+                "__RRWEB_EXCLUDE_IFRAME__": "true",
+                "__RRWEB_EXCLUDE_SHADOW_DOM__": "true",
+                "__SENTRY_EXCLUDE_REPLAY_WORKER__": "true"
+              },
+              "sourceMap": {
+                "scripts": true,
+                "styles": false,
+                "hidden": true
               },
               "outputHashing": "all"
             },

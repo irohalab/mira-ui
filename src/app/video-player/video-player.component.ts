@@ -41,6 +41,7 @@ import { VideoTouchControls } from './touch-controls/touch-controls.component';
 import { PersistStorage } from '../user-service';
 import { CorePlayer } from './core/settings';
 import { NgClass } from '@angular/common';
+import { isExpectedMediaPlayError, reportError } from '../../helpers/error-reporting';
 
 let nextId = 0;
 
@@ -316,7 +317,9 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
             rst.then(() => {
                 console.log('play start');
             }, (reason) => {
-                console.log(reason);
+                if (!isExpectedMediaPlayError(reason)) {
+                    reportError(reason, { context: 'VideoPlayer.play' });
+                }
             })
         } else {
             this.setPendingState(PlayState.PLAYING);
@@ -672,7 +675,9 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
                                     .then(() => {
                                         console.log('play start');
                                     }, (reason) => {
-                                        console.log(reason);
+                                        if (!isExpectedMediaPlayError(reason)) {
+                                            reportError(reason, { context: 'VideoPlayer.playPendingOnCanPlay' });
+                                        }
                                     });
                                 this.setPendingState(PlayState.INVALID);
                                 break;
