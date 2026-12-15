@@ -36,6 +36,7 @@ export enum AnnounceStatus {
 })
 export class BangumiDetail implements OnInit, OnDestroy {
     private _subscription = new Subscription();
+    private _announceRequestSub?: Subscription;
     private _toastRef: UIToastRef<UIToastComponent>;
     private refreshSubject = new BehaviorSubject<number>(0); // value has no meaning.
 
@@ -49,6 +50,7 @@ export class BangumiDetail implements OnInit, OnDestroy {
     adminList: Account[];
 
     announceList: AdminAlmanacEntrySummary[] = [];
+    primaryAnnounce: AdminAlmanacEntrySummary | null = null;
     announceStatus: AnnounceStatus;
     announceStatusText: string;
 
@@ -112,6 +114,7 @@ export class BangumiDetail implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this._announceRequestSub?.unsubscribe();
         this._subscription.unsubscribe();
     }
 
@@ -151,8 +154,11 @@ export class BangumiDetail implements OnInit, OnDestroy {
     }
 
     addOrEditAnnounce() {
-        if (this.announceList.length > 0) {
-            this._router.navigate(['/admin/almanac', this.announceList[0].id, 'edit']);
+        if (!this.bangumi?.id) {
+            return;
+        }
+        if (this.primaryAnnounce) {
+            this._router.navigate(['/admin/almanac', this.primaryAnnounce.id, 'edit']);
         } else {
             this._router.navigate(['/admin/almanac/new'], {
                 queryParams: {
@@ -163,41 +169,69 @@ export class BangumiDetail implements OnInit, OnDestroy {
         }
     }
 
+    private classifyAnnounce(
+        rec: AdminAlmanacEntrySummary,
+        currentTime: number
+    ): { priority: number; status: AnnounceStatus; text: string } {
+        if (rec.status !== 'published') {
+            return { priority: 3, status: AnnounceStatus.NOT_YET, text: '推荐草稿' };
+        }
+        const startMs = rec.startTime ? new Date(rec.startTime).getTime() : null;
+        const endMs = rec.endTime ? new Date(rec.endTime).getTime() : null;
+        if (endMs !== null && !Number.isNaN(endMs) && endMs < currentTime) {
+            return { priority: 4, status: AnnounceStatus.EXPIRED, text: '已过期' };
+        }
+        if (startMs !== null && !Number.isNaN(startMs) && startMs > currentTime) {
+            return { priority: 2, status: AnnounceStatus.NOT_YET, text: '即将推荐' };
+        }
+        return { priority: 1, status: AnnounceStatus.ANNOUNCING, text: '推荐中' };
+    }
+
     private fetchAnnounceList(bangumi_id: string) {
-        this._subscription.add(
-            this._almanacAdminService
-                .listEntries({
-                    type: 'bangumi_recommend',
-                    bangumiId: bangumi_id,
-                    offset: 0,
-                    limit: 10,
-                })
-                .subscribe(({ data }) => {
+        this._announceRequestSub?.unsubscribe();
+        this.announceList = [];
+        this.primaryAnnounce = null;
+        this.announceStatus = AnnounceStatus.NOT_SET;
+        this.announceStatusText = '推荐这个番組';
+
+        this._announceRequestSub = this._almanacAdminService
+            .listEntries({
+                type: 'bangumi_recommend',
+                bangumiId: bangumi_id,
+                offset: 0,
+                limit: 10,
+            })
+            .subscribe({
+                next: ({ data }) => {
                     this.announceList = data;
                     const currentTime = Date.now();
+                    this.primaryAnnounce = null;
                     this.announceStatus = AnnounceStatus.NOT_SET;
                     this.announceStatusText = '推荐这个番組';
-                    if (data.length > 0) {
-                        const rec = data[0];
-                        if (rec.status !== 'published') {
-                            this.announceStatus = AnnounceStatus.NOT_YET;
-                            this.announceStatusText = '推荐草稿';
-                            return;
-                        }
-                        const startMs = rec.startTime ? new Date(rec.startTime).getTime() : null;
-                        const endMs = rec.endTime ? new Date(rec.endTime).getTime() : null;
-                        if (endMs !== null && endMs < currentTime) {
-                            this.announceStatus = AnnounceStatus.EXPIRED;
-                            this.announceStatusText = '已过期';
-                        } else if (startMs !== null && startMs > currentTime) {
-                            this.announceStatus = AnnounceStatus.NOT_YET;
-                            this.announceStatusText = '即将推荐';
-                        } else {
-                            this.announceStatus = AnnounceStatus.ANNOUNCING;
-                            this.announceStatusText = '推荐中';
+
+                    let best: {
+                        entry: AdminAlmanacEntrySummary;
+                        priority: number;
+                        status: AnnounceStatus;
+                        text: string;
+                    } | null = null;
+
+                    for (const rec of data) {
+                        const classified = this.classifyAnnounce(rec, currentTime);
+                        if (!best || classified.priority < best.priority) {
+                            best = { entry: rec, ...classified };
                         }
                     }
-                })
-        );
+
+                    if (best) {
+                        this.primaryAnnounce = best.entry;
+                        this.announceStatus = best.status;
+                        this.announceStatusText = best.text;
+                    }
+                },
+                error: () => {
+                    // keep default NOT_SET badge if recommendation lookup fails
+                },
+            });
     }
 }

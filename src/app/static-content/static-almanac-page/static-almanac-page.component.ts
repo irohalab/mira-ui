@@ -19,6 +19,9 @@ import { environment } from '../../../environments/environment';
 })
 export class StaticAlmanacPageComponent implements OnInit, OnDestroy {
     private subscription = new Subscription();
+    private entryRequestSub?: Subscription;
+    private requestSeq = 0;
+    private destroyed = false;
 
     isDarkTheme = false;
     loading = true;
@@ -62,6 +65,11 @@ export class StaticAlmanacPageComponent implements OnInit, OnDestroy {
         this.subscription.add(
             combineLatest([slug$, authState$]).subscribe(([slug]) => {
                 if (!slug) {
+                    this.entryRequestSub?.unsubscribe();
+                    this.requestSeq++;
+                    this.pageTitle = '';
+                    this.renderedContent = '';
+                    this.errorMessage = '';
                     this.loading = false;
                     this.notFound = true;
                     return;
@@ -72,39 +80,55 @@ export class StaticAlmanacPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.destroyed = true;
+        this.entryRequestSub?.unsubscribe();
         this.subscription.unsubscribe();
     }
 
     private loadStaticPage(slug: string): void {
+        this.entryRequestSub?.unsubscribe();
+        const seq = ++this.requestSeq;
         this.loading = true;
         this.notFound = false;
         this.errorMessage = '';
+        this.pageTitle = '';
+        this.renderedContent = '';
 
-        this.subscription.add(
-            this.almanacService.getEntry(slug).subscribe({
-                next: (entry) => {
-                    this.pageTitle = entry.title;
-                    this.titleService.setTitle(`${entry.title} - ${environment.siteTitle}`);
-                    this.markdownRenderService
-                        .render(entry.content, { siteTitle: environment.siteTitle })
-                        .then((html) => {
-                            this.renderedContent = html;
-                            this.loading = false;
-                        })
-                        .catch(() => {
-                            this.errorMessage = '页面渲染失败。';
-                            this.loading = false;
-                        });
-                },
-                error: (err) => {
-                    this.loading = false;
-                    if (err?.status === 404) {
-                        this.notFound = true;
-                    } else {
-                        this.errorMessage = '加载页面失败，请稍后重试。';
-                    }
-                },
-            })
-        );
+        this.entryRequestSub = this.almanacService.getEntry(slug).subscribe({
+            next: (entry) => {
+                if (this.destroyed || seq !== this.requestSeq) {
+                    return;
+                }
+                this.pageTitle = entry.title;
+                this.titleService.setTitle(`${entry.title} - ${environment.siteTitle}`);
+                this.markdownRenderService
+                    .render(entry.content, { siteTitle: environment.siteTitle })
+                    .then((html) => {
+                        if (this.destroyed || seq !== this.requestSeq) {
+                            return;
+                        }
+                        this.renderedContent = html;
+                        this.loading = false;
+                    })
+                    .catch(() => {
+                        if (this.destroyed || seq !== this.requestSeq) {
+                            return;
+                        }
+                        this.errorMessage = '页面渲染失败。';
+                        this.loading = false;
+                    });
+            },
+            error: (err) => {
+                if (this.destroyed || seq !== this.requestSeq) {
+                    return;
+                }
+                this.loading = false;
+                if (err?.status === 404) {
+                    this.notFound = true;
+                } else {
+                    this.errorMessage = '加载页面失败，请稍后重试。';
+                }
+            },
+        });
     }
 }

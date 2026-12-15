@@ -14,7 +14,7 @@ import {
 } from '@irohalab/deneb-ui';
 import { AdminNavbar } from '../admin-navbar/admin-navbar.component';
 import { ConfirmDialogDirective } from '../../confirm-dialog/confirm-dialog.directive';
-import { AlmanacAdminService } from './almanac-admin.service';
+import { AlmanacAdminService, getAlmanacErrorMessage } from './almanac-admin.service';
 import {
     ALMANAC_ENTRY_TYPES,
     ALMANAC_STATUS_LABELS,
@@ -33,6 +33,7 @@ import { environment } from '../../../environments/environment';
 })
 export class AdminAlmanacListComponent implements OnInit, OnDestroy {
     private subscription = new Subscription();
+    private listRequestSub?: Subscription;
     private toastRef: UIToastRef<UIToastComponent>;
 
     @HostBinding('class.dark-theme')
@@ -72,6 +73,7 @@ export class AdminAlmanacListComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.listRequestSub?.unsubscribe();
         this.subscription.unsubscribe();
     }
 
@@ -80,31 +82,37 @@ export class AdminAlmanacListComponent implements OnInit, OnDestroy {
     }
 
     refresh(page: number): void {
+        this.listRequestSub?.unsubscribe();
         this.page = page;
         this.loading = true;
         const offset = (page - 1) * this.countPerPage;
 
-        this.subscription.add(
-            this.almanacAdminService
-                .listEntries({
-                    type: this.filterType,
-                    status: this.filterStatus,
-                    keyword: this.filterKeyword,
-                    offset,
-                    limit: this.countPerPage,
-                })
-                .subscribe({
-                    next: (result) => {
-                        this.entries = result.data;
-                        this.total = result.total;
-                        this.loading = false;
-                    },
-                    error: (err) => {
-                        this.loading = false;
-                        this.toastRef.show(err?.message || '加载内容列表失败');
-                    },
-                })
-        );
+        this.listRequestSub = this.almanacAdminService
+            .listEntries({
+                type: this.filterType,
+                status: this.filterStatus,
+                keyword: this.filterKeyword,
+                offset,
+                limit: this.countPerPage,
+            })
+            .subscribe({
+                next: (result) => {
+                    if (result.data.length === 0 && result.total > 0 && page > 1) {
+                        const lastPage = Math.max(1, Math.ceil(result.total / this.countPerPage));
+                        if (lastPage < page) {
+                            this.refresh(lastPage);
+                            return;
+                        }
+                    }
+                    this.entries = result.data;
+                    this.total = result.total;
+                    this.loading = false;
+                },
+                error: (err) => {
+                    this.loading = false;
+                    this.toastRef.show(getAlmanacErrorMessage(err, '加载内容列表失败'));
+                },
+            });
     }
 
     deleteEntry(entry: AdminAlmanacEntrySummary): void {
@@ -115,7 +123,7 @@ export class AdminAlmanacListComponent implements OnInit, OnDestroy {
                     this.refresh(this.page);
                 },
                 error: (err) => {
-                    this.toastRef.show(err?.message || '删除失败');
+                    this.toastRef.show(getAlmanacErrorMessage(err, '删除失败'));
                 },
             })
         );

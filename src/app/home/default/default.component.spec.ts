@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { DarkThemeService, LIGHT_THEME, SRC_GENERATOR_SERVICE, UIToast } from '@irohalab/deneb-ui';
 import { DefaultComponent } from './default.component';
 import { HomeService } from '../home.service';
@@ -133,6 +133,67 @@ describe('DefaultComponent (Almanac home showcase)', () => {
 
         component.dismissImageBanner(new Event('click'));
         expect(component.imageBanner?.id).toBe('i1');
+        expect(toastShowSpy).toHaveBeenCalled();
+    });
+
+    it('renders bangumi_recommend without crashing when coverImage or bangumi is null', () => {
+        component.bangumiRecommends = [
+            {
+                id: 'r-no-cover',
+                slug: 'rec-no-cover',
+                type: 'bangumi_recommend',
+                title: '无封面番组',
+                content: '简介内容',
+                bangumiId: 'bgm-2',
+                bangumi: {
+                    id: 'bgm-2',
+                    name: 'No Cover',
+                    nameCn: '无封面番组',
+                    coverImage: null,
+                } as any,
+                sortOrder: 0,
+                updatedAt: '2026-12-15T00:00:00.000Z',
+            },
+            {
+                id: 'r-no-bgm',
+                slug: 'rec-no-bgm',
+                type: 'bangumi_recommend',
+                title: '缺失番组数据',
+                content: '依然可以展示',
+                bangumiId: 'bgm-3',
+                bangumi: null as any,
+                sortOrder: 1,
+                updatedAt: '2026-12-15T00:00:00.000Z',
+            },
+        ];
+
+        expect(() => fixture.detectChanges()).not.toThrow();
+        const el: HTMLElement = fixture.nativeElement;
+        expect(el.querySelectorAll('.recommend-card').length).toBe(2);
+        expect(el.querySelectorAll('.recommend-cover').length).toBe(0);
+    });
+
+    it('only restores the failed item on concurrent dismissals without resurrecting a succeeded dismissal', () => {
+        userInfo$.next(new User('user-1', 'Alice', User.INVITED_ROLE, 'a@example.com', true));
+        fixture.detectChanges();
+
+        const first$ = new Subject<void>();
+        const second$ = new Subject<void>();
+        almanacServiceSpy.dismissEntry.and.callFake((id: string) =>
+            id === 't1' ? first$.asObservable() : second$.asObservable()
+        );
+
+        const [b1, b2] = component.textBanners;
+        component.dismissTextBanner(b1, new Event('click'));
+        component.dismissTextBanner(b2, new Event('click'));
+        expect(component.textBanners.length).toBe(0);
+
+        // First succeeds, second fails
+        first$.next();
+        first$.complete();
+        second$.error(new Error('network'));
+
+        expect(component.textBanners.map((b) => b.id)).toEqual(['t2']);
         expect(toastShowSpy).toHaveBeenCalled();
     });
 });

@@ -28,6 +28,7 @@ const BANGUMI_TYPE_KEY = 'default_bangumi_type_2';
 export class DefaultComponent extends HomeChild implements OnInit, OnDestroy {
     private _subscription = new Subscription();
     private _toastRef: UIToastRef<UIToastComponent>;
+    private _showcaseVersion = 0;
 
     onAirBangumi: Bangumi[];
 
@@ -87,18 +88,34 @@ export class DefaultComponent extends HomeChild implements OnInit, OnDestroy {
         return (recommend.content || '').trim().length > 140;
     }
 
+    private restoreItem<T extends { id: string }>(list: T[], item: T, index: number): T[] {
+        if (list.some((existing) => existing.id === item.id)) {
+            return list;
+        }
+        const next = [...list];
+        const insertAt = Math.max(0, Math.min(index, next.length));
+        next.splice(insertAt, 0, item);
+        return next;
+    }
+
     dismissTextBanner(banner: AlmanacTextBanner, event: Event): void {
         event.preventDefault();
         event.stopPropagation();
         if (!this.isLoggedIn) {
             return;
         }
-        const previous = [...this.textBanners];
+        const index = this.textBanners.findIndex((item) => item.id === banner.id);
+        if (index === -1) {
+            return;
+        }
+        const version = this._showcaseVersion;
         this.textBanners = this.textBanners.filter((item) => item.id !== banner.id);
         this._subscription.add(
             this.almanacService.dismissEntry(banner.id).subscribe({
                 error: () => {
-                    this.textBanners = previous;
+                    if (this._showcaseVersion === version) {
+                        this.textBanners = this.restoreItem(this.textBanners, banner, index);
+                    }
                     this._toastRef.show('关闭公告失败，请稍后重试');
                 },
             })
@@ -112,11 +129,14 @@ export class DefaultComponent extends HomeChild implements OnInit, OnDestroy {
             return;
         }
         const previous = this.imageBanner;
+        const version = this._showcaseVersion;
         this.imageBanner = null;
         this._subscription.add(
             this.almanacService.dismissEntry(previous.id).subscribe({
                 error: () => {
-                    this.imageBanner = previous;
+                    if (this._showcaseVersion === version && this.imageBanner === null) {
+                        this.imageBanner = previous;
+                    }
                     this._toastRef.show('关闭公告失败，请稍后重试');
                 },
             })
@@ -129,12 +149,18 @@ export class DefaultComponent extends HomeChild implements OnInit, OnDestroy {
         if (!this.isLoggedIn) {
             return;
         }
-        const previous = [...this.bangumiRecommends];
+        const index = this.bangumiRecommends.findIndex((item) => item.id === recommend.id);
+        if (index === -1) {
+            return;
+        }
+        const version = this._showcaseVersion;
         this.bangumiRecommends = this.bangumiRecommends.filter((item) => item.id !== recommend.id);
         this._subscription.add(
             this.almanacService.dismissEntry(recommend.id).subscribe({
                 error: () => {
-                    this.bangumiRecommends = previous;
+                    if (this._showcaseVersion === version) {
+                        this.bangumiRecommends = this.restoreItem(this.bangumiRecommends, recommend, index);
+                    }
                     this._toastRef.show('关闭推荐失败，请稍后重试');
                 },
             })
@@ -162,10 +188,12 @@ export class DefaultComponent extends HomeChild implements OnInit, OnDestroy {
                 ),
                 switchMap(({ loggedIn }) => {
                     this.isLoggedIn = loggedIn;
+                    this._showcaseVersion++;
                     return this.almanacService.getHomeShowcase();
                 })
             ).subscribe({
                 next: (homeShowcase) => {
+                    this._showcaseVersion++;
                     this.textBanners = homeShowcase.textBanners || [];
                     this.imageBanner = homeShowcase.imageBanner || null;
                     this.bangumiRecommends = homeShowcase.bangumiRecommends || [];

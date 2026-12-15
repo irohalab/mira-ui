@@ -61,24 +61,35 @@
               <i class="close icon"></i>
             </button>
           }
-          <a class="recommend-cover" [routerLink]="['/bangumi', recommend.bangumi.id]">
-            <ui-responsive-image
-              [src]="recommend.bangumi.coverImage.url"
-              [size]="{
-                width: '100%',
-                ratio: 1.405152224824,
-                originalWidth: recommend.bangumi.coverImage.width,
-                originalHeight: recommend.bangumi.coverImage.height
-              }"
-              [background]="recommend.bangumi.coverImage.dominantColor"
-            ></ui-responsive-image>
-          </a>
-          <div class="recommend-body">
-            <a class="recommend-title" [routerLink]="['/bangumi', recommend.bangumi.id]">
-              {{ recommend.title || recommend.bangumi.nameCn || recommend.bangumi.name }}
+          @let bgm = recommend.bangumi;
+          @let cover = bgm?.coverImage;
+          @if (bgm && cover?.url) {
+            <a class="recommend-cover" [routerLink]="['/bangumi', bgm.id]">
+              <ui-responsive-image
+                [src]="cover.url"
+                [size]="{
+                  width: '100%',
+                  ratio: 1.405152224824,
+                  originalWidth: cover.width,
+                  originalHeight: cover.height
+                }"
+                [background]="cover.dominantColor"
+              ></ui-responsive-image>
             </a>
-            @if (getRecommendExcerpt(recommend)) {
-              <p class="recommend-text">{{ getRecommendExcerpt(recommend) }}</p>
+          }
+          <div class="recommend-body">
+            @if (bgm) {
+              <a class="recommend-title" [routerLink]="['/bangumi', bgm.id]">
+                {{ recommend.title || bgm.nameCn || bgm.name }}
+              </a>
+            } @else {
+              <a class="recommend-title" [routerLink]="['/almanac', recommend.slug]">
+                {{ recommend.title }}
+              </a>
+            }
+            @let excerpt = getRecommendExcerpt(recommend);
+            @if (excerpt) {
+              <p class="recommend-text">{{ excerpt }}</p>
             }
             @if (hasLongRecommendContent(recommend)) {
               <a class="recommend-more" [routerLink]="['/almanac', recommend.slug]">查看详情</a>

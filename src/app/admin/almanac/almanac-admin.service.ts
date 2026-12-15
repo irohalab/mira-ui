@@ -1,8 +1,7 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { BaseService } from '../../../helpers/base.service';
+import { extractErrorMessage } from '../../../helpers/http-error-helper';
 import { environment } from '../../../environments/environment';
 import {
     AdminAlmanacEntryDetail,
@@ -14,13 +13,31 @@ import {
 
 const baseUrl = `${environment.resourceProvider}/admin/almanac`;
 
+export function getAlmanacErrorMessage(err: unknown, fallback: string): string {
+    if (err instanceof HttpErrorResponse) {
+        if (typeof err.error === 'string' && err.error.trim()) {
+            return err.error.trim();
+        }
+        const extracted = extractErrorMessage(err);
+        if (typeof extracted === 'string' && extracted.trim() && !extracted.startsWith('Http failure response for ')) {
+            return extracted.trim();
+        }
+        return fallback;
+    }
+    if (err && typeof err === 'object' && 'message' in err && typeof (err as { message?: unknown }).message === 'string') {
+        const msg = (err as { message: string }).message.trim();
+        if (msg) {
+            return msg;
+        }
+    }
+    return fallback;
+}
+
 @Injectable({
     providedIn: 'root',
 })
-export class AlmanacAdminService extends BaseService {
-    constructor(private httpClient: HttpClient) {
-        super();
-    }
+export class AlmanacAdminService {
+    constructor(private httpClient: HttpClient) {}
 
     listEntries(options: {
         type?: AlmanacEntryType | '';
@@ -45,40 +62,30 @@ export class AlmanacAdminService extends BaseService {
         if (options.bangumiId) {
             params = params.set('bangumiId', options.bangumiId);
         }
-        return this.httpClient
-            .get<{ data: AdminAlmanacEntrySummary[]; total: number }>(`${baseUrl}/entries`, { params })
-            .pipe(catchError(this.handleError));
+        return this.httpClient.get<{ data: AdminAlmanacEntrySummary[]; total: number }>(`${baseUrl}/entries`, {
+            params,
+        });
     }
 
     getEntry(id: string): Observable<AdminAlmanacEntryDetail> {
-        return this.httpClient
-            .get<AdminAlmanacEntryDetail>(`${baseUrl}/entries/${encodeURIComponent(id)}`)
-            .pipe(catchError(this.handleError));
+        return this.httpClient.get<AdminAlmanacEntryDetail>(`${baseUrl}/entries/${encodeURIComponent(id)}`);
     }
 
     createEntry(payload: AlmanacMutationPayload): Observable<AdminAlmanacEntryDetail> {
-        return this.httpClient
-            .post<AdminAlmanacEntryDetail>(`${baseUrl}/entries`, payload)
-            .pipe(catchError(this.handleError));
+        return this.httpClient.post<AdminAlmanacEntryDetail>(`${baseUrl}/entries`, payload);
     }
 
     updateEntry(id: string, payload: AlmanacMutationPayload): Observable<AdminAlmanacEntryDetail> {
-        return this.httpClient
-            .put<AdminAlmanacEntryDetail>(`${baseUrl}/entries/${encodeURIComponent(id)}`, payload)
-            .pipe(catchError(this.handleError));
+        return this.httpClient.put<AdminAlmanacEntryDetail>(`${baseUrl}/entries/${encodeURIComponent(id)}`, payload);
     }
 
     deleteEntry(id: string): Observable<any> {
-        return this.httpClient
-            .delete<any>(`${baseUrl}/entries/${encodeURIComponent(id)}`)
-            .pipe(catchError(this.handleError));
+        return this.httpClient.delete<any>(`${baseUrl}/entries/${encodeURIComponent(id)}`);
     }
 
     uploadImage(file: File): Observable<{ url: string }> {
         const formData = new FormData();
         formData.append('file', file);
-        return this.httpClient
-            .post<{ url: string }>(`${baseUrl}/images`, formData)
-            .pipe(catchError(this.handleError));
+        return this.httpClient.post<{ url: string }>(`${baseUrl}/images`, formData);
     }
 }

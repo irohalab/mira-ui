@@ -32,7 +32,7 @@
         </div>
       }
 
-      <form class="ui form" [ngClass]="{inverted: isDarkTheme}" (ngSubmit)="save()">
+      <form class="ui form" [ngClass]="{inverted: isDarkTheme}" (submit)="$event.preventDefault()">
         <div class="three fields">
           <div class="field">
             <label>类型</label>
@@ -197,7 +197,7 @@
                   name="bangumiKeyword"
                   [(ngModel)]="bangumiKeyword"
                   placeholder="搜索番组名称以选择或更换..."
-                  (keyup.enter)="searchBangumi()"
+                  (keydown.enter)="$event.preventDefault(); searchBangumi()"
                 />
                 <button
                   type="button"

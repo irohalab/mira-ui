@@ -22,6 +22,7 @@ import { environment } from '../../../environments/environment';
 })
 export class AlmanacListComponent implements OnInit, OnDestroy {
     private subscription = new Subscription();
+    private listRequestSub?: Subscription;
 
     isDarkTheme = false;
     loading = false;
@@ -56,6 +57,7 @@ export class AlmanacListComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.listRequestSub?.unsubscribe();
         this.subscription.unsubscribe();
     }
 
@@ -69,31 +71,38 @@ export class AlmanacListComponent implements OnInit, OnDestroy {
     }
 
     loadPage(page: number): void {
+        this.listRequestSub?.unsubscribe();
         this.page = page;
         this.loading = true;
         this.errorMessage = '';
         const offset = (page - 1) * this.countPerPage;
 
-        this.subscription.add(
-            this.almanacService
-                .listEntries({
-                    type: this.selectedType,
-                    keyword: this.keyword,
-                    offset,
-                    limit: this.countPerPage,
-                })
-                .subscribe({
-                    next: (res) => {
-                        this.entries = res.data;
-                        this.total = res.total;
-                        this.loading = false;
-                    },
-                    error: () => {
-                        this.errorMessage = '加载内容列表失败，请稍后重试。';
-                        this.loading = false;
-                    },
-                })
-        );
+        this.listRequestSub = this.almanacService
+            .listEntries({
+                type: this.selectedType,
+                keyword: this.keyword,
+                includeStatic: this.selectedType === 'static_page',
+                offset,
+                limit: this.countPerPage,
+            })
+            .subscribe({
+                next: (res) => {
+                    if (res.data.length === 0 && res.total > 0 && page > 1) {
+                        const lastPage = Math.max(1, Math.ceil(res.total / this.countPerPage));
+                        if (lastPage < page) {
+                            this.loadPage(lastPage);
+                            return;
+                        }
+                    }
+                    this.entries = res.data;
+                    this.total = res.total;
+                    this.loading = false;
+                },
+                error: () => {
+                    this.errorMessage = '加载内容列表失败，请稍后重试。';
+                    this.loading = false;
+                },
+            });
     }
 
     entryRoute(entry: AlmanacEntrySummary): string[] {
