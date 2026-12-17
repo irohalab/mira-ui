@@ -1,7 +1,7 @@
 import { interval as observableInterval, Subject, Subscription } from 'rxjs';
 
 import { map, mergeMap, take } from 'rxjs/operators';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HomeService } from '../home.service';
 import { Home } from '../home.component';
 import { DARK_THEME, DarkThemeService, InfiniteList, UIToast, UIToastComponent, UIToastRef, UIDropdown, UITimeLineMeter, InfiniteForOf } from '@irohalab/deneb-ui';
@@ -25,6 +25,7 @@ let lastSortField: string;
     selector: 'favorite-list',
     templateUrl: './favorite-list.html',
     styleUrls: ['./favorite-list.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, UIDropdown, UITimeLineMeter, InfiniteList, InfiniteForOf, BangumiCard]
 })
 export class FavoriteListComponent implements OnInit, OnDestroy {

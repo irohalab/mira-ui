@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Optional, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Optional, Output, ChangeDetectionStrategy } from '@angular/core';
 import { VideoProcessRule } from '../../../../entity/VideoProcessRule';
 import { VideoProcessRuleService } from '../video-process-rule.service';
 import { Subscription } from 'rxjs';
@@ -14,6 +14,7 @@ import { ConfirmDialogDirective } from '../../../../confirm-dialog/confirm-dialo
     selector: 'video-process-rule-item',
     templateUrl: './video-process-rule-item.html',
     styleUrls: ['./video-process-rule-item.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, ActionEditorComponent, ConfirmDialogDirective]
 })
 export class VideoProcessRuleItemComponent implements OnInit, OnDestroy {

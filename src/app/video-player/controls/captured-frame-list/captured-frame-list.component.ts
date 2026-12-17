@@ -3,8 +3,9 @@ import {fromEvent as observableFromEvent,  Subscription ,  Observable } from 'rx
 
 import {tap, mergeMap, filter, map} from 'rxjs/operators';
 import {
-    AfterViewInit, Component, ElementRef, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output,
-    ViewChild
+  AfterViewInit, Component, ElementRef, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output,
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { PreviewContainer, VideoCapture, PreviewImageParams, IMAGE_PROPERTY_NAME } from '../../core/video-capture.service';
 import { UIDialog } from '@irohalab/deneb-ui';
@@ -17,6 +18,7 @@ import { VideoPlayer } from '../../video-player.component';
     selector: 'video-captured-frame-list',
     templateUrl: './captured-frame-list.html',
     styleUrls: ['./captured-frame-list.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     animations: [
         trigger('showState', [
             state('in', style({

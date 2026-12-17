@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DARK_THEME, DarkThemeService, UIDialog, UIToast, UIToastComponent, UIToastRef, UIDropdown, UIResponsiveImageWrapper } from '@irohalab/deneb-ui';
@@ -34,6 +34,7 @@ const SORT_ORDER: string = 'play_episode_eps_sort_order';
     selector: 'play-episode',
     templateUrl: './play-episode.html',
     styleUrls: ['./play-episode.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [UIDropdown, NgClass, UIResponsiveImageWrapper, RouterLink, FavoriteChooser]
 })
 export class PlayEpisode extends HomeChild implements OnInit, OnDestroy, AfterViewInit {

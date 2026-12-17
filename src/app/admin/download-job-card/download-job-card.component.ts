@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { DownloadJob } from '../../entity/DownloadJob';
 import { DownloadJobStatus } from '../../entity/DownloadJobStatus';
 import { DARK_THEME, DarkThemeService, UIDialog } from '@irohalab/deneb-ui';
@@ -13,6 +13,7 @@ import { ReadableUnit } from '../../pipes/readable-unit';
     templateUrl: './download-job-card.html',
     styleUrls: ['./download-job-card.less'],
     encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, NgClass, ReadableUnit]
 })
 export class DownloadJobCardComponent implements OnInit, OnDestroy {

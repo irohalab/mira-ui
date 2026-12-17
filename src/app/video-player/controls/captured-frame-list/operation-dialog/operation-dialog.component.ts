@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { IMAGE_PROPERTY_NAME } from '../../../core/video-capture.service';
 import { UIDialogRef, UIToggle } from '@irohalab/deneb-ui';
 import { PersistStorage } from '../../../../user-service';
@@ -14,6 +14,7 @@ export const RESULT_TRASH = 'trash';
     selector: 'captured-image-operation-dialog',
     templateUrl: './operation-dialog.html',
     styleUrls: ['./operation-dialog.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, UIToggle]
 })
 export class CapturedImageOperationDialog implements AfterViewInit {

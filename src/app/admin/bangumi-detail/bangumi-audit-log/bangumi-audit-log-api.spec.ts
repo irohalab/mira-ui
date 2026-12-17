@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AdminService } from '../../admin.service';
 import { environment } from '../../../../environments/environment';
@@ -9,7 +9,7 @@ describe('Admin audit API', () => {
     let http: HttpTestingController;
 
     beforeEach(() => {
-        TestBed.configureTestingModule({providers: [AdminService, provideHttpClient(), provideHttpClientTesting()]});
+        TestBed.configureTestingModule({providers: [AdminService, provideHttpClient(withXhr()), provideHttpClientTesting()]});
         service = TestBed.inject(AdminService);
         http = TestBed.inject(HttpTestingController);
     });

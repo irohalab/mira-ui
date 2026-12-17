@@ -1,9 +1,10 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { VideoPlayer } from '../../video-player.component';
 
 @Component({
     selector: 'video-player-help-button',
     template: '<i class="help circle icon"></i>',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host {
             display: inline-block;

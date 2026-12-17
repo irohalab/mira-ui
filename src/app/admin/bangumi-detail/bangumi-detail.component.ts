@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UIDialog, UIToast, UIToastComponent, UIToastRef, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
@@ -31,6 +31,7 @@ export enum AnnounceStatus {
     selector: 'bangumi-detail',
     templateUrl: './bangumi-detail.html',
     styleUrls: ['./bangumi-detail.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, NgClass, ConfirmDialogDirective, BangumiOverviewComponent, EpisodeListComponent,
         ResourceGroupComponent, VideoProcessRuleComponent, BangumiAuditLogComponent]
 })

@@ -104,7 +104,7 @@
     <div class="ui segment section-card agent-log-card" [ngClass]="{inverted: isDarkTheme}">
       <div class="agent-log-header">
         <div class="agent-log-title-group">
-          <div class="ui header">AI Agent Chat Log</div>
+          <div class="ui header" [ngClass]="{inverted: isDarkTheme}">AI Agent Chat Log</div>
           @if (agentLogStreaming) {
             <span class="ui mini teal label"><i class="notched circle loading icon"></i>Live WebSocket</span>
           }

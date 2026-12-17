@@ -1,12 +1,13 @@
 import {
-    AfterViewInit,
-    Component,
-    ElementRef,
-    EventEmitter, HostBinding,
-    Input,
-    OnChanges, OnDestroy, OnInit, Output,
-    SimpleChanges,
-    ViewChild
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter, HostBinding,
+  Input,
+  OnChanges, OnDestroy, OnInit, Output,
+  SimpleChanges,
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { RATING_COLOR, RATING_TEXT } from '../rating.component';
 import { DARK_THEME, DarkThemeService, UIToast, UIToastComponent, UIToastRef } from '@irohalab/deneb-ui';
@@ -19,6 +20,7 @@ import { Home } from '../../home.component';
     selector: 'my-review',
     templateUrl: './my-review.html',
     styleUrls: ['./my-review.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class MyReviewComponent implements AfterViewInit, OnChanges, OnInit, OnDestroy {

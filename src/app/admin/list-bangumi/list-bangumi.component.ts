@@ -1,7 +1,7 @@
 import { lastValueFrom, Subscription } from 'rxjs';
 
 import { map } from 'rxjs/operators';
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { AdminService } from '../admin.service';
@@ -23,6 +23,7 @@ import { reportError } from '../../../helpers/error-reporting';
     selector: 'list-bangumi',
     templateUrl: './list-bangumi.html',
     styleUrls: ['./list-bangumi.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, NgClass, FormsModule, UIToggle, UIDropdown, UITimeLineMeter, InfiniteList, InfiniteForOf, BangumiCard]
 })
 export class ListBangumi implements OnDestroy, OnInit {

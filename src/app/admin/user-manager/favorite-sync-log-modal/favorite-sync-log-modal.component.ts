@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DARK_THEME, DarkThemeService, UIDialogRef } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
 import { Account, FavoriteSyncLogResponse } from '../../../entity/Account';
@@ -8,6 +8,7 @@ import { Account, FavoriteSyncLogResponse } from '../../../entity/Account';
     selector: 'favorite-sync-log-modal',
     templateUrl: './favorite-sync-log-modal.html',
     styleUrls: ['./favorite-sync-log-modal.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass],
 })
 export class FavoriteSyncLogModal implements OnInit, OnDestroy {

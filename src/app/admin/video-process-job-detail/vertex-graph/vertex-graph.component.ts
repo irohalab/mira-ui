@@ -1,13 +1,14 @@
 import {
-    AfterViewInit,
-    Component,
-    ElementRef,
-    EventEmitter,
-    Input,
-    OnChanges,
-    OnInit,
-    Output, SimpleChanges,
-    ViewChild
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output, SimpleChanges,
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Edge, Node, GraphComponent } from '@swimlane/ngx-graph';
 import { ActionType } from '../../../entity/action-type';
@@ -26,6 +27,7 @@ const GRAPH_HEIGHT = getRemPixel(30);
     selector: 'vertex-graph',
     templateUrl: './vertex-graph.html',
     styleUrls: ['./vertex-graph.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [GraphComponent, NgClass]
 })
 export class VertexGraphComponent implements AfterViewInit, OnInit, OnChanges {

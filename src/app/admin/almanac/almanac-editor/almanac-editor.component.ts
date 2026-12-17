@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -57,6 +57,7 @@ function fromDateTimeLocalValue(val: string): string | null {
     selector: 'admin-almanac-editor',
     templateUrl: './almanac-editor.html',
     styleUrls: ['./almanac-editor.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, NgClass, FormsModule, RouterLink, UIResponsiveImageWrapper],
 })
 export class AdminAlmanacEditorComponent implements OnInit, OnDestroy {

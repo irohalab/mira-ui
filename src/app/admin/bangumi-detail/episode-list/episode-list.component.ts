@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AdminService } from '../../admin.service';
 import { forkJoin, Subscription } from 'rxjs';
 import { UIDialog, UIToast, UIToastComponent, UIToastRef, UIResponsiveImageWrapper, UIPopover, UIPopoverRef, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
@@ -29,6 +29,7 @@ const COLUMN_STORAGE_KEY = 'mira.admin.episode-list.columns';
     selector: 'app-episode-list',
     templateUrl: './episode-list.component.html',
     styleUrl: './episode-list.component.less',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [JsonPipe, NgClass, UIResponsiveImageWrapper, ConfirmDialogDirective]
 })
 export class EpisodeListComponent implements OnInit, OnDestroy {

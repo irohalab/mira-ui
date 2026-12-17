@@ -62,7 +62,7 @@
             </button>
           }
           @let bgm = recommend.bangumi;
-          @let cover = bgm?.coverImage;
+          @let cover = $safeNavigationMigration(bgm?.coverImage);
           @if (bgm && cover?.url) {
             <a class="recommend-cover" [routerLink]="['/bangumi', bgm.id]">
               <ui-responsive-image

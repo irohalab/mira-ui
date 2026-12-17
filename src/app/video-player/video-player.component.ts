@@ -1,19 +1,20 @@
 import {
-    AfterViewInit,
-    ChangeDetectorRef,
-    Component,
-    ElementRef, EmbeddedViewRef,
-    EventEmitter,
-    HostBinding,
-    Input,
-    OnChanges,
-    OnDestroy,
-    OnInit,
-    Output,
-    Self,
-    SimpleChanges,
-    ViewChild,
-    ViewContainerRef
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef, EmbeddedViewRef,
+  EventEmitter,
+  HostBinding,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  Self,
+  SimpleChanges,
+  ViewChild,
+  ViewContainerRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { UIDialog } from '@irohalab/deneb-ui';
 import {
@@ -57,6 +58,7 @@ export const FLOAT_PLAYER_SCALE_RATIO = 0.4;
     host: {
         'tabindex': '0'
     },
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges {

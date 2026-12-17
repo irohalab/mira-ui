@@ -1,4 +1,4 @@
-import { Component, HostBinding } from '@angular/core';
+import { Component, HostBinding, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Home } from '../home.component';
 
@@ -6,6 +6,7 @@ import { Home } from '../home.component';
     selector: 'bottom-float-banner',
     templateUrl: './bottom-float-banner.html',
     styleUrls: ['./bottom-float-banner.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink]
 })
 export class BottomFloatBannerComponent {

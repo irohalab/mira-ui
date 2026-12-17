@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostBinding, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, HostBinding, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DARK_THEME, DarkThemeService, UIDialog, UIDialogRef, UIPagination } from '@irohalab/deneb-ui';
@@ -13,6 +13,7 @@ import { BangumiAuditLogDetailComponent } from './bangumi-audit-log-detail/bangu
     selector: 'app-bangumi-audit-log',
     imports: [NgClass, DatePipe, UIPagination],
     templateUrl: './bangumi-audit-log.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './bangumi-audit-log.component.less',
 })
 export class BangumiAuditLogComponent implements OnInit, OnChanges, OnDestroy {

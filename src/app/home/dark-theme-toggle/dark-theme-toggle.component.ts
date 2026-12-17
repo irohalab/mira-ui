@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DARK_THEME, DarkThemeService, LIGHT_THEME } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
 import { NgClass } from '@angular/common';
@@ -35,6 +35,7 @@ import { NgClass } from '@angular/common';
             }
         }
     `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class DarkThemeToggleComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Bangumi } from '../../../entity';
 import { Character } from '../interfaces';
 import { DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
@@ -11,6 +11,7 @@ import { Home } from '../../home.component';
     selector: 'bangumi-character',
     templateUrl: './bangumi-character.html',
     styleUrls: ['./bangumi-character.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class BangumiCharacterComponent implements OnInit, OnDestroy {

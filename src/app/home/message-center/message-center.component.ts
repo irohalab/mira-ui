@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit, Optional } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, Optional, ChangeDetectionStrategy } from '@angular/core';
 import { MessageService } from './message.service';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Message } from '../../entity/Message';
@@ -14,6 +14,7 @@ import { closest } from '../../../helpers/dom';
     selector: 'app-message-center',
     templateUrl: './message-center.component.html',
     styleUrl: './message-center.component.less',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, FormsModule, MessageContentPipe]
 })
 export class MessageCenterComponent implements OnInit, OnDestroy {

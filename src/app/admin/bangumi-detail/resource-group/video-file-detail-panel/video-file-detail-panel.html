@@ -412,7 +412,7 @@
                     <div><dt>Created</dt><dd>{{videoProcessJob.createTime | date:'medium'}}</dd></div>
                     <div><dt>Started</dt><dd>{{videoProcessJob.startTime ? (videoProcessJob.startTime | date:'medium') : 'N/A'}}</dd></div>
                     <div><dt>Finished</dt><dd>{{videoProcessJob.finishedTime ? (videoProcessJob.finishedTime | date:'medium') : 'N/A'}}</dd></div>
-                    <div><dt>Latest state</dt><dd>{{latestProcessState?.startTime ? (latestProcessState?.startTime | date:'medium') : 'N/A'}}</dd></div>
+                    <div><dt>Latest state</dt><dd>{{latestProcessState?.startTime ? ($safeNavigationMigration(latestProcessState?.startTime) | date:'medium') : 'N/A'}}</dd></div>
                   </dl>
                 }
               </section>

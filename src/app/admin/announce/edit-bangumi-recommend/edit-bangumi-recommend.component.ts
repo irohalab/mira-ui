@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UIDialogRef, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -31,6 +31,7 @@ export function rangeLimitWithMaxRange(group: AbstractControl): ValidationErrors
     selector: 'edit-bangumi-recommend',
     templateUrl: './edit-bangumi-recommend.html',
     styleUrls: ['./edit-bangumi-recommend.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, NgClass, NgxsmkDatepickerComponent]
 })
 export class EditBangumiRecommendComponent implements OnInit, OnDestroy {

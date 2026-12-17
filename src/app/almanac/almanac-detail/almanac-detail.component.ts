@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SafeHtml, Title } from '@angular/platform-browser';
@@ -16,6 +16,7 @@ import { environment } from '../../../environments/environment';
     selector: 'almanac-detail',
     templateUrl: './almanac-detail.html',
     styleUrls: ['./almanac-detail.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, RouterLink, DatePipe, NotFoundComponent, UIResponsiveImageWrapper],
 })
 export class AlmanacDetailComponent implements OnInit, OnDestroy {

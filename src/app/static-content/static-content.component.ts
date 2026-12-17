@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -9,6 +9,7 @@ import { PrivacyComponent } from './privacy/privacy.component';
     selector: 'static-content',
     templateUrl: './static-content.html',
     styleUrls: ['./static-content.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, RouterOutlet]
 })
 export class StaticContentComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MessageService } from '../message-center/message.service';
 import { EMPTY, fromEvent as observableFromEvent, Subscription } from 'rxjs';
 import { Message } from '../../entity/Message';
@@ -13,6 +13,7 @@ const NOTIFICATION_PAGE_SIZE = 20;
     selector: 'app-message-notification',
     templateUrl: './message-notification.component.html',
     styleUrl: './message-notification.component.less',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class MessageNotificationComponent implements OnInit, OnDestroy, AfterViewInit {

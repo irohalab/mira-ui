@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { BangumiSearchResult } from '../../../entity/admin/BangumiSearchResult';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
     selector: 'result-detail',
     templateUrl: './result-detail.html',
     styleUrls: ['./result-detail.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, FormsModule]
 })
 export class ResultDetail implements OnInit, OnDestroy {

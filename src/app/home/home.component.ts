@@ -1,5 +1,5 @@
 import { fromEvent as observableFromEvent, Observable, Subscription } from 'rxjs';
-import { Component, EventEmitter, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { HomeService } from './home.service';
 import { Bangumi, User } from '../entity';
@@ -34,6 +34,7 @@ const BREAK_POINT = 1330;
             transition('active => inactive', animate('100ms ease-out'))
         ])
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, NgClass, DarkThemeToggleComponent, MessageNotificationComponent, UserActionComponent, MyBangumiComponent, RouterOutlet, BottomFloatBannerComponent, AsyncPipe, DatePipe]
 })
 export class Home implements OnInit, OnDestroy {

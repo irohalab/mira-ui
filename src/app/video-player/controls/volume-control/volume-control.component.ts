@@ -3,8 +3,9 @@ import {interval as observableInterval, fromEvent as observableFromEvent,  Obser
 
 import {takeUntil, mergeMap, tap, distinctUntilChanged} from 'rxjs/operators';
 import {
-    AfterViewInit, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output,
-    ViewChild
+  AfterViewInit, Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output,
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { VideoPlayerHelpers } from '../../core/helpers';
 import { VideoPlayer } from '../../video-player.component';
@@ -14,6 +15,7 @@ import { NgClass } from '@angular/common';
     selector: 'video-volume-control',
     templateUrl: './volume-control.html',
     styleUrls: ['./volume-control.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class VideoVolumeControl implements AfterViewInit, OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UIDialog, UIDialogRef, UIToast, UIToastComponent, UIToastRef, UIDropdown, UIToggle, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -15,6 +15,7 @@ import { BangumiAdminEntity } from '../../../entity/admin/BangumiAdminEntity';
     selector: 'resource-scanner-editor',
     templateUrl: './resource-scanner-editor.html',
     styleUrls: ['./resource-scanner-editor.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, UIDropdown, UIToggle, NgClass, ConfirmDialogDirective]
 })
 export class ResourceScannerEditor implements OnInit, OnDestroy {

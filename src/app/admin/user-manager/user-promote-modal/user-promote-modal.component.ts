@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DARK_THEME, DarkThemeService, UIDialogRef, UIDropdown } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
 
@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
     selector: 'user-promote-modal',
     templateUrl: './user-promote-modal.html',
     styleUrls: ['./user-promote-modal.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [UIDropdown]
 })
 export class UserPromoteModal implements OnInit, OnDestroy {

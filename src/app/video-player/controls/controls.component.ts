@@ -1,16 +1,17 @@
 import { animate, keyframes, state, style, transition, trigger, AnimationEvent } from '@angular/animations';
 import {
-    AfterViewInit,
-    ChangeDetectorRef,
-    Component,
-    ElementRef,
-    Injector,
-    OnDestroy,
-    OnInit,
-    Self,
-    ViewChild,
-    ViewContainerRef,
-    forwardRef
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  Injector,
+  OnDestroy,
+  OnInit,
+  Self,
+  ViewChild,
+  ViewContainerRef,
+  forwardRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { fromEvent as observableFromEvent, merge, Subject, Subscription } from 'rxjs';
 
@@ -73,6 +74,7 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from './control-host';
         '[class.hide-cursor]': '!showControls'
     },
     providers: [{provide: VIDEO_CONTROL_HOST, useExisting: forwardRef(() => VideoControls)}],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoTheaterButton, VideoFullscreenButton]
 })
 export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoControlHost {

@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Staff } from '../interfaces';
 import { DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -7,6 +7,7 @@ import { Home } from '../../home.component';
 @Component({
     selector: 'bangumi-staff-info',
     templateUrl: './bangumi-staff-info.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./bangumi-staff-info.less']
 })
 export class BangumiStaffInfoComponent implements OnInit {

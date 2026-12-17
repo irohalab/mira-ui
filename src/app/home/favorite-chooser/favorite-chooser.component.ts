@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewEncapsulation } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { DARK_THEME, DarkThemeService, UIDialog, UIToast, UIToastComponent, UIToastRef } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
 import { Bangumi } from '../../entity';
@@ -19,6 +19,7 @@ import { MyReviewComponent } from '../rating/my-review/my-review.component';
     templateUrl: './favorite-chooser.html',
     styleUrls: ['./favorite-chooser.less'],
     encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, ConfirmDialogDirective, MyReviewComponent]
 })
 export class FavoriteChooser implements OnInit, OnDestroy {

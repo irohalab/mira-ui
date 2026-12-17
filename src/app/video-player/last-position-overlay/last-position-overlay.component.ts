@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { interval as observableInterval } from 'rxjs/internal/observable/interval';
 import { take } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
@@ -13,6 +13,7 @@ const countDownTimer = 5; // unit second
 @Component({
     selector: 'last-position-overlay',
     templateUrl: './last-position-overlay.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./last-position-overlay.less']
 })
 export class LastPositionOverlayComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {UIDialogRef} from '@irohalab/deneb-ui';
 @Component({
     selector: 'confirm-dialog-modal',
@@ -12,6 +12,7 @@ import {UIDialogRef} from '@irohalab/deneb-ui';
             height: 100%;
         }
     `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: true
 })
 export class ConfirmDialogModal {

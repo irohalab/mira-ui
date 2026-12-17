@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HomeChild, HomeService } from '../home.service';
 import { Bangumi, User } from '../../entity';
 import { FAVORITE_LABEL } from '../../entity/constants';
@@ -23,6 +23,7 @@ const BANGUMI_TYPE_KEY = 'default_bangumi_type_2';
     selector: 'default-component',
     templateUrl: './default.html',
     styleUrls: ['./default.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, RouterLink, UIResponsiveImageWrapper]
 })
 export class DefaultComponent extends HomeChild implements OnInit, OnDestroy {

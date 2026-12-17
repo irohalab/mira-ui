@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -25,6 +25,7 @@ import { StorageMigrationService } from './storage-migration.service';
     selector: 'storage-migration-run-detail',
     templateUrl: './storage-migration-run-detail.html',
     styleUrls: ['./storage-migration.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, ConfirmDialogDirective, DatePipe, FormsModule, NgClass, UIPagination],
 })
 export class StorageMigrationRunDetailComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { VideoProcessRule } from '../../../entity/VideoProcessRule';
 import { UIDialog, UIToast, UIToastComponent, UIToastRef, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { VideoProcessRuleEditorComponent } from './video-process-rule-editor/video-process-rule-editor.component';
@@ -15,6 +15,7 @@ import { VideoFileAdminEntity } from '../../../entity/admin/VideoFileAdminEntity
     selector: 'video-process-rule',
     templateUrl: './video-process-rule.html',
     styleUrls: ['./video-process-rule.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [VideoProcessRuleItemComponent, ConfirmDialogDirective]
 })
 export class VideoProcessRuleComponent implements OnInit, OnDestroy {

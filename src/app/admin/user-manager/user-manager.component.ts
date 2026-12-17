@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { DARK_THEME, DarkThemeService, UIDialog, UIToast, UIToastComponent, UIToastRef, UIDropdown, UIPagination } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -20,6 +20,7 @@ import { FavoriteSyncLogModal } from './favorite-sync-log-modal/favorite-sync-lo
     selector: 'user-manager',
     templateUrl: './user-manager.html',
     styleUrls: ['./user-manager.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, FormsModule, UIDropdown, UIPagination, KeyValuePipe, NgClass]
 })
 export class UserManager implements OnInit, OnDestroy {

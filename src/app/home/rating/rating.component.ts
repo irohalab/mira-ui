@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Rating } from '../../entity/rating';
 import { Subscription } from 'rxjs';
 import { DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
@@ -24,6 +24,7 @@ export const RATING_COLOR = [
     selector: 'bangumi-rating',
     templateUrl: './rating.html',
     styleUrls: ['./rating.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class RatingComponent implements OnInit, OnDestroy {

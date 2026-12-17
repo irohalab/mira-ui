@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Optional, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Optional, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { VideoProcessManagerService } from '../video-process-manager/video-process-manager.service';
 import { combineLatestWith, delay, interval, ReplaySubject, Subject, Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -35,6 +35,7 @@ import { reportError } from '../../../helpers/error-reporting';
     selector: 'video-process-job-detail',
     templateUrl: './video-process-job-detail.html',
     styleUrls: ['./video-process-job-detail.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, ConfirmDialogDirective, VertexGraphComponent, StreamLogViewerComponent, NgClass, JsonPipe]
 })
 export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterViewInit {

@@ -1,12 +1,13 @@
 import {
-    AfterViewInit,
-    ChangeDetectorRef,
-    Component,
-    ElementRef,
-    EventEmitter,
-    OnDestroy,
-    OnInit,
-    ViewChild
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Message } from '../../../entity/Message';
 import { DARK_THEME, DarkThemeService, UIPopoverContent, UIPopoverRef } from '@irohalab/deneb-ui';
@@ -21,6 +22,7 @@ import { MessageContentPipe } from '../../../pipes/message-content.pipe';
     selector: 'app-notification-list-panel',
     templateUrl: './notification-list-panel.component.html',
     styleUrl: './notification-list-panel.component.less',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, NgClass, MessageContentPipe]
 })
 export class NotificationListPanelComponent extends UIPopoverContent implements AfterViewInit, OnInit, OnDestroy {

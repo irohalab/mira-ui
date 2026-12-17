@@ -1,9 +1,9 @@
 <div class="scanner-timing-container">
-  <div class="scanner-timing" [ngClass]="{scanning: resourceScanStatus?.isScanning}">
+  <div class="scanner-timing" [ngClass]="{scanning: $safeNavigationMigration(resourceScanStatus?.isScanning)}">
     <span class="scanner-name">Resource Scanner Next Scan:</span>
     <span class="time-to-next-scan">{{ resourceScanCountdown }}</span>
   </div>
-  <div class="scanner-timing" [ngClass]="{scanning: videoFileScanStatus?.isScanning}">
+  <div class="scanner-timing" [ngClass]="{scanning: $safeNavigationMigration(videoFileScanStatus?.isScanning)}">
     <span class="scanner-name">VideoFile Scanner Next Scan:</span>
     <span class="time-to-next-scan">{{ videoFileScanCountdown }}</span>
   </div>
