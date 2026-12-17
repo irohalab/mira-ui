@@ -1,12 +1,10 @@
 @import '../../_dark-theme-helpers';
 
 .dark-bangumi-card() {
+  background-color: @darkPanelBg;
   color: darken(@darkForeground, 5%);
-  .list-item-text {
-    .entry {
-      .entry-key {
-        color: darken(@darkForeground, 25%);
-      }
-    }
+  .original-title,
+  .metadata {
+    color: darken(@darkForeground, 25%);
   }
 }

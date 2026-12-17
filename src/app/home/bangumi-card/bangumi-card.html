@@ -1,81 +1,60 @@
-@if (isInit) {
-  <div class="ui container">
-    <a class="ui segment" [routerLink]="['/bangumi', bangumi.id]" [ngClass]="{inverted: isDarkTheme}">
-      <div class="bangumi-list-item">
-        <ui-responsive-image class="cover-wrapper"
+<div class="ui container">
+  @if (isInit) {
+    <a class="ui segment bangumi-list-item" [routerLink]="['/bangumi', bangumi.id]" [class.inverted]="isDarkTheme">
+      <div class="cover-wrapper">
+        <ui-responsive-image
           [src]="imageUrl"
-                              [size]="{
-                                width: '10rem',
-                                height: '100%',
-                                originalWidth: bangumi.coverImage.width,
-                                originalHeight: bangumi.coverImage.height
-                              }"
+          [size]="{
+            width: '100%',
+            height: '100%',
+            originalWidth: bangumi.coverImage.width,
+            originalHeight: bangumi.coverImage.height
+          }"
           [background]="bangumi.coverImage.dominantColor"
           (imageLoad)="onImageLoad()"
         ></ui-responsive-image>
-        <div class="list-item-text">
-          <h4 class="bangumi-title">{{bangumi.nameCn || bangumi.name}}</h4>
-          @if (bangumi.nameCn) {
-            <h4 class="entry">
-              <span class="entry-key">日文名</span>
-              <span class="entry-value">{{bangumi.name || '暂无'}}</span>
-            </h4>
-          }
-          <p class="entry summary-entry">
-            <span class="entry-key">简介</span>
-            <span class="entry-value">{{bangumi.summary || '暂无'}}</span>
-          </p>
-          <p class="entry meta-entry">
-            <span class="entry-key">放送开始</span>
-            <span class="entry-value">{{bangumi.airDate || '未知'}}</span>
-          </p>
-          <p class="entry meta-entry">
-            <span class="entry-key">放送星期</span>
-            <span class="entry-value">{{bangumi.airWeekday || '未知'}}</span>
-          </p>
-          <p class="entry meta-entry">
-            <span class="entry-key">话数</span>
-            <span class="entry-value">{{bangumi.eps || '0'}}</span>
-          </p>
-        </div>
       </div>
-      <!-- TODO: comment out because currently we don't support favorite for bangumi list -->
-      <!--        <div *ngIf="bangumi.favorite_status" class="ui right ribbon label"-->
-<!--            [ngClass]="{-->
-<!--            orange: bangumi.favorite_status === 1,-->
-<!--            olive: bangumi.favorite_status === 2,-->
-<!--            blue: bangumi.favorite_status === 3,-->
-<!--            brown: bangumi.favorite_status === 4,-->
-<!--            grey: bangumi.favorite_status === 5-->
-<!--            }">-->
-<!--            {{FAVORITE_LABEL[bangumi.favorite_status]}}-->
-<!--        </div>-->
+      <div class="titles">
+        @let title = bangumi.nameCn || bangumi.name;
+        <h3 class="bangumi-title" [title]="title">{{title}}</h3>
+        @if (bangumi.name && bangumi.name !== title) {
+          <div class="original-title" [title]="bangumi.name">{{bangumi.name}}</div>
+        }
+      </div>
+      <p class="summary">{{bangumi.summary || '暂无简介'}}</p>
+      <p class="metadata">
+        <span title="放送开始">
+          <i class="fitted calendar alternate outline icon" role="img" aria-label="放送开始"></i>
+          {{bangumi.airDate || '未定'}}
+          @if (bangumi.airWeekday | weekday; as weekday) {
+            <span class="weekday">· {{weekday}}</span>
+          }
+        </span>
+        @if (regularEpisodeCount) {
+          <span class="episode-count" title="正片话数">
+            <i class="fitted film icon" role="img" aria-label="正片"></i>
+            {{regularEpisodeCount}} 话
+          </span>
+        }
+      </p>
     </a>
-</div>
-}
-@if (!isInit) {
-<div class="ui container">
-    <div class="ui segment" [ngClass]="{inverted: isDarkTheme}">
-        <div class="bangumi-list-item">
-            <div class="cover-wrapper ui placeholder" [ngClass]="{inverted: isDarkTheme}">
-                <div class="image"></div>
-            </div>
-            <div class="list-item-text ui placeholder" [ngClass]="{inverted: isDarkTheme}">
-                <div class="header">
-                    <div class="short title line"></div>
-                </div>
-                <div class="line">
-                </div>
-                <div class="line">
-                </div>
-                <div class="line">
-                </div>
-                <div class="line">
-                </div>
-                <div class="line">
-                </div>
-            </div>
-        </div>
+  } @else {
+    <div class="ui segment bangumi-list-item" [class.inverted]="isDarkTheme" aria-hidden="true">
+      <div class="cover-wrapper ui placeholder" [class.inverted]="isDarkTheme">
+        <div class="image"></div>
+      </div>
+      <div class="titles ui placeholder" [class.inverted]="isDarkTheme">
+        <div class="header"><div class="short line"></div></div>
+        <div class="line"></div>
+      </div>
+      <div class="summary ui placeholder" [class.inverted]="isDarkTheme">
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="short line"></div>
+      </div>
+      <div class="metadata ui placeholder" [class.inverted]="isDarkTheme">
+        <div class="very short line"></div>
+      </div>
     </div>
+  }
 </div>
-}
