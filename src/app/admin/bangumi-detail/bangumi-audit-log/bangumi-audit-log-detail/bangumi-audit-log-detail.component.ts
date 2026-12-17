@@ -1,6 +1,6 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, HostBinding, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostBinding, HostListener, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { DARK_THEME, DarkThemeService, UIDialogRef } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -27,6 +27,7 @@ const DETAIL_LABELS: Record<string, string> = {
     selector: 'app-bangumi-audit-log-detail',
     templateUrl: './bangumi-audit-log-detail.component.html',
     styleUrl: './bangumi-audit-log-detail.component.less',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DatePipe, NgClass, A11yModule],
 })
 export class BangumiAuditLogDetailComponent implements OnInit, OnDestroy {

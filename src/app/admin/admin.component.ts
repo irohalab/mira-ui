@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { UserService } from '../user-service/user.service';
 import { User } from '../entity/user';
 import { Subscription } from 'rxjs';
@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
     selector: 'admin',
     templateUrl: './admin.html',
     styleUrls: ['./admin.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, RouterOutlet, FormsModule, UIToggle]
 })
 export class Admin implements OnDestroy {

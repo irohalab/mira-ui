@@ -1,4 +1,4 @@
-import {Component, HostListener, Input} from '@angular/core';
+import {Component, HostListener, Input, ChangeDetectionStrategy} from '@angular/core';
 import {VideoPlayer} from '../../video-player.component';
 import { NgClass } from '@angular/common';
 @Component({
@@ -16,6 +16,7 @@ import { NgClass } from '@angular/common';
             line-height: 1;
         }
     `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class VideoFullscreenButton {

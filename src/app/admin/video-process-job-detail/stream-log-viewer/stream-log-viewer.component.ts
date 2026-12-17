@@ -1,13 +1,14 @@
 import {
-    AfterViewInit,
-    Component,
-    ElementRef,
-    EventEmitter,
-    Input,
-    OnDestroy,
-    OnInit,
-    Output,
-    ViewChild
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { LogType } from '../../video-process-manager/LogType';
 import { VideoProcessManagerService } from '../../video-process-manager/video-process-manager.service';
@@ -20,6 +21,7 @@ import { NgClass } from '@angular/common';
     selector: 'stream-log-viewer',
     templateUrl: './stream-log.html',
     styleUrls: ['./stream-log.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [InfiniteList, InfiniteForOf, NgClass]
 })
 export class StreamLogViewerComponent implements AfterViewInit, OnInit, OnDestroy {

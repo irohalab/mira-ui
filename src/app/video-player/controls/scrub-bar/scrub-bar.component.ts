@@ -2,15 +2,16 @@ import { fromEvent as observableFromEvent, interval as observableInterval, Subsc
 
 import { filter, map, mergeMap, takeUntil, tap } from 'rxjs/operators';
 import {
-    AfterViewInit,
-    Component,
-    ElementRef,
-    EventEmitter,
-    Input,
-    OnDestroy,
-    OnInit,
-    Output,
-    ViewChild
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { VideoPlayerHelpers } from '../../core/helpers';
 import { VideoPlayer } from '../../video-player.component';
@@ -21,6 +22,7 @@ import { NgClass } from '@angular/common';
     selector: 'video-player-scrub-bar',
     templateUrl: './scrub-bar.html',
     styleUrls: ['./scrub-bar.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class VideoPlayerScrubBar implements AfterViewInit, OnInit, OnDestroy {

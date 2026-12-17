@@ -1,5 +1,5 @@
 import { catchError, exhaustMap, finalize, filter, map, takeWhile, tap } from 'rxjs/operators';
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { User } from '../../entity';
 import { UserService } from '../../user-service';
 import { EMPTY, Subscription, timer } from 'rxjs';
@@ -19,6 +19,7 @@ import { FavoriteSyncProgress, FavoriteSyncStage } from '../../entity/Account';
     selector: 'user-center',
     templateUrl: './user-center.html',
     styleUrls: ['./user-center.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, RouterLink, FormsModule, ReactiveFormsModule, LoginComponent, UIToggle]
 })
 export class UserCenter implements OnInit, OnDestroy {

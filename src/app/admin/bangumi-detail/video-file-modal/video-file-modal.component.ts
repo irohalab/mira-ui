@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DARK_THEME, DarkThemeService, UIDialog, UIDialogRef, UIToast, UIToastComponent, UIToastRef } from '@irohalab/deneb-ui';
@@ -14,6 +14,7 @@ import { VideoFileDetailPanelComponent } from '../resource-group/video-file-deta
     selector: 'video-file-modal',
     templateUrl: './video-file-modal.html',
     styleUrls: ['./video-file-list.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, NgClass]
 })
 export class VideoFileModal implements OnInit, OnDestroy {

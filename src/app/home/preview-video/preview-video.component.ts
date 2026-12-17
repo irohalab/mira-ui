@@ -1,6 +1,6 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { VideoFile } from '../../entity/video-file';
 import { VideoPlayer } from '../../video-player/video-player.component';
 
@@ -36,6 +36,7 @@ export interface PVManifest {
             transition('active => leave', animate('150ms linear'))
         ])
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [VideoPlayer]
 })
 export class PreviewVideoComponent implements OnInit, OnDestroy {

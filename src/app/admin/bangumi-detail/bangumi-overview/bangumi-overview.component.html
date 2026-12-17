@@ -113,7 +113,7 @@
           </div>
           <input id="bangumi-name-cn" type="text" formControlName="nameCn">
         </div>
-        <div class="field" [ngClass]="{error: bangumiForm.get('name')?.invalid}">
+        <div class="field" [ngClass]="{error: $safeNavigationMigration(bangumiForm.get('name')?.invalid)}">
           <div class="field-label">
             <label for="bangumi-name">原名</label>
             <button class="field-lock-button" [ngClass]="{locked: isFieldLocked('name')}" type="button"
@@ -195,7 +195,7 @@
             <input id="bangumi-eps-offset" type="number" formControlName="epsNoOffset">
             <small class="field-help">用于集数不是从 1 开始的番组。</small>
           </div>
-          <div class="field" [ngClass]="{error: bangumiForm.get('alertTimeout')?.invalid}">
+          <div class="field" [ngClass]="{error: $safeNavigationMigration(bangumiForm.get('alertTimeout')?.invalid)}">
             <label for="bangumi-alert-timeout">报警超时（天）</label>
             <input id="bangumi-alert-timeout" type="number" formControlName="alertTimeout" required>
             <small class="field-help">超过 episode 放送日期后多少天向维护者报警。</small>

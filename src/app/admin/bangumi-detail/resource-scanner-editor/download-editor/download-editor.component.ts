@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MediaFile } from '../../../../entity/MediaFile';
 import { UIDialogRef, UIToast, UIToastComponent, UIToastRef, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -12,6 +12,7 @@ import { NgClass } from '@angular/common';
     selector: 'download-editor',
     templateUrl: './download-editor.html',
     styleUrls: ['./download-editor.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReadableUnit, NgClass]
 })
 export class DownloadEditorComponent implements OnInit, OnDestroy {

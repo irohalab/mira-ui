@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -23,6 +23,7 @@ import { StorageMigrationService } from './storage-migration.service';
     selector: 'storage-migration-dashboard',
     templateUrl: './storage-migration-dashboard.html',
     styleUrls: ['./storage-migration.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, ConfirmDialogDirective, DatePipe, DecimalPipe, FormsModule, NgClass, RouterLink, UIPagination],
 })
 export class StorageMigrationDashboardComponent implements OnInit, OnDestroy {

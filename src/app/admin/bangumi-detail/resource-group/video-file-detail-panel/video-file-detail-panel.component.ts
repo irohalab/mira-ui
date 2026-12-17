@@ -1,5 +1,5 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -51,6 +51,7 @@ const LINKED_JOB_REFRESH_INTERVAL = 5000;
     selector: 'video-file-detail-panel',
     templateUrl: './video-file-detail-panel.html',
     styleUrls: ['./video-file-detail-panel.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         DatePipe,
         NgClass,

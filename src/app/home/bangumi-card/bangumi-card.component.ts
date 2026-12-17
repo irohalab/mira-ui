@@ -26,7 +26,7 @@ export const IMAGE_LOAD_DELAY = 1000;
     templateUrl: './bangumi-card.html',
     styleUrls: ['./bangumi-card.less'],
     encapsulation: ViewEncapsulation.Emulated,
-    changeDetection: ChangeDetectionStrategy.Default,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, NgClass, UIResponsiveImageWrapper]
 })
 export class BangumiCard implements OnInit, OnDestroy, OnChanges {

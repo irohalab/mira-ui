@@ -1,7 +1,7 @@
 /*
  * Angular 2 decorators and services
  */
-import { afterEveryRender, Component, ViewEncapsulation, Inject, DOCUMENT } from '@angular/core';
+import { afterEveryRender, Component, ViewEncapsulation, Inject, DOCUMENT, ChangeDetectionStrategy } from '@angular/core';
 
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -19,6 +19,7 @@ import { APP_COLORS } from '../helpers/color';
         </router-outlet>
     `,
     encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterOutlet]
 })
 export class App {

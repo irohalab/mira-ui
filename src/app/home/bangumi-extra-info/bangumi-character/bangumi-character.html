@@ -10,7 +10,7 @@
       <div class="character-wrapper">
         <div class="chara-avatar">
           @if (!!character.images) {
-            <img [src]="character.images?.grid" alt="avatar">
+            <img [src]="$safeNavigationMigration(character.images?.grid)" alt="avatar">
           }
         </div>
         <div class="chara-info">

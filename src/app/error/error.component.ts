@@ -1,4 +1,4 @@
-import {Component, OnInit, OnDestroy} from '@angular/core';
+import {Component, OnInit, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 // import {BaseError} from '../../helpers/error';
 import {Title} from '@angular/platform-browser';
 import {ActivatedRoute} from '@angular/router';
@@ -8,6 +8,7 @@ import {UserService} from '../user-service';
 
 @Component({
     selector: 'error-page',
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './error.html'
 })
 export class ErrorComponent implements OnInit, OnDestroy {

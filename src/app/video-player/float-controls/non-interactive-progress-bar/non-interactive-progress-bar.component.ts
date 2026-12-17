@@ -1,10 +1,11 @@
-import { Component, ElementRef, OnDestroy, OnInit, Self } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, Self, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { VideoPlayer } from '../../video-player.component';
 
 @Component({
     selector: 'non-interactive-progress-bar',
     templateUrl: 'non-interactive-progress-bar.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./non-interactive-progress-bar.less']
 })
 export class NonInteractiveProgressBarComponent implements OnInit, OnDestroy {

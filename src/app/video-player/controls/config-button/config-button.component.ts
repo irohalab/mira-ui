@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Inject, OnDestroy, Self } from '@angular/core';
+import { Component, ElementRef, HostListener, Inject, OnDestroy, Self, ChangeDetectionStrategy } from '@angular/core';
 import { UIPopover, UIPopoverRef } from '@irohalab/deneb-ui';
 import { VideoPlayer } from '../../video-player.component';
 import { VideoConfigPanelComponent } from './config-panel/config-panel.component';
@@ -8,6 +8,7 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from '../control-host';
 @Component({
     selector: 'video-player-config-button',
     template: '<i class="setting icon"></i>',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host {
             display: inline-block;

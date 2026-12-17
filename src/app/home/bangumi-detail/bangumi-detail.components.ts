@@ -1,7 +1,7 @@
 import { fromEvent as observableFromEvent, Subscription } from 'rxjs';
 
 import { map, mergeMap, switchMap, tap } from 'rxjs/operators';
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HomeChild, HomeService } from "../home.service";
 import { Bangumi, Episode, User } from "../../entity";
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -33,6 +33,7 @@ const SORT_ORDER: string = 'bangumi_detail_eps_sort_order';
     selector: 'view-bangumi-detail',
     templateUrl: './bangumi-detail.html',
     styleUrls: ['./bangumi-detail.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, UIResponsiveImageWrapper, BangumiStaffInfoComponent, RouterLink, FavoriteChooser, RatingComponent, BangumiCharacterComponent, UIDropdown, WeekdayPipe, ProgressValuePipe]
 })
 export class BangumiDetail extends HomeChild implements OnInit, OnDestroy {

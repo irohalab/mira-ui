@@ -1,6 +1,7 @@
 import {
-    Component, Input, OnChanges, OnDestroy, OnInit, Optional, SimpleChanges,
-    ViewEncapsulation
+  Component, Input, OnChanges, OnDestroy, OnInit, Optional, SimpleChanges,
+  ViewEncapsulation,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { DARK_THEME, DarkThemeService, InfiniteList, SCROLL_STATE, UIResponsiveImageWrapper } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -17,6 +18,7 @@ export const CARD_HEIGHT_REM = 16;
     templateUrl: './bangumi-card.html',
     styleUrls: ['./bangumi-card.less'],
     encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, UIResponsiveImageWrapper]
 })
 export class BangumiCard implements OnInit, OnChanges, OnDestroy{

@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { filter, merge } from 'rxjs/operators';
 import { PlayState } from '../../core/state';
@@ -22,6 +22,7 @@ import { NgClass } from '@angular/common';
             line-height: 1;
         }
     `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class VideoPlayButton implements OnInit, OnDestroy {

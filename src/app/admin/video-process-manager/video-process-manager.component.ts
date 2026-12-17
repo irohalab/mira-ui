@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { interval, Subscription } from 'rxjs';
 import { VideoProcessJobStatus } from '../../entity/VideoProcessJobStatus';
 import { VideoProcessJob } from '../../entity/VideoProcessJob';
@@ -20,6 +20,7 @@ const JOB_CARD_HEIGHT_REM = 4.5;
     selector: 'video-process-manager',
     templateUrl: './video-process-manager.html',
     styleUrls: ['./video-process-manager.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, UIToggle, FormsModule, RouterLinkActive, RouterLink, InfiniteList, InfiniteForOf, VideoProcessJobCardComponent]
 })
 export class VideoProcessManagerComponent implements OnInit, OnDestroy {

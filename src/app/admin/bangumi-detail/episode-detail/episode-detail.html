@@ -137,7 +137,7 @@
   </div>
   <div class="footer">
     @if (episode) {
-      <div class="ui label episode-status-label" [ngClass]="episodeStatus[episode.status]?.labelColor">
+      <div class="ui label episode-status-label" [ngClass]="$safeNavigationMigration(episodeStatus[episode.status]?.labelColor)">
         {{episodeStatus[episode.status]?.text}}
       </div>
     }

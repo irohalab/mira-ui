@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostBinding, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostBinding, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DARK_THEME, DarkThemeService, UIPopoverContent, UIPopoverRef } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
 
@@ -15,6 +15,7 @@ export interface EpisodeColumn {
 @Component({
     selector: 'app-episode-columns-popover',
     templateUrl: './episode-columns-popover.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './episode-columns-popover.component.less'
 })
 export class EpisodeColumnsPopoverComponent extends UIPopoverContent implements OnInit, OnDestroy {

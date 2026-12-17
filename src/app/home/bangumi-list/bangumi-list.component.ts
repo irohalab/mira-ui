@@ -1,7 +1,7 @@
 import { interval as observableInterval, lastValueFrom, Subscription } from 'rxjs';
 
 import { map, take, tap } from 'rxjs/operators';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { HomeChild, HomeService } from '../home.service';
 import { Bangumi } from '../../entity';
 import { ActivatedRoute } from '@angular/router';
@@ -18,6 +18,7 @@ import { FormsModule } from '@angular/forms';
     selector: 'bangumi-list',
     templateUrl: './bangumi-list.html',
     styleUrls: ['./bangumi-list.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, FormsModule, UIToggle, UIDropdown, UITimeLineMeter, InfiniteList, InfiniteForOf, BangumiCard]
 })
 export class BangumiList extends HomeChild implements OnInit, OnDestroy {

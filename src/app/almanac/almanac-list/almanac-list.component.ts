@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -18,6 +18,7 @@ import { environment } from '../../../environments/environment';
     selector: 'almanac-list',
     templateUrl: './almanac-list.html',
     styleUrls: ['./almanac-list.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, FormsModule, RouterLink, DatePipe, UIPagination, UIResponsiveImageWrapper],
 })
 export class AlmanacListComponent implements OnInit, OnDestroy {

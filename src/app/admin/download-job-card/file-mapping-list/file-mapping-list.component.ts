@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FileMapping } from '../../../entity/FileMapping';
 import { DownloadManagerService } from '../../download-manager/download-manager.service';
 import { Subscription } from 'rxjs';
@@ -9,6 +9,7 @@ import { NgClass } from '@angular/common';
     selector: 'file-mapping-list',
     templateUrl: './file-mapping-list.html',
     styleUrls: ['./file-mapping-list.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
 export class FileMappingListComponent implements OnInit, OnDestroy {

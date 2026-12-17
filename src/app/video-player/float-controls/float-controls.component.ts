@@ -1,14 +1,15 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import {
-    AfterViewInit,
-    Component,
-    ElementRef, HostBinding,
-    Injector,
-    Input,
-    OnDestroy,
-    OnInit,
-    Self,
-    ViewChild
+  AfterViewInit,
+  Component,
+  ElementRef, HostBinding,
+  Injector,
+  Input,
+  OnDestroy,
+  OnInit,
+  Self,
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { fromEvent as observableFromEvent, merge, Subject, Subscription } from 'rxjs';
 import { filter, retry, tap, timeout } from 'rxjs/operators';
@@ -34,6 +35,7 @@ import { NonInteractiveProgressBarComponent } from './non-interactive-progress-b
             transition('hide => show', animate('200ms ease-in'))
         ])
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [VideoPlayButton, NonInteractiveProgressBarComponent]
 })
 export class FloatControlsComponent implements OnInit, AfterViewInit, OnDestroy {

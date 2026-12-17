@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ResourceGroup } from '../../../entity/ResourceGroup';
 import { EMPTY, forkJoin, of, Subscription, timer } from 'rxjs';
 import { AdminService } from '../../admin.service';
@@ -39,6 +39,7 @@ interface EpisodeVideoFileStatus {
     selector: 'app-resource-group',
     templateUrl: './resource-group.component.html',
     styleUrl: './resource-group.component.less',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, NgClass, ConfirmDialogDirective, UIPopoverModule]
 })
 export class ResourceGroupComponent implements OnInit, OnDestroy {

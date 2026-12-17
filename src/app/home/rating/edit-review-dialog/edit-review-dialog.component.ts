@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DARK_THEME, DarkThemeService, UIDialogRef, UIToast, UIToastComponent, UIToastRef, UIResponsiveImageWrapper } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
@@ -12,6 +12,7 @@ import { Home } from '../../home.component';
     selector: 'edit-review-dialog',
     templateUrl: './edit-review-dialog.html',
     styleUrls: ['./edit-review-dialog.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [UIResponsiveImageWrapper, FormsModule, ReactiveFormsModule, NgClass]
 })
 export class EditReviewDialogComponent implements OnInit, OnDestroy {

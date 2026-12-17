@@ -2,7 +2,7 @@
 import {fromEvent as observableFromEvent,  Subscription ,  Observable } from 'rxjs';
 
 import {filter} from 'rxjs/operators';
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, Self, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, Self, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UIDialogRef } from '@irohalab/deneb-ui';
 
 export const KEY_ESC = 27;
@@ -11,6 +11,7 @@ export const KEY_ESC = 27;
     selector: 'video-player-help-dialog',
     templateUrl: './help-dialog.html',
     styleUrls: ['./help-dialog.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     host: {
         'tabIndex': '-1'
     }

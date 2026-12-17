@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostBinding, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
     selector: 'video-theater-button',
@@ -27,6 +27,7 @@ import { Component, EventEmitter, HostBinding, Input, OnDestroy, Output } from '
             }
         </button>
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host {
             display: inline-flex;

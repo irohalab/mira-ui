@@ -1,7 +1,7 @@
 import { fromEvent as observableFromEvent, Subscription } from 'rxjs';
 
 import { distinctUntilChanged, map, debounceTime, takeWhile, mergeMap, tap, filter } from 'rxjs/operators';
-import { AfterViewInit, Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AdminService } from '../admin.service';
 import { DARK_THEME, DarkThemeService, UIDialogRef, UIToast, UIToastComponent, UIToastRef, UIPagination } from '@irohalab/deneb-ui';
 import { BaseError } from '../../../helpers/error';
@@ -18,6 +18,7 @@ import { BangumiTypeNamePipe } from '../bangumi-pipes/type-name-pipe';
     selector: 'search-bangumi',
     templateUrl: './search-bangumi.html',
     styleUrls: ['./search-bangumi.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, BangumiCard, UIPagination, ResultDetail, BangumiTypeNamePipe]
 })
 export class SearchBangumi implements OnInit, AfterViewInit, OnDestroy {

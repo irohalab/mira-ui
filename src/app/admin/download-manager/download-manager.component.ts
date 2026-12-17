@@ -1,5 +1,5 @@
 import { DownloadJobStatus } from '../../entity/DownloadJobStatus';
-import { Component, ElementRef, HostBinding, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostBinding, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { DownloadJob } from '../../entity/DownloadJob';
 import { getRemPixel } from '../../../helpers/dom';
 import { interval, Subscription } from 'rxjs';
@@ -24,6 +24,7 @@ type SearchType = 'Job ID' | 'Bangumi ID' | 'Bangumi Name';
     selector: 'download-manager',
     templateUrl: './download-manager.html',
     styleUrls: ['./download-manager.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AdminNavbar, UIDropdown, NgClass, RouterLinkActive, RouterLink, InfiniteList, InfiniteForOf, DownloadJobCardComponent]
 })
 export class DownloadManagerComponent implements OnInit, OnDestroy {

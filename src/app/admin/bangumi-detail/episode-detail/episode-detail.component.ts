@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService } from '../../admin.service';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -19,6 +19,7 @@ import { extractErrorMessage } from '../../../../helpers/http-error-helper';
     selector: 'episode-detail',
     templateUrl: './episode-detail.html',
     styleUrls: ['./episode-detail.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, NgClass]
 })
 export class EpisodeDetail implements OnInit, OnDestroy {

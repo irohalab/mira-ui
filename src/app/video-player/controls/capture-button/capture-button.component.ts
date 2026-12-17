@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { VideoCapture } from '../../core/video-capture.service';
 import { VideoPlayer } from '../../video-player.component';
 import { Subscription } from 'rxjs';
@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 @Component({
     selector: 'video-capture-button',
     template: '<i class="camera retro icon"></i>',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host {
             display: inline-block;

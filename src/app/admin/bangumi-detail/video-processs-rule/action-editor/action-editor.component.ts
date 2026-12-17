@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Edge, Node, GraphComponent } from '@swimlane/ngx-graph';
 import { Subject, Subscription } from 'rxjs';
 import { Action } from '../../../../entity/action';
@@ -28,6 +28,7 @@ const NODE_EDITOR_WIDTH = 20; //unit rem;
     selector: 'action-editor',
     templateUrl: './action-editor.html',
     styleUrls: ['./action-editor.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [GraphComponent, NgClass, UIDropdown, FormsModule, ProfileTypePipe]
 })
 export class ActionEditorComponent implements OnInit, AfterViewInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, HostBinding, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostBinding, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { distinct, Subscription } from 'rxjs';
 import { filter, switchMap } from 'rxjs/operators';
 import { closest } from '../../../helpers/dom';
@@ -18,6 +18,7 @@ import { Home } from '../home.component';
     selector: 'my-bangumi',
     templateUrl: './my-bangumi.html',
     styleUrls: ['./my-bangumi.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink]
 })
 export class MyBangumiComponent implements OnInit, OnDestroy {

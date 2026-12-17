@@ -16,7 +16,7 @@ const THUMBNAIL_HEIGHT = 4.5;
     templateUrl: './history-card.html',
     styleUrls: ['./history-card.less'],
     encapsulation: ViewEncapsulation.Emulated,
-    changeDetection: ChangeDetectionStrategy.Default,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, NgClass, DatePipe]
 })
 export class HistoryCardComponent implements OnInit, OnDestroy {

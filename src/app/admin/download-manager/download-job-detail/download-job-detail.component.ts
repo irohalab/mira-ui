@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DARK_THEME, DarkThemeService, UIDialogRef, UIToast, UIToastComponent, UIToastRef } from '@irohalab/deneb-ui';
 import { DownloadJob } from '../../../entity/DownloadJob';
 import { concat, Observable, of, Subscription, timer } from 'rxjs';
@@ -23,6 +23,7 @@ interface FinishMessageResendUpdate {
     selector: 'download-job-detail',
     templateUrl: './download-job-detail.html',
     styleUrls: ['./download-job-detail.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, PercentPipe, DatePipe, ReadableUnit]
 })
 export class DownloadJobDetailComponent implements OnInit, OnDestroy {

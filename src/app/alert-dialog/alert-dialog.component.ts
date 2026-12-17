@@ -1,9 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { UIDialogRef } from '@irohalab/deneb-ui';
 
 @Component({
     selector: 'alert-dialog',
     templateUrl: './alert-dialog.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host {
             display: flex;

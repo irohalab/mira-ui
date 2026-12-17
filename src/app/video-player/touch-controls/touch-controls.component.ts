@@ -1,6 +1,6 @@
 
 import {retry, tap, timeout} from 'rxjs/operators';
-import {AfterViewInit, Component, ElementRef, forwardRef, Injector, OnDestroy, OnInit, Self, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, forwardRef, Injector, OnDestroy, OnInit, Self, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import { CONTROL_FADE_OUT_TIME, VideoPlayerHelpers } from '../core/helpers';
 import { VideoPlayer } from '../video-player.component';
 import { Subscription ,  Subject } from 'rxjs';
@@ -30,6 +30,7 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from '../controls/control-host';
         ])
     ],
     imports: [VideoFullscreenButton, VideoPlayButton, VideoPlayerScrubBar, VideoPlayerConfigButton],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{provide: VIDEO_CONTROL_HOST, useExisting: forwardRef(() => VideoTouchControls)}]
 })
 export class VideoTouchControls implements OnInit, OnDestroy, AfterViewInit, VideoControlHost {

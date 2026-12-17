@@ -2,7 +2,7 @@
 import {interval as observableInterval,  Subscription ,  Observable } from 'rxjs';
 
 import {take} from 'rxjs/operators';
-import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { VideoPlayer } from '../video-player.component';
 
 export const countDownTimer = 8; // unit second
@@ -10,6 +10,7 @@ export const countDownTimer = 8; // unit second
 @Component({
     selector: 'next-episode-overlay',
     templateUrl: './next-episode-overlay.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./next-episode-overlay.less']
 })
 export class VideoNextEpisodeOverlay implements OnInit, OnDestroy {

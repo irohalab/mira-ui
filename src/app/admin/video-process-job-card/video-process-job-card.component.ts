@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { VideoProcessJob } from '../../entity/VideoProcessJob';
 import { JobType } from '../../entity/JobType';
 import { VideoProcessJobStatus } from '../../entity/VideoProcessJobStatus';
@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
     selector: 'video-process-job-card',
     templateUrl: './video-process-job-card.html',
     styleUrls: ['./video-process-job-card.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, NgClass]
 })
 export class VideoProcessJobCardComponent implements OnInit, OnDestroy {

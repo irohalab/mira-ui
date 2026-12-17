@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { WatchProgress } from '../../entity/watch-progress';
 import { Subscription } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -13,6 +13,7 @@ import { HistoryCardComponent } from './history-card/history-card.component';
     selector: 'my-history',
     templateUrl: './my-history.html',
     styleUrls: ['./my-history.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, HistoryCardComponent, UIPagination]
 })
 export class MyHistoryComponent implements OnInit, OnDestroy {

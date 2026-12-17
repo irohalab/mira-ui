@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { LogType } from '../../video-process-manager/LogType';
 import { Vertex } from '../../../entity/Vertex';
 import { Subject, Subscription } from 'rxjs';
@@ -17,6 +17,7 @@ import { NgClass } from '@angular/common';
     selector: 'vertex-info-panel',
     templateUrl: './vertex-info-panel.html',
     styleUrls: ['./vertex-info-panel.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [StreamLogViewerComponent, NgClass]
 })
 export class VertexInfoPanelComponent implements OnInit, OnDestroy {

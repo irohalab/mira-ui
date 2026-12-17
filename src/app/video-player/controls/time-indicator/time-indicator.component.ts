@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { VideoPlayer } from '../../video-player.component';
 import { Subscription } from 'rxjs';
 import { VideoPlayerHelpers } from '../../core/helpers';
@@ -10,6 +10,7 @@ import { VideoPlayerHelpers } from '../../core/helpers';
         <span class="separator">&#47;</span>
         <span class="duration">{{durationClock}}</span>
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host {
             display: inline-block;

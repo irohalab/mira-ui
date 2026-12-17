@@ -1,7 +1,7 @@
 import { fromEvent as observableFromEvent, Subscription } from 'rxjs';
 
 import { filter, switchMap } from 'rxjs/operators';
-import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { User } from '../../entity';
 import { UserService } from '../../user-service';
 import { DARK_THEME, DarkThemeService, UIPopover } from '@irohalab/deneb-ui';
@@ -14,6 +14,7 @@ import { NgClass } from '@angular/common';
     imports: [
         NgClass
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./user-action.less']
 })
 export class UserActionComponent implements OnInit, OnDestroy, AfterViewInit {

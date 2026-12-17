@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { SafeHtml, Title } from '@angular/platform-browser';
@@ -15,6 +15,7 @@ import { environment } from '../../../environments/environment';
     selector: 'static-almanac-page',
     templateUrl: './static-almanac-page.html',
     styleUrls: ['./static-almanac-page.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, NotFoundComponent],
 })
 export class StaticAlmanacPageComponent implements OnInit, OnDestroy {

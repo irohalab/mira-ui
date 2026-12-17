@@ -1,4 +1,4 @@
-import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { AlmanacService } from './almanac.service';
@@ -11,7 +11,7 @@ describe('AlmanacService & AlmanacAdminService HTTP error propagation', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting()],
+            providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
         });
         almanacService = TestBed.inject(AlmanacService);
         almanacAdminService = TestBed.inject(AlmanacAdminService);

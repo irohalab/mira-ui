@@ -9,24 +9,24 @@
     <div class="detail-container">
         <form class="bangumi-form ui form" novalidate>
             <div class="bangumi-image">
-                <img [src]="bangumi?.coverImage?.url" alt="image">
+                <img [src]="$safeNavigationMigration(bangumi?.coverImage?.url)" alt="image">
             </div>
             <div class="bangumi-basic-info">
                 <div class="field">
                     <label>番组名</label>
-                    <input type="text" [value]="bangumi?.name" readonly/>
+                    <input type="text" [value]="$safeNavigationMigration(bangumi?.name)" readonly/>
                 </div>
                 <div class="field">
                     <label>中文名</label>
-                    <input type="text" [value]="bangumi?.nameCn" readonly />
+                    <input type="text" [value]="$safeNavigationMigration(bangumi?.nameCn)" readonly />
                 </div>
                 <div class="field">
                     <label>简介</label>
-                    <textarea type="text" [value]="bangumi?.summary" readonly cols="20" rows="6"></textarea>
+                    <textarea type="text" [value]="$safeNavigationMigration(bangumi?.summary)" readonly cols="20" rows="6"></textarea>
                 </div>
                 <div class="field">
                     <label>放送开始</label>
-                    <input type="text" [value]="bangumi?.airDate" readonly/>
+                    <input type="text" [value]="$safeNavigationMigration(bangumi?.airDate)" readonly/>
                 </div>
             </div>
         </form>

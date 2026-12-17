@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UIToast, UIToastComponent, UIToastRef, UIResponsiveImageWrapper, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { finalize, switchMap } from 'rxjs/operators';
@@ -22,6 +22,7 @@ type LockableBangumiField =
     selector: 'app-bangumi-overview',
     templateUrl: './bangumi-overview.component.html',
     styleUrl: './bangumi-overview.component.less',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, UIResponsiveImageWrapper, DatePipe, BangumiTypeNamePipe, NgClass, ConfirmDialogDirective, NgxsmkDatepickerComponent]
 })
 export class BangumiOverviewComponent implements OnInit, OnDestroy {

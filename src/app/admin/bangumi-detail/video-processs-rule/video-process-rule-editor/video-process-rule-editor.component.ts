@@ -1,4 +1,4 @@
-import { Component, HostBinding, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, HostBinding, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, AsyncValidatorFn, FormBuilder, FormControl, FormGroup, ValidationErrors, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { VideoProcessRuleService } from '../video-process-rule.service';
 import { ActionType } from '../../../../entity/action-type';
@@ -15,6 +15,7 @@ import { NgClass } from '@angular/common';
     selector: 'video-process-rule-editor',
     templateUrl: './video-process-rule-editor.html',
     styleUrls: ['./video-process-rule-editor.less'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, NgClass, UIToggle, ActionEditorComponent]
 })
 export class VideoProcessRuleEditorComponent implements OnInit, OnDestroy {
