@@ -10,12 +10,12 @@ import {
     ViewEncapsulation
 } from '@angular/core';
 import { Bangumi } from '../../entity/bangumi';
-import { FAVORITE_LABEL } from '../../entity/constants';
+import { WeekdayPipe } from '../../pipes/weekday.pipe';
 import { DARK_THEME, DarkThemeService, InfiniteList, SCROLL_STATE, UIResponsiveImageWrapper } from '@irohalab/deneb-ui';
+import { SubItem } from '@irohalab/mira-sdk-angular';
 import { Subscription } from 'rxjs';
 import { ImageLoadingStrategy } from './image-loading-strategy.service';
 import { RouterLink } from '@angular/router';
-import { NgClass } from '@angular/common';
 
 export const CARD_HEIGHT_REM = 16;
 
@@ -27,7 +27,7 @@ export const IMAGE_LOAD_DELAY = 1000;
     styleUrls: ['./bangumi-card.less'],
     encapsulation: ViewEncapsulation.Emulated,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RouterLink, NgClass, UIResponsiveImageWrapper]
+    imports: [RouterLink, WeekdayPipe, UIResponsiveImageWrapper]
 })
 export class BangumiCard implements OnInit, OnDestroy, OnChanges {
     private _subscription = new Subscription();
@@ -42,7 +42,7 @@ export class BangumiCard implements OnInit, OnDestroy, OnChanges {
     @Input()
     index: number;
 
-    FAVORITE_LABEL = FAVORITE_LABEL;
+    regularEpisodeCount?: number;
 
     scrollState: SCROLL_STATE;
     imageLoaded: boolean = false;
@@ -63,6 +63,9 @@ export class BangumiCard implements OnInit, OnDestroy, OnChanges {
 
     ngOnChanges(changes: SimpleChanges): void {
         if ('bangumi' in changes && changes['bangumi'].currentValue) {
+            this.regularEpisodeCount = this.bangumi.episodes?.filter(
+                episode => episode.type === SubItem.EpisodeTypeEnum.Episode
+            ).length;
             if (changes['bangumi'].currentValue !== changes['bangumi'].previousValue) {
                 this.imageLoaded = false;
             }

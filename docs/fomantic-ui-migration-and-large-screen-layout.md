@@ -222,11 +222,16 @@ cover card `1.65×` wider and taller rather than showing more items.
   in `widescreen-*` / `ultrawide-*` card rules so titles stay readable at `14px`.
 
 ### 3. Reclaim Vertical Space Inside Fixed-Height Virtual Rows
-When single-column virtual lists (`InfiniteList`) use a fixed `rem` `rowHeight`
-(e.g. `16rem` in [`../src/app/home/bangumi-card/bangumi-card.less`](../src/app/home/bangumi-card/bangumi-card.less)),
-convert stacked short metadata lines (`放送开始`, `放送星期`, `话数`) into a single
-inline flex row at `>= 1800px` and give the synopsis `-webkit-line-clamp: 3` so
-wide horizontal cards display richer content without changing `rowHeight`.
+The [Bangumi card](../src/app/home/bangumi-card/bangumi-card.less) groups the
+title, optional original title, synopsis and broadcast metadata beside the
+cover. Below `768px`, the titles and metadata span the full width above and
+below the cover and synopsis. Only show a count when the card receives regular
+episodes (`type === 0`); list responses can omit episodes entirely.
+
+Keep the same `16rem` height for loaded and placeholder cards: the timeline and
+infinite list both use
+[`CARD_HEIGHT_REM`](../src/app/home/bangumi-card/bangumi-card.component.ts)
+to position rows.
 
 ### 4. CSS Grid Without DOM Re-Parenting for Stateful Media Views
 In [`../src/app/home/play-episode/play-episode.html`](../src/app/home/play-episode/play-episode.html),
