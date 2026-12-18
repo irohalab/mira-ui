@@ -1,12 +1,14 @@
 import { fromEvent as observableFromEvent, Subscription } from 'rxjs';
 
 import { distinctUntilChanged, map, debounceTime, takeWhile, mergeMap, tap, filter } from 'rxjs/operators';
-import { AfterViewInit, Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AdminService } from '../admin.service';
 import { DARK_THEME, DarkThemeService, UIDialogRef, UIToast, UIToastComponent, UIToastRef, UIPagination } from '@irohalab/deneb-ui';
 import { BaseError } from '../../../helpers/error';
+import { extractErrorMessage } from '../../../helpers/http-error-helper';
 import { BangumiAdminEntity } from '../../entity/admin/BangumiAdminEntity';
-import { BangumiSearchResult } from '../../entity/admin/BangumiSearchResult';
+import { BangumiPreview, BangumiSearchResult } from '../../entity/admin/BangumiSearchResult';
 import { NgClass } from '@angular/common';
 import { BangumiCard } from '../bangumi-card/bangumi-card.component';
 import { ResultDetail } from './result-detail/result-detail.component';
@@ -27,6 +29,7 @@ export class SearchBangumi implements OnInit, AfterViewInit, OnDestroy {
 
     @ViewChild('searchBox', {static: false}) searchBox: ElementRef;
     @ViewChild('typePicker', {static: false}) typePicker: ElementRef;
+    @Input() preview?: BangumiPreview;
 
     name: string;
     bangumiType: number = 2;
@@ -44,6 +47,7 @@ export class SearchBangumi implements OnInit, AfterViewInit, OnDestroy {
 
     showDetail: boolean = false;
     isSaving: boolean = false;
+    saveError = '';
 
     @HostBinding('class.dark-theme')
     isDarkTheme: boolean;
@@ -56,6 +60,7 @@ export class SearchBangumi implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngOnInit(): void {
+        this.showDetail = !!this.preview;
         this._subscription.add(
             this._darkThemeService.themeChange
                 .subscribe(theme => { this.isDarkTheme = theme === DARK_THEME; })
@@ -67,6 +72,7 @@ export class SearchBangumi implements OnInit, AfterViewInit, OnDestroy {
     }
 
     ngAfterViewInit(): void {
+        if (this.preview) return;
         let searchBox = <HTMLElement>this.searchBox.nativeElement;
         let typePicker = <HTMLElement>this.typePicker.nativeElement;
 
@@ -166,21 +172,30 @@ export class SearchBangumi implements OnInit, AfterViewInit, OnDestroy {
         this.showDetail = true;
     }
 
-    fromDetail(itemId: string): void {
+    fromDetail(itemId: string | null): void {
+        if (this.isSaving) return;
+        this.saveError = '';
         if (itemId) {
             this.isSaving = true;
             this._subscription.add(
                 this._adminService.addBangumi(itemId)
                     .subscribe({
                         next: (bangumi: BangumiAdminEntity) => {
+                            if (!bangumi?.id) {
+                                this.isSaving = false;
+                                this.saveError = '添加结果缺少本地番组 ID，请刷新列表确认。';
+                                return;
+                            }
                             this._dialogRef.close(bangumi.id);
                         },
-                        error: (error: BaseError) => {
+                        error: (error: HttpErrorResponse) => {
                             this.isSaving = false;
-                            this._toastRef.show(error.message);
+                            this.saveError = extractErrorMessage(error) || '添加番组失败，请重试。';
                         }
                     })
             );
+        } else if (this.preview) {
+            this.cancelSearch();
         } else {
             this.showDetail = false;
         }

@@ -1,7 +1,17 @@
 import { adminRoutes } from './admin.routes';
+import { AdminDashboardComponent } from './dashboard/admin-dashboard.component';
+import { ListBangumi } from './list-bangumi/list-bangumi.component';
 import { User } from '../entity/user';
 
-describe('admin storage migration routes', () => {
+describe('admin routes', () => {
+    it('opens the dashboard at the admin root and keeps the Bangumi list at its own URL', () => {
+        const children = adminRoutes[0].children || [];
+        const landing = children.find(route => route.path === '');
+        expect(landing?.component).toBe(AdminDashboardComponent);
+        expect(landing?.pathMatch).toBe('full');
+        expect(children.find(route => route.path === 'bangumi')?.component).toBe(ListBangumi);
+    });
+
     it('requires SuperAdmin for dashboard and run detail', () => {
         const children = adminRoutes[0].children || [];
         const migrationRoutes = children.filter(route => route.path?.startsWith('storage-migration'));

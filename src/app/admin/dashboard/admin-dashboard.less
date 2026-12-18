@@ -1,0 +1,119 @@
+@import "../../_dark-theme-helpers";
+
+.content-area {
+  position: fixed;
+  inset: 4.8rem 0 0 260px;
+  overflow: auto;
+  background: #f0f0f0;
+  letter-spacing: 0;
+
+  &.dark-theme {
+    background: @darkBackground;
+    color: @darkForeground;
+    .dark-segment-panel();
+  }
+}
+
+.dashboard {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem;
+
+  .ui.segment {
+    margin: 0;
+    padding: 1.5rem;
+  }
+}
+
+.panel-header, .filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+
+  h2 { margin: 0; font-size: 1.2rem; }
+}
+
+.title-row {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "cover title preview"
+    "cover metadata metadata";
+  align-items: end;
+  gap: 0.4rem 0.75rem;
+
+  .cover {
+    grid-area: cover;
+    align-self: center;
+    overflow: hidden;
+    border-radius: 0.25rem;
+  }
+
+  .cover.placeholder {
+    height: 6rem;
+    display: grid;
+    place-items: center;
+    background: rgba(128, 128, 128, 0.12);
+    i.icon { margin: 0; }
+  }
+
+  .title-info { grid-area: title; }
+  .ui.button {
+    grid-area: preview;
+    margin-right: 0.75rem;
+  }
+  .air-info {
+    grid-area: metadata;
+    align-self: start;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    small { margin: 0; }
+  }
+}
+
+.overdue-tabs button.item {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.panel-list {
+  max-height: 26rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+
+  small { display: block; margin-top: 0.3rem; font-size: 0.9rem; opacity: 0.78; }
+  .empty { padding: 1.5rem; text-align: center; }
+
+  details + details { margin-top: 1rem; }
+  summary {
+    cursor: pointer;
+    padding: 0.6rem;
+    background: rgba(128, 128, 128, 0.12);
+    font-weight: bold;
+  }
+}
+
+@media (max-width: 1100px) {
+  .panels { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .content-area { left: 0; }
+  .panels .ui.segment { padding: 1rem; }
+}
+
+@media (max-width: 360px) {
+  .air-info .icon { display: none; }
+}

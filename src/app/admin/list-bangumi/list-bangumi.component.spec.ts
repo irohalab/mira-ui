@@ -1,9 +1,50 @@
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { DarkThemeService, LIGHT_THEME, UIDialogRef } from '@irohalab/deneb-ui';
 import { of, Subject } from 'rxjs';
 import { BangumiList } from '../../home/bangumi-list/bangumi-list.component';
 import { BangumiListService } from '../../home/bangumi-list/bangumi-list.service';
+import { AdminService } from '../admin.service';
+import { SearchBangumi } from '../search-bangumi';
 import { ListBangumi } from './list-bangumi.component';
 import { ListBangumiService } from './list-bangumi.service';
+
+describe('Bangumi search preview', () => {
+    it('keeps the slide viewport fixed when the preview takes focus and returns to search on Escape', () => {
+        const close = jasmine.createSpy('close');
+        TestBed.configureTestingModule({
+            imports: [SearchBangumi],
+            providers: [
+                provideZoneChangeDetection(),
+                {provide: AdminService, useValue: {}},
+                {provide: UIDialogRef, useValue: {close}},
+                {provide: DarkThemeService, useValue: {themeChange: of(LIGHT_THEME)}},
+            ],
+        });
+        const fixture = TestBed.createComponent(SearchBangumi);
+        fixture.detectChanges();
+        const element: HTMLElement = fixture.nativeElement;
+        const modal = element.querySelector<HTMLElement>('.search-bangumi-modal');
+        const detail = element.querySelector<HTMLElement>('.result-detail');
+        const search = element.querySelector<HTMLInputElement>('.search-bar input');
+        search.value = 'Original search';
+        search.focus();
+        expect(detail.getBoundingClientRect().left).toBeCloseTo(modal.getBoundingClientRect().right, 0);
+        fixture.componentInstance.viewDetail({itemId: 'provider-id', bgmId: 1, type: 'anime'});
+        fixture.detectChanges();
+        TestBed.tick();
+        expect(document.activeElement).toBe(detail.querySelector('.back-button'));
+        expect(modal.scrollLeft).toBe(0);
+
+        detail.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+        fixture.detectChanges();
+
+        expect(close).not.toHaveBeenCalled();
+        expect(modal.scrollLeft).toBe(0);
+        expect(element.querySelector('.search-list[inert]')).toBeNull();
+        expect(element.querySelector<HTMLInputElement>('.search-bar input').value).toBe('Original search');
+    });
+});
 
 describe('Bangumi keyword search relevance ordering', () => {
     it('BangumiList.searchBangumi requests orderBy=relevance', () => {

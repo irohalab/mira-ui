@@ -7,7 +7,7 @@ export interface BangumiCardItem {
     summary?: string;
     coverImage?: Image | null;
     image?: string;
-    airDate?: string;
+    airDate?: string | null;
     eps?: number;
     deleteMark?: string;
     deleteEta?: string;
@@ -18,3 +18,5 @@ export interface BangumiSearchResult extends BangumiCardItem {
     bgmId: number;
     type: string;
 }
+
+export type BangumiPreview = Pick<BangumiSearchResult, 'itemId' | 'name' | 'nameCn' | 'coverImage' | 'airDate' | 'summary'>;

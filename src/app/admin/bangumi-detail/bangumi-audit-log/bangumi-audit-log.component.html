@@ -1,8 +1,13 @@
 <div class="bangumi-audit-log section-card">
   <div class="audit-header">
     <div>
-      <h4>操作日志</h4>
-      <p>显示最近一年与此番组相关的操作，按时间倒序排列。</p>
+      @if (recent) {
+        <h2><i class="history icon" aria-hidden="true"></i>最近操作日志</h2>
+        <p>所有管理员最近的 {{recentCount}} 条操作</p>
+      } @else {
+        <h4>操作日志</h4>
+        <p>显示最近一年与此番组相关的操作，按时间倒序排列。</p>
+      }
     </div>
     <button type="button" class="ui small button" [disabled]="isLoading" (click)="loadPage()">
       <i class="refresh icon"></i>刷新
@@ -47,7 +52,7 @@
       </tbody>
     </table>
   </div>
-  @if (!errorMessage) {
+  @if (!recent && !errorMessage) {
     <div class="audit-pagination" [attr.inert]="isLoading ? '' : null">
       <span>共 {{total}} 条</span>
       @if (total > 0) {

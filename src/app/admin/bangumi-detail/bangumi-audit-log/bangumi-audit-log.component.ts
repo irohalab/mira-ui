@@ -21,14 +21,18 @@ export class BangumiAuditLogComponent implements OnInit, OnChanges, OnDestroy {
     private pageRequest?: Subscription;
     private detailDialog?: UIDialogRef<BangumiAuditLogDetailComponent>;
 
-    @Input({required: true})
-    bangumiId!: string;
+    @Input()
+    bangumiId?: string;
+
+    @Input()
+    recent = false;
 
     @HostBinding('class.dark-theme')
     isDarkTheme = false;
 
     readonly actionLabels = ADMIN_AUDIT_ACTION_LABELS;
     readonly countPerPage = 20;
+    readonly recentCount = 10;
     auditLogs: AdminAuditLog[] = [];
     currentPage = 1;
     total = 0;
@@ -48,13 +52,13 @@ export class BangumiAuditLogComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     ngOnChanges(changes: SimpleChanges): void {
-        if (changes['bangumiId']) {
+        if (changes['bangumiId'] || changes['recent']) {
             this.pageRequest?.unsubscribe();
             this.detailDialog?.close();
             this.auditLogs = [];
             this.total = 0;
             this.currentPage = 1;
-            if (this.bangumiId) this.loadPage(1);
+            if (this.bangumiId || this.recent) this.loadPage(1);
         }
     }
 
@@ -70,9 +74,10 @@ export class BangumiAuditLogComponent implements OnInit, OnChanges, OnDestroy {
         this.errorMessage = '';
         this.auditLogs = [];
         this.currentPage = page;
-        this.pageRequest = this.adminService.listBangumiAuditLogs(
-            this.bangumiId, (page - 1) * this.countPerPage, this.countPerPage
-        ).pipe(finalize(() => {
+        const request = this.recent
+            ? this.adminService.listAdminAuditLogs({offset: 0, limit: this.recentCount})
+            : this.adminService.listBangumiAuditLogs(this.bangumiId, (page - 1) * this.countPerPage, this.countPerPage);
+        this.pageRequest = request.pipe(finalize(() => {
             this.isLoading = false;
             this.changeDetector.markForCheck();
         })).subscribe({
