@@ -4,6 +4,7 @@
   position: fixed;
   inset: 4.8rem 0 0 260px;
   overflow: auto;
+  padding: 1rem;
   background: #f0f0f0;
   letter-spacing: 0;
 
@@ -15,15 +16,14 @@
 }
 
 .dashboard {
-  max-width: 1500px;
-  margin: 0 auto;
+  --audit-log-margin: 0;
 }
 
 .panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  margin: 1rem;
+  margin: 0 0 1rem;
 
   .ui.segment {
     margin: 0;
@@ -89,7 +89,7 @@
 }
 
 .panel-list {
-  max-height: 26rem;
+  max-height: clamp(26rem, 36vh, 42rem);
   overflow-y: auto;
   overflow-wrap: anywhere;
 
@@ -107,6 +107,10 @@
 
 @media (max-width: 1100px) {
   .panels { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media only screen and (max-width: 767.98px) {
+  .content-area { padding: 1rem 0; }
 }
 
 @media (max-width: 700px) {
