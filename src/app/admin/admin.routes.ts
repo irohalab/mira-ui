@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Admin } from './admin.component';
+import { AdminDashboardComponent } from './dashboard/admin-dashboard.component';
 import { BangumiDetail } from './bangumi-detail';
 import { ListBangumi } from './list-bangumi/list-bangumi.component';
 import { UserManager } from './user-manager/user-manager.component';
@@ -79,7 +80,7 @@ export const adminRoutes: Routes = [
             },
             {
                 path: '',
-                redirectTo: 'bangumi',
+                component: AdminDashboardComponent,
                 pathMatch: 'full'
             }
         ]

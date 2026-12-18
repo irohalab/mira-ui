@@ -1,0 +1,145 @@
+@let dark = isDarkTheme$ | async;
+@let onAir = onAir$ | async;
+@let overdue = overdue$ | async;
+<admin-navbar navTitle="管理概览" backLink="/">
+  <a class="accessory-action ui small basic button" [class.inverted]="dark" routerLink="/admin/bangumi">新番管理</a>
+</admin-navbar>
+<main class="content-area" [class.dark-theme]="dark">
+  <div class="dashboard">
+    <div class="panels">
+      <section class="ui segment" [class.inverted]="dark" aria-labelledby="on-air-title" [attr.aria-busy]="!onAir">
+        <header class="panel-header">
+          <h2 id="on-air-title"><i class="teal tv icon" aria-hidden="true"></i>上游在播番组</h2>
+          <button type="button" class="ui small button" aria-label="刷新在播番组" [disabled]="!onAir" (click)="loadOnAir()">
+            <i class="refresh icon" aria-hidden="true"></i>刷新
+          </button>
+        </header>
+        <div class="filters">
+          <div class="ui tiny buttons" role="group" aria-label="番组类型">
+            @for (option of types; track option.key) {
+              <button type="button" class="ui button" [class.teal]="type === option.key"
+                [attr.aria-pressed]="type === option.key" (click)="loadOnAir(option.key)">{{option.label}}</button>
+            }
+          </div>
+          @if (onAir?.data; as lists) {
+            <div class="ui tiny buttons" role="group" aria-label="本地添加状态">
+              @for (option of filters; track option.key) {
+                <button type="button" class="ui button" [class.active]="filter === option.key"
+                  [attr.aria-pressed]="filter === option.key" (click)="filter = option.key">
+                  {{option.label}} {{lists[option.key].length}}
+                </button>
+              }
+            </div>
+          }
+        </div>
+        @if (!onAir) {
+          <div class="ui active inline centered loader" [class.inverted]="dark" role="status" aria-label="加载在播番组"></div>
+        } @else if (onAir.error) {
+          <div class="ui negative message" role="alert">
+            <p>{{onAir.error}}</p>
+            <button type="button" class="ui small button" (click)="loadOnAir()">重试</button>
+          </div>
+        } @else {
+          <div class="panel-list ui relaxed divided list" [class.inverted]="dark" tabindex="0" role="region" aria-label="在播番组">
+            @for (item of onAir.data[filter]; track item.itemId) {
+              @let name = item.nameCn || item.name || item.itemId;
+              <div class="item">
+                <div class="title-row">
+                  @if (item.coverImage?.url) {
+                    <ui-responsive-image class="cover" aria-hidden="true" [src]="item.coverImage.url"
+                      [size]="{width: '4rem', height: '6rem', originalWidth: item.coverImage.width, originalHeight: item.coverImage.height}"
+                      [background]="item.coverImage.dominantColor"></ui-responsive-image>
+                  } @else {
+                    <div class="cover placeholder" role="img" aria-label="暂无封面">
+                      <i class="image outline icon" aria-hidden="true"></i>
+                    </div>
+                  }
+                  <div class="title-info">
+                    @if (item.bangumiId) {
+                      <a [routerLink]="['/admin/bangumi', item.bangumiId]">{{name}}</a>
+                    } @else {
+                      <strong>{{name}}</strong>
+                    }
+                    @if (item.name && item.name !== name) {
+                      <small>{{item.name}}</small>
+                    }
+                  </div>
+                  <div class="air-info">
+                    <span class="ui tiny label" [class.teal]="!!item.bangumiId">{{item.bangumiId ? '已添加' : '未添加'}}</span>
+                    <small><i class="calendar alternate outline icon" aria-hidden="true"></i>放送开始：{{item.airDate || '未定'}}</small>
+                  </div>
+                  @if (!item.bangumiId) {
+                    <button type="button" class="ui tiny primary button" [attr.aria-label]="'预览：' + name"
+                      (click)="preview(item)">预览</button>
+                  }
+                </div>
+              </div>
+            } @empty {
+              <p class="empty">{{onAir.data.all.length ? '没有符合条件的番组' : '暂无在播番组'}}</p>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="ui segment" [class.inverted]="dark" aria-labelledby="overdue-title" [attr.aria-busy]="!overdue">
+        <header class="panel-header">
+          <h2 id="overdue-title">
+            <i class="orange clock outline icon" aria-hidden="true"></i>更新超时
+            @if (overdue?.data; as alerts) {
+              @let total = alerts.assigned.titleCount + alerts.system.titleCount;
+              <span class="ui small label" [class.orange]="total > 0">{{total}} 部</span>
+            }
+          </h2>
+          <button type="button" class="ui small button" aria-label="刷新超时番组" [disabled]="!overdue" (click)="loadOverdue()">
+            <i class="refresh icon" aria-hidden="true"></i>刷新
+          </button>
+        </header>
+        <p>放送后超过资源组的报警天数，仍未下载完成的剧集。</p>
+        @if (!overdue) {
+          <div class="ui active inline centered loader" [class.inverted]="dark" role="status" aria-label="加载超时番组"></div>
+        } @else if (overdue.error) {
+          <div class="ui negative message" role="alert">
+            <p>{{overdue.error}}</p>
+            <button type="button" class="ui small button" (click)="loadOverdue()">重试</button>
+          </div>
+        } @else {
+          @let assigned = overdueTab === 'assigned';
+          <div class="ui small secondary pointing menu overdue-tabs" [class.inverted]="dark" role="tablist"
+            aria-label="超时番组维护状态" (keydown)="onOverdueTabKeydown($event, assignedTab, systemTab)">
+            <button #assignedTab id="overdue-assigned" type="button" class="item" role="tab" aria-controls="overdue-panel"
+              [class.active]="assigned" [attr.aria-selected]="assigned" [tabIndex]="assigned ? 0 : -1"
+              (click)="overdueTab = 'assigned'">有维护者（{{overdue.data.assigned.titleCount}}）</button>
+            <button #systemTab id="overdue-system" type="button" class="item" role="tab" aria-controls="overdue-panel"
+              [class.active]="!assigned" [attr.aria-selected]="!assigned" [tabIndex]="assigned ? -1 : 0"
+              (click)="overdueTab = 'system'">无维护者（{{overdue.data.system.titleCount}}）</button>
+          </div>
+          <div id="overdue-panel" class="panel-list" tabindex="0" role="tabpanel" [attr.aria-labelledby]="'overdue-' + overdueTab">
+            @for (maintainer of overdue.data[overdueTab].maintainers; track maintainer.uid) {
+              <details open>
+                <summary>
+                  {{maintainer.uid === null ? 'System（无维护者）' : (maintainer.nickName || maintainer.uid)}}
+                  <span class="ui tiny label">{{maintainer.bangumi.length}} 部</span>
+                </summary>
+                <div class="ui divided relaxed list" [class.inverted]="dark">
+                  @for (bangumi of maintainer.bangumi; track bangumi.id) {
+                    <div class="item">
+                      <a [routerLink]="['/admin/bangumi', bangumi.id]">{{bangumi.name}}</a>
+                      @for (group of bangumi.groups; track group.id) {
+                        <small>
+                          {{group.name}} · {{group.episodeCount}} 集超时 · 最早 #{{group.firstEpisode}}（{{group.firstAirdate}}）· 阈值 {{group.alertThresholdDay}} 天
+                        </small>
+                      }
+                    </div>
+                  }
+                </div>
+              </details>
+            } @empty {
+              <p class="empty">暂无超时番组</p>
+            }
+          </div>
+        }
+      </section>
+    </div>
+    <app-bangumi-audit-log [recent]="true"></app-bangumi-audit-log>
+  </div>
+</main>

@@ -12,6 +12,7 @@ import { EpisodeAdminEntity, EpisodeAdminPayload, EpisodeUpstreamFieldsResult } 
 import { VideoFileAdminEntity, VideoFileAdminPayload } from '../entity/admin/VideoFileAdminEntity';
 import { BangumiSearchResult } from '../entity/admin/BangumiSearchResult';
 import { AdminAuditLogDetail, AdminAuditLogPage } from '../entity/admin/AdminAuditLog';
+import { MaintainerAlerts, OnAirBangumi, OnAirType } from '../entity/admin/AdminDashboard';
 
 // This is the same with backend. It should be retrieved from backend, but we hardcode this for convenient.
 const DELETE_DELAY_MINUTES = 10;
@@ -30,6 +31,16 @@ export class AdminService extends BaseService {
     getStatus(): Observable<ScanStatusResponse> {
         return this.http.get<{data: ScanStatusResponse}>(`${baseUrl}/scan/status`)
             .pipe(map(res => res.data), catchError(this.handleError));
+    }
+
+    listOnAirBangumi(type: OnAirType): Observable<OnAirBangumi[]> {
+        return this.http.get<{data: OnAirBangumi[]}>(`${baseUrl}/dashboard/on-air`, {params: {type}})
+            .pipe(map(response => response.data));
+    }
+
+    listOverdueBangumi(): Observable<MaintainerAlerts[]> {
+        return this.http.get<{data: MaintainerAlerts[]}>(`${baseUrl}/dashboard/overdue`)
+            .pipe(map(response => response.data));
     }
 
     searchBangumi(params: {keyword: string, type: number, offset: number, limit: number}): Observable<{data: BangumiSearchResult[], total: number}> {
@@ -89,8 +100,12 @@ export class AdminService extends BaseService {
     }
 
     listBangumiAuditLogs(bangumiId: string, offset: number, limit: number): Observable<AdminAuditLogPage> {
+        return this.listAdminAuditLogs({bangumiId, offset, limit});
+    }
+
+    listAdminAuditLogs(params: {offset: number, limit: number, bangumiId?: string}): Observable<AdminAuditLogPage> {
         return this.http.get<AdminAuditLogPage>(`${baseUrl}/audit`, {
-            params: {bangumiId, offset, limit, sort: 'desc', includeDetails: 'false'},
+            params: {...params, sort: 'desc', includeDetails: 'false'},
         });
     }
 

@@ -12,7 +12,8 @@
   &.show-detail {
     transform: translate3d(0, 0, 0);
   }
-}.action-bar {
+}
+.action-bar {
   position: absolute;
   top: 0;
   left: 0;
@@ -26,26 +27,18 @@
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
+  padding: 0 1rem;
   .back-button {
-    display: inline-block;
+    background: transparent;
+    border: 0;
     padding: 0.6rem;
     color: #333333;
     cursor: pointer;
-    margin-left: 2rem;
-    margin-right: 4rem;
+    margin-right: 1rem;
   }
   .title {
     flex: 1 1 auto;
     font-size: 1.2rem;
-  }
-  .confirm-button {
-    flex: 0 0 auto;
-    display: inline-block;
-    padding: 0.6rem;
-    color: #333333;
-    cursor: pointer;
-    margin-left: 2rem;
-    margin-right: 2rem;
   }
 }
 .detail-container {
@@ -56,6 +49,8 @@
   border-bottom-right-radius: 4px;
   overflow-x: hidden;
   overflow-y: auto;
+
+  .ui.message { margin: 1rem; }
 }
 .bangumi-form {
   display: flex;
@@ -65,14 +60,10 @@
   .bangumi-image {
     width: 30%;
     padding: 1rem;
-    > img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
   }
   .bangumi-basic-info {
-    flex: 1 0 auto;
+    min-width: 0;
+    flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -81,19 +72,27 @@
   }
 }
 
+@media (max-width: 600px) {
+  .bangumi-form {
+    flex-direction: column;
+    .bangumi-image { width: 10rem; margin: auto; }
+    .bangumi-basic-info { width: 100%; padding: 1rem; }
+  }
+}
+
 .result-detail.dark-theme {
   color: @darkForeground;
   .action-bar {
     border-bottom-color: @darkBorderColor;
     background-color: @darkPanelBg;
-    .back-button,
-    .confirm-button {
+    .back-button {
       color: darken(@darkForeground, 15%);
       &:hover,
       &:focus {
         color: @darkLinkHoverColor;
       }
     }
+
   }
   .detail-container {
     background-color: @darkBackground;

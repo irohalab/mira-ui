@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
-import { BangumiSearchResult } from '../../../entity/admin/BangumiSearchResult';
+import { BangumiPreview } from '../../../entity/admin/BangumiSearchResult';
 import { NgClass } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
+import { A11yModule } from '@angular/cdk/a11y';
+import { DARK_THEME, DarkThemeService, UIResponsiveImageWrapper } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -10,16 +10,19 @@ import { Subscription } from 'rxjs';
     templateUrl: './result-detail.html',
     styleUrls: ['./result-detail.less'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, FormsModule]
+    imports: [NgClass, A11yModule, UIResponsiveImageWrapper]
 })
 export class ResultDetail implements OnInit, OnDestroy {
     private _subscription = new Subscription();
 
     @Input()
-    bangumi: BangumiSearchResult;
+    bangumi: BangumiPreview;
 
     @Input()
     showDetail: boolean = false;
+
+    @Input() isSaving = false;
+    @Input() saveError = '';
 
     @Output()
     finish = new EventEmitter<string|null>();

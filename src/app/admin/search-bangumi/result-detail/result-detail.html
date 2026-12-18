@@ -1,34 +1,49 @@
-<div class="result-detail" [ngClass]="{'show-detail': showDetail, 'dark-theme': isDarkTheme}">
+<div class="result-detail" [ngClass]="{'show-detail': showDetail, 'dark-theme': isDarkTheme}"
+    role="dialog" aria-modal="true" aria-label="番组详情" [attr.inert]="showDetail ? null : ''"
+    [cdkTrapFocus]="showDetail" [cdkTrapFocusAutoCapture]="showDetail" (keydown.escape)="back()">
     <div class="action-bar">
-        <a class="back-button" (click)="back()"><i class="chevron left icon"></i></a>
-        <div class="title">番組详情</div>
-        <a class="confirm-button" (click)="done()">
-            <i class="checkmark icon"></i> 确定保存
-        </a>
+        <button type="button" class="back-button" (click)="back()" [disabled]="isSaving" cdkFocusInitial aria-label="关闭预览">
+            <i class="chevron left icon" aria-hidden="true"></i>
+        </button>
+        <div class="title">番组详情</div>
+        <button type="button" class="ui small primary button" (click)="done()" [disabled]="isSaving" [class.loading]="isSaving">
+            <i class="plus icon" aria-hidden="true"></i> 添加番组
+        </button>
     </div>
     <div class="detail-container">
-        <form class="bangumi-form ui form" novalidate>
-            <div class="bangumi-image">
-                <img [src]="$safeNavigationMigration(bangumi?.coverImage?.url)" alt="image">
+        @if (saveError) {
+            <div class="ui negative message" role="alert">{{saveError}}</div>
+        }
+        @if (bangumi) {
+            <div class="bangumi-form ui form">
+                <div class="bangumi-image">
+                    @if (bangumi.coverImage?.url) {
+                        <ui-responsive-image role="img" aria-label="番组封面" [src]="bangumi.coverImage.url"
+                            [size]="{width: '100%', height: 'auto', originalWidth: bangumi.coverImage.width, originalHeight: bangumi.coverImage.height}"
+                            [background]="bangumi.coverImage.dominantColor"></ui-responsive-image>
+                    } @else {
+                        <span>暂无封面</span>
+                    }
+                </div>
+                <div class="bangumi-basic-info">
+                    <div class="field">
+                        <label for="preview-name">番组名</label>
+                        <input id="preview-name" type="text" [value]="bangumi.name || '暂无'" readonly/>
+                    </div>
+                    <div class="field">
+                        <label for="preview-name-cn">中文名</label>
+                        <input id="preview-name-cn" type="text" [value]="bangumi.nameCn || '暂无'" readonly/>
+                    </div>
+                    <div class="field">
+                        <label for="preview-summary">简介</label>
+                        <textarea id="preview-summary" [value]="bangumi.summary || '暂无简介'" readonly cols="20" rows="6"></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="preview-air-date">放送开始</label>
+                        <input id="preview-air-date" type="text" [value]="bangumi.airDate || '未定'" readonly/>
+                    </div>
+                </div>
             </div>
-            <div class="bangumi-basic-info">
-                <div class="field">
-                    <label>番组名</label>
-                    <input type="text" [value]="$safeNavigationMigration(bangumi?.name)" readonly/>
-                </div>
-                <div class="field">
-                    <label>中文名</label>
-                    <input type="text" [value]="$safeNavigationMigration(bangumi?.nameCn)" readonly />
-                </div>
-                <div class="field">
-                    <label>简介</label>
-                    <textarea type="text" [value]="$safeNavigationMigration(bangumi?.summary)" readonly cols="20" rows="6"></textarea>
-                </div>
-                <div class="field">
-                    <label>放送开始</label>
-                    <input type="text" [value]="$safeNavigationMigration(bangumi?.airDate)" readonly/>
-                </div>
-            </div>
-        </form>
+        }
     </div>
 </div>

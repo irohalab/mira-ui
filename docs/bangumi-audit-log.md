@@ -1,4 +1,36 @@
-# Bangumi audit history
+# Admin audit history
+
+## Dashboard
+
+`/admin` opens **管理概览**. Its **最近操作日志** panel shows the ten newest
+operations across all administrators, including operations unrelated to a
+bangumi. Refresh fetches the latest ten summaries; **查看详情** uses the same
+read-only dialog as the bangumi history.
+
+The dashboard loads three panels independently through the same-origin proxy:
+
+- `GET /api/v2/admin/audit?offset=0&limit=10&sort=desc&includeDetails=false`
+- `GET /api/v2/admin/dashboard/on-air?type=anime` (or `real`) compares the
+  provider's airing titles with the local library. Each row shows the cover,
+  original and Chinese titles, and start date from the provider's `publicTime`
+  when available. Rows are newest first by `publicTime`, with undated titles
+  last. Filter by **已添加** or **未添加**; added titles link to the local editor.
+- `GET /api/v2/admin/dashboard/overdue` lists titles with missing downloads
+  past a resource group's threshold across the non-deleted library.
+  **有维护者** groups titles by maintainer, showing the stored ID when a name
+  is unavailable. **无维护者** shows only unassigned (**System**) titles.
+  Each tab counts titles, not resource groups.
+
+For a missing title, **预览** opens the same detail view used by the add dialog,
+including the synopsis. Closing it does not add anything. **添加番组** submits
+`POST /api/v2/admin/bangumi?itemId=...` with the provider ID and opens the
+editor using the returned local ID. On failure the preview stays open and
+shows the error.
+
+The two dashboard endpoints require the matching `mira-streaming-platform`
+deployment. **新番管理** remains at `/admin/bangumi`.
+
+## Bangumi history
 
 The administration bangumi-detail page has an **操作日志** tab. Opening a
 bangumi initially shows its existing overview; no audit request is made until
