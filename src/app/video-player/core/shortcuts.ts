@@ -8,6 +8,7 @@ import { VideoCapture } from './video-capture.service';
 export type KeyMapDict = {[key: string]: number};
 export const KEY_MAP = {
     ENTER: 13,
+    ESC: 27,
     SPACE: 32,
     LEFT_ARROW: 37,
     RIGHT_ARROW: 39,
@@ -46,11 +47,14 @@ export class VideoPlayerShortcuts {
         );
         this._subscription.add(
             observableFromEvent<KeyboardEvent>(_hostElement, 'keydown').pipe(
-                filter(() => this.focus),
                 filter((event: KeyboardEvent) => {
-                    return Object.keys(KEY_MAP)
+                    if (event.which === KEY_MAP.ESC) {
+                        return videoPlayer.isWebFullscreen
+                            && !(event.target instanceof Element && event.target.closest('video-player-help-dialog'));
+                    }
+                    return this.focus && Object.keys(KEY_MAP)
                         .map(name => (KEY_MAP as KeyMapDict)[name])
-                        .some(code => event.which === code)
+                        .some(code => event.which === code);
                 }),)
                 .subscribe((event: KeyboardEvent) => {
                     event.preventDefault();
@@ -59,11 +63,14 @@ export class VideoPlayerShortcuts {
         );
         this._subscription.add(
             observableFromEvent<KeyboardEvent>(_hostElement, 'keyup').pipe(
-                filter(() => this.focus),
                 filter((event: KeyboardEvent) => {
-                    return Object.keys(KEY_MAP)
+                    if (event.which === KEY_MAP.ESC) {
+                        return videoPlayer.isWebFullscreen
+                            && !(event.target instanceof Element && event.target.closest('video-player-help-dialog'));
+                    }
+                    return this.focus && Object.keys(KEY_MAP)
                         .map(name => (KEY_MAP as KeyMapDict)[name])
-                        .some(code => event.which === code)
+                        .some(code => event.which === code);
                 }),
                 tap((event: KeyboardEvent) => {
                     event.preventDefault();
@@ -74,6 +81,9 @@ export class VideoPlayerShortcuts {
                 }),)
                 .subscribe((code: number) => {
                     switch (code) {
+                        case KEY_MAP.ESC:
+                            videoPlayer.exitWebFullscreen();
+                            break;
                         case KEY_MAP.ENTER:
                             if (!videoPlayer.isFloatPlay) {
                                 videoPlayer.toggleFullscreen();
