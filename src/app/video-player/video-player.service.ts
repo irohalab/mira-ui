@@ -185,6 +185,9 @@ export class VideoPlayerService {
         if (videoPlayer.isFloatPlay) {
             return;
         }
+        if (this._currentViewContainer && (videoPlayer.isFullscreen || videoPlayer.isWebFullscreen)) {
+            return;
+        }
         if (this._currentViewContainer && !this._autoFloatPlayWhenScroll) {
             return;
         }

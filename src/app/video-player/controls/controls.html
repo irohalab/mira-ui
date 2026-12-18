@@ -19,7 +19,8 @@
         <video-player-help-button></video-player-help-button>
         <video-player-config-button></video-player-config-button>
         <video-capture-button></video-capture-button>
-        <video-theater-button [controlVisibleState]="showControls" [isTheaterMode]="isTheaterMode" [isHidden]="isFullscreen" (focusChange)="onControlFocusChange($event)" (toggleTheater)="onToggleTheater()"></video-theater-button>
+        <video-theater-button [controlVisibleState]="showControls" [isTheaterMode]="isTheaterMode" [isHidden]="isFullscreen || isWebFullscreen" (focusChange)="onControlFocusChange($event)" (toggleTheater)="onToggleTheater()"></video-theater-button>
+        <video-web-fullscreen-button [controlVisibleState]="showControls" [isWebFullscreen]="isWebFullscreen" (focusChange)="onControlFocusChange($event)" (toggleWebFullscreen)="onToggleWebFullscreen()"></video-web-fullscreen-button>
         <video-fullscreen-button [controlVisibleState]="showControls"></video-fullscreen-button>
       </div>
     </div>

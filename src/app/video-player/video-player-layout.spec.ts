@@ -1,3 +1,4 @@
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { UIDialog, UIPopover } from '@irohalab/deneb-ui';
@@ -6,6 +7,7 @@ import { Bangumi, Episode } from '../entity';
 import { VideoFile } from '../entity/video-file';
 import { PersistStorage } from '../user-service';
 import { VideoTheaterButton } from './controls/theater-button/theater-button.component';
+import { VideoWebFullscreenButton } from './controls/web-fullscreen-button/web-fullscreen-button.component';
 import { CONTROL_FADE_OUT_TIME } from './core/helpers';
 import { CorePlayer } from './core/settings';
 import { VideoCapture } from './core/video-capture.service';
@@ -42,6 +44,7 @@ describe('VideoPlayer cinema layout and theater mode', () => {
         await TestBed.configureTestingModule({
             imports: [VideoPlayer, NoopAnimationsModule],
             providers: [
+                provideZoneChangeDetection(),
                 {
                     provide: VideoCapture,
                     useValue: {
@@ -224,4 +227,170 @@ describe('VideoPlayer cinema layout and theater mode', () => {
 
         document.body.removeChild(hostEl);
     }));
+
+    it('toggles web-fullscreen mode, manages inline dimensions, scroll lock, theater button visibility, and Escape exit', () => {
+        const backdrop = document.createElement('div');
+        backdrop.className = 'theater-backdrop';
+        Object.defineProperty(backdrop, 'clientWidth', { get: () => 1360 });
+
+        const hostEl = fixture.nativeElement as HTMLElement;
+        backdrop.appendChild(hostEl);
+        document.body.appendChild(backdrop);
+
+        spyOnProperty(document.documentElement, 'clientWidth', 'get').and.returnValue(1920);
+        spyOnProperty(document.documentElement, 'clientHeight', 'get').and.returnValue(1080);
+
+        const episode = Object.assign(new Episode(), { id: 'ep-1', episodeNo: 1 });
+        const bangumi = Object.assign(new Bangumi(), { id: 'bgm-1', name: 'Test', nameCn: '测试' });
+        const nextEpisode = Object.assign(new Episode(), { id: 'ep-2', episodeNo: 2 });
+        const videoFile = Object.assign(new VideoFile(), {
+            id: 'vf-1',
+            episode: episode,
+            url: 'https://example.com/ep1.mp4',
+            resolutionW: 1920,
+            resolutionH: 1080,
+            duration: 1440
+        });
+        player.setData(episode, bangumi, nextEpisode, videoFile, 0);
+        fixture.detectChanges();
+
+        const webFullscreenBtn = hostEl.querySelector('button.web-fullscreen-button') as HTMLButtonElement;
+        const theaterHostEl = hostEl.querySelector('video-theater-button') as HTMLElement;
+        expect(webFullscreenBtn).toBeTruthy();
+        expect(webFullscreenBtn.getAttribute('aria-pressed')).toBe('false');
+        expect(webFullscreenBtn.getAttribute('title')).toBe('网页全屏');
+        expect(hostEl.style.width).toBe('1360px');
+
+        // Enter web-fullscreen via button click
+        webFullscreenBtn.click();
+        fixture.detectChanges();
+
+        expect(player.isWebFullscreen).toBeTrue();
+        expect(hostEl.classList.contains('web-fullscreen')).toBeTrue();
+        expect(hostEl.style.width).toBe('');
+        expect(hostEl.style.height).toBe('');
+        expect(document.documentElement.style.overflow).toBe('hidden');
+        expect(theaterHostEl.classList.contains('hidden')).toBeTrue();
+        expect(webFullscreenBtn.getAttribute('aria-pressed')).toBe('true');
+        expect(webFullscreenBtn.getAttribute('title')).toBe('退出网页全屏');
+
+        // Pressing Escape on the player exits web-fullscreen
+        hostEl.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape', which: 27, keyCode: 27, bubbles: true }));
+        fixture.detectChanges();
+
+        expect(player.isWebFullscreen).toBeFalse();
+        expect(hostEl.classList.contains('web-fullscreen')).toBeFalse();
+        expect(hostEl.style.width).toBe('1360px');
+        expect(hostEl.style.height).toBe('765px');
+        expect(document.documentElement.style.overflow).toBe('');
+        expect(theaterHostEl.classList.contains('hidden')).toBeFalse();
+
+        // Unfocused click while controls are hidden is ignored
+        const webBtnInstance = new VideoWebFullscreenButton();
+        let emitted = 0;
+        webBtnInstance.toggleWebFullscreen.subscribe(() => emitted++);
+        webBtnInstance.controlVisibleState = false;
+        webBtnInstance.onClick(new MouseEvent('click'));
+        expect(emitted).toBe(0);
+
+        document.body.removeChild(backdrop);
+    });
+
+    it('keeps web-fullscreen mutually exclusive with fullscreen and float play, mounts help dialog inside player, and restores overflow on destroy', () => {
+        const hostEl = fixture.nativeElement as HTMLElement;
+        document.body.appendChild(hostEl);
+
+        const dialogSpy = TestBed.inject(UIDialog).open as jasmine.Spy;
+        dialogSpy.and.returnValue({ afterClosed: () => new Subject().asObservable() });
+
+        const episode = Object.assign(new Episode(), { id: 'ep-1', episodeNo: 1 });
+        const bangumi = Object.assign(new Bangumi(), { id: 'bgm-1', name: 'Test', nameCn: '测试' });
+        const nextEpisode = Object.assign(new Episode(), { id: 'ep-2', episodeNo: 2 });
+        const videoFile = Object.assign(new VideoFile(), {
+            id: 'vf-1',
+            episode: episode,
+            url: 'https://example.com/ep1.mp4',
+            resolutionW: 1920,
+            resolutionH: 1080,
+            duration: 1440
+        });
+        player.setData(episode, bangumi, nextEpisode, videoFile, 0);
+        fixture.detectChanges();
+
+        // Avoid triggering real browser fullscreen API in headless Chrome
+        player.fullscreenAPI.nativeFullscreen = false;
+
+        // Enter web-fullscreen -> help dialog opens inside controlContainer
+        player.toggleWebFullscreen();
+        fixture.detectChanges();
+        expect(player.isWebFullscreen).toBeTrue();
+
+        player.openHelpDialog();
+        expect(dialogSpy).toHaveBeenCalledWith(
+            jasmine.any(Function),
+            { stickyDialog: false, backdrop: true },
+            player.controlContainer
+        );
+
+        // Entering OS fullscreen exits web-fullscreen
+        player.toggleFullscreen();
+        fixture.detectChanges();
+        expect(player.isFullscreen).toBeTrue();
+        expect(player.isWebFullscreen).toBeFalse();
+        expect(document.documentElement.style.overflow).toBe('');
+
+        // Entering web-fullscreen from OS fullscreen exits OS fullscreen
+        player.toggleWebFullscreen();
+        fixture.detectChanges();
+        expect(player.isFullscreen).toBeFalse();
+        expect(player.isWebFullscreen).toBeTrue();
+        expect(document.documentElement.style.overflow).toBe('hidden');
+
+        // Entering float play exits web-fullscreen
+        player.toggleFloatPlay();
+        fixture.detectChanges();
+        expect(player.isFloatPlay).toBeTrue();
+        expect(player.isWebFullscreen).toBeFalse();
+        expect(document.documentElement.style.overflow).toBe('');
+
+        // Leaving float play and re-entering web-fullscreen, then destroying restores document overflow
+        player.toggleFloatPlay();
+        player.toggleWebFullscreen();
+        fixture.detectChanges();
+        expect(document.documentElement.style.overflow).toBe('hidden');
+
+        fixture.destroy();
+        expect(document.documentElement.style.overflow).toBe('');
+
+        document.body.removeChild(hostEl);
+    });
+
+    it('renders tooltips on player control buttons', () => {
+        const hostEl = fixture.nativeElement as HTMLElement;
+        document.body.appendChild(hostEl);
+
+        const episode = Object.assign(new Episode(), { id: 'ep-1', episodeNo: 1 });
+        const bangumi = Object.assign(new Bangumi(), { id: 'bgm-1', name: 'Test', nameCn: '测试' });
+        const nextEpisode = Object.assign(new Episode(), { id: 'ep-2', episodeNo: 2 });
+        const videoFile = Object.assign(new VideoFile(), {
+            id: 'vf-1',
+            episode: episode,
+            url: 'https://example.com/ep1.mp4',
+            resolutionW: 1920,
+            resolutionH: 1080,
+            duration: 1440
+        });
+        player.setData(episode, bangumi, nextEpisode, videoFile, 0);
+        fixture.detectChanges();
+
+        expect(hostEl.querySelector('video-play-button i')?.getAttribute('title')).toBe('播放');
+        expect(hostEl.querySelector('video-volume-control .mute-button')?.getAttribute('title')).toBe('静音');
+        expect(hostEl.querySelector('video-player-help-button i')?.getAttribute('title')).toBe('帮助');
+        expect(hostEl.querySelector('video-player-config-button i')?.getAttribute('title')).toBe('设置');
+        expect(hostEl.querySelector('video-capture-button i')?.getAttribute('title')).toBe('截图');
+        expect(hostEl.querySelector('video-web-fullscreen-button button')?.getAttribute('title')).toBe('网页全屏');
+        expect(hostEl.querySelector('video-fullscreen-button i')?.getAttribute('title')).toBe('全屏');
+
+        document.body.removeChild(hostEl);
+    });
 });

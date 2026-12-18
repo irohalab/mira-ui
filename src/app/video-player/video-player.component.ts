@@ -149,9 +149,13 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     @HostBinding('class.float-play')
     isFloatPlay: boolean;
 
+    @HostBinding('class.web-fullscreen')
+    isWebFullscreen = false;
+
     isTheaterMode = false;
     private _containerResizeObserver: ResizeObserver | null = null;
     private _lastObservedContainerWidth = 0;
+    private _previousDocumentOverflow: string | null = null;
 
     mediaUrl: string;
     mediaType: string;
@@ -392,7 +396,35 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     }
 
     toggleFullscreen(): void {
+        if (!this.isFullscreen && this.isWebFullscreen) {
+            this._setWebFullscreen(false);
+        }
         this.fullscreenAPI.toggleFullscreen();
+    }
+
+    toggleWebFullscreen(): void {
+        const nextState = !this.isWebFullscreen;
+        this._setWebFullscreen(nextState);
+        if (nextState && this.isFullscreen) {
+            this.toggleFullscreen();
+        }
+        const hostElement = this.videoPlayerRef.nativeElement as HTMLElement;
+        if (nextState && typeof document !== 'undefined' && !hostElement.contains(document.activeElement)) {
+            this.requestFocus();
+        }
+        if (this.videoFile && this.videoFile.resolutionW && this.videoFile.resolutionH) {
+            this.togglePlayerDimension(hostElement);
+        } else if (this.isWebFullscreen) {
+            hostElement.style.removeProperty('width');
+            hostElement.style.removeProperty('height');
+        }
+    }
+
+    exitWebFullscreen(): void {
+        if (!this.isWebFullscreen) {
+            return;
+        }
+        this.toggleWebFullscreen();
     }
 
     toggleTheaterMode(): void {
@@ -429,6 +461,9 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
 
     toggleFloatPlay(): void {
         this.isFloatPlay = !this.isFloatPlay;
+        if (this.isFloatPlay && this.isWebFullscreen) {
+            this._setWebFullscreen(false);
+        }
         const hostElement = this.videoPlayerRef.nativeElement as HTMLElement;
         this.togglePlayerDimension(hostElement);
         // remove current controls
@@ -458,7 +493,7 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     openHelpDialog(): void {
         let dialogRef;
 
-        if (this.fullscreenAPI.isFullscreen) {
+        if (this.fullscreenAPI.isFullscreen || this.isWebFullscreen) {
             dialogRef = this._dialogService.open(VideoPlayerHelpDialog, {
                 stickyDialog: false,
                 backdrop: true
@@ -563,6 +598,9 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
         this.fullscreenAPI = new FullScreenAPI(mediaElement, hostElement);
         this.fullscreenAPI.onChangeFullscreen.subscribe(isFullscreen => {
             this.isFullscreen = isFullscreen;
+            if (isFullscreen && this.isWebFullscreen) {
+                this._setWebFullscreen(false);
+            }
             if (this.videoFile && this.videoFile.resolutionW && this.videoFile.resolutionH) {
                 this.togglePlayerDimension(hostElement);
             }
@@ -698,6 +736,7 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     }
 
     ngOnDestroy(): void {
+        this._setWebFullscreen(false);
         this.observeContainer(null);
         this._subscription.unsubscribe();
         this._videoCapture.unregisterVideoElement();
@@ -790,12 +829,34 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
             this.playerMeasuredHeight = height;
         }
         this.onPlayerDimensionChanged.emit([this.playerMeasuredWidth, this.playerMeasuredHeight]);
-        if (!this.isFullscreen && !!this.playerMeasuredWidth && !!this.playerMeasuredHeight) {
+        if (!this.isFullscreen && !this.isWebFullscreen && !!this.playerMeasuredWidth && !!this.playerMeasuredHeight) {
             hostElement.style.width = `${this.playerMeasuredWidth}px`;
             hostElement.style.height = `${this.playerMeasuredHeight}px`;
         } else {
             hostElement.style.removeProperty('width');
             hostElement.style.removeProperty('height');
+        }
+    }
+
+    private _setWebFullscreen(enabled: boolean): void {
+        if (this.isWebFullscreen === enabled) {
+            return;
+        }
+        this.isWebFullscreen = enabled;
+        this._changeDetector.markForCheck();
+        if (typeof document === 'undefined' || !document.documentElement) {
+            return;
+        }
+        if (enabled) {
+            this._previousDocumentOverflow = document.documentElement.style.overflow;
+            document.documentElement.style.overflow = 'hidden';
+        } else {
+            if (this._previousDocumentOverflow) {
+                document.documentElement.style.overflow = this._previousDocumentOverflow;
+            } else {
+                document.documentElement.style.removeProperty('overflow');
+            }
+            this._previousDocumentOverflow = null;
         }
     }
 }

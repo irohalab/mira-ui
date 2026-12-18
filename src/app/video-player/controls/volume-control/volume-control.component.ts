@@ -42,6 +42,10 @@ export class VideoVolumeControl implements AfterViewInit, OnInit, OnDestroy {
         return 'up';
     }
 
+    get muteButtonTooltip(): string {
+        return this.muted ? '取消静音' : '静音';
+    }
+
     @Output()
     motion = new EventEmitter<any>();
 

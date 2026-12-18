@@ -18,7 +18,7 @@
     height: 720px;
   }
 
-  &.is-portrait:not(.fullscreen):not(.float-play) {
+  &.is-portrait:not(.fullscreen):not(.float-play):not(.web-fullscreen) {
     position: fixed;
     top: 50px; // navbar height
     left: 0;
@@ -44,6 +44,17 @@
     //  bottom: inherit;
     //  top: 3.5rem;
     //}
+  }
+
+  &.web-fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 204;
   }
 }
 

@@ -7,7 +7,7 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from '../control-host';
 
 @Component({
     selector: 'video-player-config-button',
-    template: '<i class="setting icon"></i>',
+    template: '<i class="setting icon" title="设置"></i>',
     changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         :host {

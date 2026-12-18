@@ -33,6 +33,7 @@ import { VideoPlayerHelpButton } from './help-button/help-button.component';
 import { VideoPlayerConfigButton } from './config-button/config-button.component';
 import { VideoCaptureButton } from './capture-button/capture-button.component';
 import { VideoTheaterButton } from './theater-button/theater-button.component';
+import { VideoWebFullscreenButton } from './web-fullscreen-button/web-fullscreen-button.component';
 import { VideoFullscreenButton } from './fullscreen-button/fullscreen-button.component';
 import { VIDEO_CONTROL_HOST, VideoControlHost } from './control-host';
 
@@ -75,7 +76,7 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from './control-host';
     },
     providers: [{provide: VIDEO_CONTROL_HOST, useExisting: forwardRef(() => VideoControls)}],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoTheaterButton, VideoFullscreenButton]
+    imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoTheaterButton, VideoWebFullscreenButton, VideoFullscreenButton]
 })
 export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoControlHost {
     private _subscription = new Subscription();
@@ -127,9 +128,19 @@ export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoCon
         return this._videoPlayer ? !!this._videoPlayer.isFullscreen : false;
     }
 
+    get isWebFullscreen(): boolean {
+        return this._videoPlayer ? !!this._videoPlayer.isWebFullscreen : false;
+    }
+
     onToggleTheater(): void {
         if (this._videoPlayer) {
             this._videoPlayer.toggleTheaterMode();
+        }
+    }
+
+    onToggleWebFullscreen(): void {
+        if (this._videoPlayer) {
+            this._videoPlayer.toggleWebFullscreen();
         }
     }
 
