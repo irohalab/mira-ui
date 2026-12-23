@@ -97,8 +97,8 @@
                     <div class="content unfinished">
                       <div class="content-heading">
                         <span class="eps-no">第{{episode.episodeNo}}话</span>
-                        @if (episode.nameCn || episode.name) {
-                          <span>{{episode.nameCn || episode.name}}</span>
+                        @if (episode.nameCn || episode.name; as episodeTitle) {
+                          <span class="episode-title" [title]="episodeTitle"><span>{{episodeTitle}}</span></span>
                         }
                       </div>
                       <div class="extra-info">
@@ -125,8 +125,8 @@
                     <a class="content" [routerLink]="['/play', episode.id]">
                       <div class="content-heading">
                         <span class="eps-no">第{{episode.episodeNo}}话</span>
-                        @if (episode.nameCn || episode.name) {
-                          <span>{{episode.nameCn || episode.name}}</span>
+                        @if (episode.nameCn || episode.name; as episodeTitle) {
+                          <span class="episode-title" [title]="episodeTitle"><span>{{episodeTitle}}</span></span>
                         }
                       </div>
                       <div class="extra-info">
@@ -179,8 +179,8 @@
                 }
                 @if (episode.status!==2) {
                   <div class="content unfinished">
-                    @if (episode.nameCn || episode.name) {
-                      <span class="episode-title">{{episode.nameCn || episode.name}}</span>
+                    @if (episode.nameCn || episode.name; as episodeTitle) {
+                      <span class="episode-title" [title]="episodeTitle"><span>{{episodeTitle}}</span></span>
                     }
                   </div>
                 }
@@ -198,8 +198,8 @@
                 <span class="episode-number">{{episode.episodeNo}}</span>
                 @if (episode.status===2) {
                   <a class="content" [routerLink]="['/play', episode.id]">
-                    @if (episode.nameCn || episode.name) {
-                      <span class="episode-title">{{episode.nameCn || episode.name}}</span>
+                    @if (episode.nameCn || episode.name; as episodeTitle) {
+                      <span class="episode-title" [title]="episodeTitle"><span>{{episodeTitle}}</span></span>
                     }
                   </a>
                 }
