@@ -45,7 +45,7 @@
           </h3>
         }
         @if (user && user.id !== User.ID_INITIAL_USER && user.role !== User.GUEST_ROLE) {
-          <favorite-chooser [bangumi]="bangumi" [loadBgmInfo]="true" (reloadEpisodes)="reloadEpisodes()"></favorite-chooser>
+          <favorite-chooser [bangumi]="bangumi" (reloadEpisodes)="reloadEpisodes()"></favorite-chooser>
         }
         @if (isExtraInfoEnabled && !!extraInfo && !!extraInfo.rating) {
           <div class="rating facade-item">

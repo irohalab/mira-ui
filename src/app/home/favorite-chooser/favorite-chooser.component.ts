@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { DARK_THEME, DarkThemeService, UIDialog, UIToast, UIToastComponent, UIToastRef } from '@irohalab/deneb-ui';
+import { DefaultMira } from '@irohalab/mira-sdk-angular';
 import { Subscription } from 'rxjs';
 import { Bangumi } from '../../entity';
 import { BANGUMI_TYPE, FAVORITE_LABEL } from '../../entity/constants';
@@ -7,7 +8,7 @@ import { EditReviewDialogComponent } from '../rating/edit-review-dialog/edit-rev
 import { FavoriteStatus } from '../../entity/FavoriteStatus';
 import { FavoriteService } from '../favorite.service';
 import { Favorite } from '../../entity/Favorite';
-import { filter, switchMap, tap } from 'rxjs/operators';
+import { filter, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { HttpErrorResponse } from '@angular/common/http';
 import { extractErrorMessage } from '../../../helpers/http-error-helper';
 import { NgClass } from '@angular/common';
@@ -22,8 +23,9 @@ import { MyReviewComponent } from '../rating/my-review/my-review.component';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, ConfirmDialogDirective, MyReviewComponent]
 })
-export class FavoriteChooser implements OnInit, OnDestroy {
+export class FavoriteChooser implements OnChanges, OnInit, OnDestroy {
     private subscription = new Subscription();
+    private reviewRequest?: Subscription;
     private _toastRef: UIToastRef<UIToastComponent>;
     FAVORITE_LABEL = FAVORITE_LABEL;
     BANGUMI_TYPE = BANGUMI_TYPE;
@@ -32,13 +34,12 @@ export class FavoriteChooser implements OnInit, OnDestroy {
     @Input()
     bangumi: Bangumi;
 
-    @Input()
-    loadBgmInfo: boolean;
-
     @Output()
     reloadEpisodes = new EventEmitter<any>();
 
     isOnSynchronizing: boolean;
+    isLoadingReview = false;
+    reviewError = '';
     isDarkTheme: boolean;
 
     lastEventId!: number;
@@ -46,8 +47,51 @@ export class FavoriteChooser implements OnInit, OnDestroy {
     constructor(private dialog: UIDialog,
                 private darkThemeService: DarkThemeService,
                 private favoriteService: FavoriteService,
+                private catalog: DefaultMira,
                 toast: UIToast) {
         this._toastRef = toast.makeText();
+    }
+
+    ngOnChanges(): void {
+        this.loadReview();
+    }
+
+    loadReview(): void {
+        this.reviewRequest?.unsubscribe();
+        this.reviewError = '';
+        const favorite = this.bangumi.favorite;
+        if (!favorite || favorite.rating != null || favorite.reviewComment != null) {
+            return;
+        }
+
+        const itemId = favorite.itemId || this.bangumi.itemId;
+        if (!favorite.externalFavoriteId && !itemId) {
+            return;
+        }
+
+        // Streaming details contain only a favorite summary. Keep its local ID and status for edits.
+        const request = favorite.externalFavoriteId
+            ? this.catalog.getFavoriteById(favorite.externalFavoriteId).pipe(map(response => response.data))
+            : this.catalog.getFavoriteByMainItemId(itemId);
+        this.isLoadingReview = true;
+        this.reviewRequest = request.pipe(finalize(() => { this.isLoadingReview = false; }))
+            .subscribe({
+                next: review => {
+                    if (review) {
+                        this.bangumi.favorite = {...favorite, rating: review.rating, reviewComment: review.reviewComment};
+                    }
+                },
+                error: (err: HttpErrorResponse) => {
+                    if (err.status !== 404) {
+                        this.reviewError = extractErrorMessage(err) || '加载评价失败。';
+                    }
+                }
+            });
+    }
+
+    private setFavorite(favorite: Favorite | null): void {
+        this.bangumi.favorite = favorite;
+        this.loadReview();
     }
 
     onEditReview() {
@@ -68,9 +112,8 @@ export class FavoriteChooser implements OnInit, OnDestroy {
             }),)
             .subscribe({
                 next: (fav: Favorite) => {
-                    console.log(fav);
                     this.isOnSynchronizing = false;
-                    this.bangumi.favorite = fav;
+                    this.setFavorite(fav);
                 },
                 error: (err: HttpErrorResponse) => {
                     this._toastRef.show(extractErrorMessage(err));
@@ -87,7 +130,8 @@ export class FavoriteChooser implements OnInit, OnDestroy {
                 .subscribe({
                     next: () => {
                         this._toastRef.show('已删除收藏');
-                        this.bangumi.favorite = null;
+                        this.isOnSynchronizing = false;
+                        this.setFavorite(null);
                     },
                     error: (err: HttpErrorResponse) => {
                         this._toastRef.show(extractErrorMessage(err));
@@ -112,19 +156,17 @@ export class FavoriteChooser implements OnInit, OnDestroy {
                         this.lastEventId = undefined;
                     }))
                 .subscribe(event => {
-                    if (event.op === 'remove' && this.bangumi.favorite.id === event.favorite.id) {
-                        this.bangumi.favorite = null;
-                    }
-                    if (event.op === 'change') {
-                        if (this.bangumi.id === event.favorite.bangumi.id) {
-                            this.bangumi.favorite = event.favorite as Favorite;
-                        }
+                    if (event.op === 'remove' && this.bangumi.favorite?.id === event.favorite.id) {
+                        this.setFavorite(null);
+                    } else if (event.op === 'change' && this.bangumi.id === event.favorite.bangumi?.id) {
+                        this.setFavorite(event.favorite as Favorite);
                     }
                 })
         );
     }
 
     ngOnDestroy(): void {
+        this.reviewRequest?.unsubscribe();
         this.subscription.unsubscribe();
     }
 }

@@ -17,7 +17,7 @@
                grey: bangumi.favorite.status === eFavoriteStatus.ABANDONED,
                inverted: isDarkTheme
                }"
-      [disabled]="isOnSynchronizing"
+      [disabled]="isOnSynchronizing || isLoadingReview || !!reviewError"
       (click)="onEditReview()">
       <i class="bookmark icon"></i>我{{FAVORITE_LABEL[bangumi.favorite.status]}}这部{{BANGUMI_TYPE[bangumi.type]}}</button>
     }
@@ -40,9 +40,16 @@
         <i class="icon checkmark"></i> 已与box.moe同步
       </span>
     }
+</div>
+@if (bangumi.favorite; as favorite) {
+  <div class="my-review facade-item">
+    @if (isLoadingReview) {
+      <span class="ui active inline tiny loader"></span> 正在加载评价
+    } @else if (reviewError) {
+      <span role="alert">{{reviewError}}</span>
+      <button type="button" class="ui basic tiny button" [ngClass]="{inverted: isDarkTheme}" (click)="loadReview()">重试</button>
+    } @else {
+      <my-review [favorite]="favorite" (editReview)="onEditReview()"></my-review>
+    }
   </div>
-  @if (loadBgmInfo && bangumi.favorite) {
-    <div class="my-review facade-item">
-      <my-review [favorite]="bangumi.favorite" (editReview)="onEditReview()"></my-review>
-    </div>
-  }
+}
