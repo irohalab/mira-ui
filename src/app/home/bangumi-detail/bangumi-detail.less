@@ -250,6 +250,15 @@
     color: #a9a9a9;
   }
 
+  .episode-title {
+    display: block;
+    flex: 1;
+    container-type: inline-size;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .ui.bottom.attached.progress {
     .bar {
       min-width: 1rem;
@@ -263,6 +272,28 @@
     background-color: rgba(0, 0, 0, 0.5);
     padding: 0.1em 0.4em;
     border-radius: 0 0 0.28571429rem 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .episode-card, .episode-list-view-item {
+    &:hover, &:focus-within {
+      .episode-title > span {
+        display: block;
+        width: max-content;
+        min-width: 100%;
+        animation: episode-title-scroll 6s linear infinite alternate;
+      }
+    }
+  }
+}
+
+@keyframes episode-title-scroll {
+  0%, 10% {
+    transform: translateX(0);
+  }
+  90%, 100% {
+    transform: translateX(calc(100cqi - 100%));
   }
 }
 
@@ -283,8 +314,16 @@
       flex: 0 0 8rem;
     }
     > .content {
-      flex: 1 0 auto;
+      flex: 1 1 auto;
+      min-width: 0;
       padding: 0.7em 1em;
+      .content-heading {
+        display: flex;
+        gap: 1.5em;
+        .eps-no {
+          flex: none;
+        }
+      }
       .extra-info {
         margin-top: 0.2em;
         font-size: 0.8rem;
@@ -296,14 +335,6 @@
           margin-right: 1.5em;
         }
       }
-    }
-    > .content {
-      > span {
-        display: inline-block;
-      }
-      .eps-no {
-        margin-right: 1.5em;
-      }
       &.unfinished {
         .content-heading {
           color: #6f6f6f;
@@ -311,6 +342,7 @@
       }
     }
     .extend-menu-button {
+      flex: none;
       align-self: center;
       display: inline-block;
       padding: 0.7em 0.2em 0.7em 0.5em;

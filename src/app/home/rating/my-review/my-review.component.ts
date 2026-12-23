@@ -1,11 +1,9 @@
 import {
-  AfterViewInit,
   Component,
   ElementRef,
   EventEmitter, HostBinding,
   Input,
   OnChanges, OnDestroy, OnInit, Output,
-  SimpleChanges,
   ViewChild,
   ChangeDetectionStrategy
 } from '@angular/core';
@@ -23,11 +21,10 @@ import { Home } from '../../home.component';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass]
 })
-export class MyReviewComponent implements AfterViewInit, OnChanges, OnInit, OnDestroy {
+export class MyReviewComponent implements OnChanges, OnInit, OnDestroy {
     private _subscription = new Subscription();
     private _toastRef: UIToastRef<UIToastComponent>;
-    // exclude the first time OnChanges called.
-    private _measured = false;
+    private measureTimer?: number;
 
     @Input()
     favorite: Favorite;
@@ -41,7 +38,7 @@ export class MyReviewComponent implements AfterViewInit, OnChanges, OnInit, OnDe
     @Output()
     editReview = new EventEmitter<any>();
 
-    @ViewChild('reviewText', {static: false}) reviewTextRef: ElementRef;
+    @ViewChild('reviewText') reviewTextRef?: ElementRef<HTMLElement>;
 
     get ratingScore(): string {
         if (!this.favorite.rating) {
@@ -72,6 +69,7 @@ export class MyReviewComponent implements AfterViewInit, OnChanges, OnInit, OnDe
     }
 
     ngOnDestroy(): void {
+        window.clearTimeout(this.measureTimer);
         this._subscription.unsubscribe();
     }
 
@@ -90,28 +88,15 @@ export class MyReviewComponent implements AfterViewInit, OnChanges, OnInit, OnDe
         this.expanded = isExpanded;
     }
 
-    ngAfterViewInit(): void {
+    ngOnChanges(): void {
+        window.clearTimeout(this.measureTimer);
+        this.expanded = false;
+        this.needTrimText = false;
         if (this.favorite.reviewComment) {
-            this.measureCommentHeight();
+            this.measureTimer = window.setTimeout(() => {
+                const text = this.reviewTextRef?.nativeElement;
+                this.needTrimText = !!text && text.scrollHeight > text.clientHeight;
+            }, 100);
         }
-    }
-
-    ngOnChanges(changes: SimpleChanges): void {
-        if ('favorite' in changes && this._measured) {
-            this.measureCommentHeight();
-        }
-    }
-
-    private measureCommentHeight() {
-        window.setTimeout(() => {
-            const reviewTextEl = this.reviewTextRef.nativeElement as HTMLElement;
-            const boundingHeight = reviewTextEl.getBoundingClientRect().height;
-            if (boundingHeight < reviewTextEl.scrollHeight) {
-                this.needTrimText = true;
-            }
-            if (!this._measured) {
-                this._measured = true;
-            }
-        }, 100);
     }
 }
