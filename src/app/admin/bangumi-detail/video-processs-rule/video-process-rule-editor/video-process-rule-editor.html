@@ -56,10 +56,29 @@
         </div>
         <div class="field">
           <ui-toggle
-            text="Require Subtitle Stream/File (even for 0-subtitle MP4s)"
+            text="Require subtitles (does not enable translation)"
             formControlName="subtitleRequired">
           </ui-toggle>
         </div>
+        <div class="field">
+          <ui-toggle text="Allow AI translation when target subtitles are missing"
+                     formControlName="allowAiTranslation"></ui-toggle>
+        </div>
+        @if (agentConfigForm.controls['allowAiTranslation'].value) {
+          <div class="field">
+            <label for="translation-format">Translated subtitle format</label>
+            <select id="translation-format" formControlName="translationFormat">
+              <option value="vtt">WebVTT (.vtt)</option>
+              <option value="srt">SubRip (.srt)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="translation-prompt">Translator's note for this rule (optional)</label>
+            <textarea id="translation-prompt" rows="3" maxlength="4000" formControlName="translationPrompt"
+                      placeholder="Example: Keep changes between surnames and given names."></textarea>
+            <small>Translation uses an existing timed script. The server may also check dialogue against audio.</small>
+          </div>
+        }
         <div class="field">
           <label for="agent-requirement">Conversion Instructions / Notes (Optional)</label>
           <textarea

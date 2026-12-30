@@ -2,6 +2,13 @@ import { Bangumi } from './bangumi';
 import { Episode } from './episode';
 import { ResourceGroup } from './ResourceGroup';
 
+export interface SubtitleTrack {
+    language: string;
+    origin: 'ai';
+    format: 'vtt' | 'srt';
+    url: string;
+}
+
 export class VideoFile {
     id: string;
     bangumi?: Bangumi;
@@ -18,6 +25,7 @@ export class VideoFile {
     label?: string;
     // optional, only available at end-user api
     url: string;
+    subtitleTracks?: SubtitleTrack[];
 
     kfTileSize?: number;
     kfFrameWidth?: number;

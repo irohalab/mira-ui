@@ -105,3 +105,23 @@ The existing `torrentId` and `kfImagePathList` editor values are now persisted.
 After a successful transfer the editor closes and the source list refreshes.
 Transfers opened from the resource-group view refresh all groups for the current
 bangumi so both source and destination rows stay accurate.
+
+## AI subtitle rules
+
+In **Video processing rules**, enable the conversion agent and explicitly
+allow AI translation to use a timed foreign-language script when the requested
+language is missing. **Require subtitles** alone never enables translation.
+Choose WebVTT or SubRip and add any release-specific translator's note. Keep
+track selection and encoding instructions in the separate conversion field.
+
+**Translation guide** on the Bangumi page is shared across rules for one
+target language. Edit the series prompt or pin terms there. Suggested terms
+do not need approval before playback. Approve, correct, or reject them and
+save to affect future jobs only. If another editor saved first, copy any edits
+you want to retain before choosing **Reload**.
+
+In job details, **AI Planner Chat Log** shows the conversion planner's
+responses. Select **TranslateSubtitle** in the graph and open **AI Translator
+Chat Log** in Vertex Info to inspect translator replies. Expand a stage and
+cue range to see the response, including review reasons and corrections.
+**Vertex Log** still shows processing progress and token usage separately.

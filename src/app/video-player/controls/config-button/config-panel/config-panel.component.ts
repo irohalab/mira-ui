@@ -5,6 +5,7 @@ import { filter } from 'rxjs/operators';
 import { UIPopoverContent, UIPopoverRef, UIToggle } from '@irohalab/deneb-ui';
 import { AfterViewInit, Component, ElementRef, OnDestroy, Self, ChangeDetectionStrategy } from '@angular/core';
 import { Capture, CorePlayer, FloatPlayer, PlayList } from '../../../core/settings';
+import { VideoSubtitles } from '../../../core/video-subtitles';
 import { PersistStorage } from '../../../../user-service';
 import { FormsModule } from '@angular/forms';
 import { PlaybackRoutingService } from '../../../routing/playback-routing.service';
@@ -35,6 +36,7 @@ export class VideoConfigPanelComponent extends UIPopoverContent implements After
     activeRoute: ResolvedMediaRoute | null = null;
     loadingBackends = false;
     backendLoadFailed = false;
+    subtitles?: VideoSubtitles;
 
     set directDownload(v: boolean) {
         this._directDownload = v;

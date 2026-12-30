@@ -36,6 +36,12 @@
                     <span class="summary-label">Preferred Audio:</span>
                     <span class="summary-value">{{rule.agentConfig?.preferredAudioLanguage || 'Default'}}</span>
                 </div>
+                @if (rule.agentConfig?.allowAiTranslation) {
+                    <div class="summary-item">
+                        <span class="summary-label">AI translation:</span>
+                        <span class="summary-value">Allowed (.{{rule.agentConfig.translationFormat || 'vtt'}})</span>
+                    </div>
+                }
             </div>
             @if (rule.agentConfig?.requirement) {
                 <div class="summary-requirement">

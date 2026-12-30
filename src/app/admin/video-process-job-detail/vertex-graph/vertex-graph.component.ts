@@ -44,6 +44,7 @@ export class VertexGraphComponent implements AfterViewInit, OnInit, OnChanges {
 
     nodes: Node[];
     edges: Edge[];
+    hasTranslation = false;
 
     @Input()
     vertices: Vertex[];
@@ -57,6 +58,7 @@ export class VertexGraphComponent implements AfterViewInit, OnInit, OnChanges {
         [ActionType.Convert]: 120,
         [ActionType.Extract]: 120,
         [ActionType.Validate]: 80,
+        [ActionType.TranslateSubtitle]: 80,
     }
 
     getNodeHeight(vertex: Vertex): number {
@@ -69,7 +71,8 @@ export class VertexGraphComponent implements AfterViewInit, OnInit, OnChanges {
     readonly nodeIconClassDict: {[key: string]: string} = {
         [ActionType.Convert]: 'cogs',
         [ActionType.Extract]: 'envelope outline open',
-        [ActionType.Validate]: 'flag checkered'
+        [ActionType.Validate]: 'flag checkered',
+        [ActionType.TranslateSubtitle]: 'language'
     }
 
     @ViewChild('graphContainer') vertexGraphContainer: ElementRef;
@@ -110,18 +113,22 @@ export class VertexGraphComponent implements AfterViewInit, OnInit, OnChanges {
     private buildGraph(): void {
         if (this.vertices) {
             this.edges = [];
+            const translations = new Set(this.vertices.filter(v => v.actionType === ActionType.TranslateSubtitle).map(v => v.id));
+            this.hasTranslation = translations.size > 0;
             this.nodes = this.vertices.map(vertex => {
+                const label = vertex.actionType === ActionType.TranslateSubtitle ? 'TranslateSubtitle' : vertex.actionType;
                 const node = {
                     id: vertex.id,
-                    label: `${vertex.actionType} #${vertex.id.substring(0, 4)}`,
+                    label: `${label} #${vertex.id.substring(0, 4)}`,
                     data: vertex
                 } as Node;
                 if (vertex.upstreamVertexIds && vertex.upstreamVertexIds.length > 0) {
                     for(const vxId of vertex.upstreamVertexIds) {
                         this.edges.push({
                             source: vxId,
-                            target: vertex.id
-                        } as Edge);
+                            target: vertex.id,
+                            label: translations.has(vxId) && vertex.actionType === ActionType.Validate ? 'Wait only' : ''
+                        });
                     }
                 }
                 return node;

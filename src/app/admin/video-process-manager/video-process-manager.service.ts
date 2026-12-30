@@ -8,7 +8,7 @@ import { Injectable } from '@angular/core';
 import { io } from 'socket.io-client';
 import { Vertex } from '../../entity/Vertex';
 import { AgentLogStreamEvent } from '../../entity/AgentPlanningLog';
-import { LogType } from './LogType';
+import { LogType, TranslatorReply } from './LogType';
 import { environment } from '../../../environments/environment';
 import { reportError } from '../../../helpers/error-reporting';
 
@@ -140,6 +140,10 @@ export class VideoProcessManagerService extends BaseService {
         }, true);
     }
 
+    public streamingTranslatorLog(jobId: string, vertexId: string): Observable<TranslatorReply> {
+        return this.streamingLog<TranslatorReply>('/vertex-log', {jobId, vertexId, translationChat: true}, true);
+    }
+
     public streamingAgentLog(jobId: string): Observable<AgentLogStreamEvent> {
         return this.streamingLog<AgentLogStreamEvent>('/agent-log', {
             jobId
@@ -158,7 +162,6 @@ export class VideoProcessManagerService extends BaseService {
         }
         return sessionObservable.pipe(
             switchMap((sessionId) => {
-                console.log(sessionId);
                 payload.sessionId = sessionId;
                 return new Observable<T>(function subscribe(subscriber) {
                     const socket = io(namespace,{
@@ -190,12 +193,10 @@ export class VideoProcessManagerService extends BaseService {
                                 }
                                 subscriber.next(log as T);
                             }
-                        } catch (e) {
-                            console.log('error when parsing line: ' + e);
-                            console.log('error content is ' + data);
+                        } catch {
                             isComplete = true;
                             socket.disconnect();
-                            subscriber.error(e);
+                            subscriber.error(new Error('Invalid log entry'));
                         }
                     });
                     socket.on('log:line_end', () => {

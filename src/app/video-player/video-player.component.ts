@@ -16,7 +16,7 @@ import {
   ViewContainerRef,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { UIDialog } from '@irohalab/deneb-ui';
+import { UIDialog, UIToast } from '@irohalab/deneb-ui';
 import {
     BehaviorSubject,
     fromEvent as observableFromEvent,
@@ -36,6 +36,7 @@ import { VideoPlayerHelpers } from './core/helpers';
 import { VideoPlayerShortcuts } from './core/shortcuts';
 import { PlayState, ReadyState } from './core/state';
 import { VideoCapture } from './core/video-capture.service';
+import { VideoSubtitles } from './core/video-subtitles';
 import { FloatControlsComponent } from './float-controls/float-controls.component';
 import { VideoPlayerHelpDialog } from './help-dialog/help-dialog.component';
 import { VideoTouchControls } from './touch-controls/touch-controls.component';
@@ -142,6 +143,7 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
 
     fullscreenAPI: FullScreenAPI;
     shortcuts: VideoPlayerShortcuts;
+    subtitles: VideoSubtitles;
 
     @HostBinding('class.fullscreen')
     isFullscreen: boolean;
@@ -244,7 +246,8 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
                 private _changeDetector: ChangeDetectorRef,
                 private _videoCapture: VideoCapture,
                 private _dialogService: UIDialog,
-                private _persistStorage: PersistStorage,) {
+                private _persistStorage: PersistStorage,
+                private _toast: UIToast) {
     }
 
     setPendingState(state: number): void {
@@ -541,6 +544,7 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
         // otherwise start from the beginning and popup an overlay to ask user whether to jump to lastPosition
         const autoPlayFromLastPosition = this._persistStorage.getItem(CorePlayer.AUTO_PLAY_FROM_LAST_POSITION, 'false');
         if (lastVideoFileId !== videoFile.id) {
+            this.subtitles?.setTracks(videoFile.subtitleTracks);
             if (autoPlayFromLastPosition === 'true' && this.videoFile.duration && this.lastPlayedPosition < this.videoFile.duration - 1) {
                 this.startPosition = this.lastPlayedPosition;
             } else {
@@ -592,6 +596,10 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
         let mediaElement = this.mediaRef.nativeElement as HTMLMediaElement;
         let hostElement = this.videoPlayerRef.nativeElement as HTMLElement;
         this._viewInitialized = true;
+        this.subtitles = new VideoSubtitles(mediaElement, () => {
+            this._toast.makeText().show('字幕加载失败，可在播放设置中重试。');
+        });
+        this.subtitles.setTracks(this.videoFile?.subtitleTracks);
         this._videoCapture.registerVideoElement(mediaElement as HTMLVideoElement);
 
         // init fullscreen API
@@ -736,6 +744,7 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
     }
 
     ngOnDestroy(): void {
+        this.subtitles?.clear();
         this._setWebFullscreen(false);
         this.observeContainer(null);
         this._subscription.unsubscribe();
@@ -745,6 +754,7 @@ export class VideoPlayer implements AfterViewInit, OnInit, OnDestroy, OnChanges 
 
     ngOnChanges(changes: SimpleChanges): void {
         if ('videoFile' in changes) {
+            this.subtitles?.setTracks(this.videoFile.subtitleTracks);
             this._initiatePlayer();
         }
     }

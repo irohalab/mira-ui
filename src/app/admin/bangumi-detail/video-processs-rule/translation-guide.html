@@ -1,0 +1,70 @@
+<section class="ui form" [class.inverted]="darkTheme" [class.loading]="busy" (input)="saved = false">
+  <h4>Translation guide</h4>
+  <p>Shared by all rules for this series and language. Changes apply to future translations.</p>
+  <div class="inline fields">
+    <div class="field">
+      <label for="guide-language">Target language</label>
+      <input id="guide-language" [(ngModel)]="language" list="guide-languages" maxlength="64">
+      <datalist id="guide-languages"><option value="zh-Hans"></option><option value="zh-Hant"></option></datalist>
+    </div>
+    <button type="button" class="ui compact button" (click)="load()" [disabled]="busy || !language.trim()">
+      {{guide && language.trim() === loadedLanguage ? 'Reload' : 'Load guide'}}
+    </button>
+  </div>
+  @if (error) { <div class="ui visible error message" role="alert">{{error}}</div> }
+  @if (guide) {
+    <div class="field">
+      <label for="guide-prompt">Series instructions ({{loadedLanguage}})</label>
+      <textarea id="guide-prompt" rows="3" maxlength="4000" [(ngModel)]="guide.prompt"
+                placeholder="Tone, speaking style and conventions for this series"></textarea>
+    </div>
+    <h5>Approved terms</h5>
+    @for (term of guide.approvedTerms; track term) {
+      <div class="fields">
+        <div class="four wide field"><input aria-label="Original term" placeholder="Original" [(ngModel)]="term.source"></div>
+        <div class="four wide field"><input aria-label="Approved translation" placeholder="Translation" [(ngModel)]="term.target"></div>
+        <div class="three wide field"><input aria-label="Term scope" placeholder="Scope (optional)" [(ngModel)]="term.scope"></div>
+        <div class="four wide field">
+          <input #aliases aria-label="Term aliases" placeholder="Aliases, comma separated"
+                 [value]="term.aliases?.join(', ') || ''" (change)="setAliases(term, aliases.value)">
+        </div>
+        <button type="button" class="ui icon button" aria-label="Remove term"
+                (click)="guide.approvedTerms.splice($index, 1); saved = false"><i class="trash icon"></i></button>
+      </div>
+    }
+    <button type="button" class="ui compact button" (click)="guide.approvedTerms.push({source: '', target: ''}); saved = false">
+      <i class="plus icon"></i>Add term
+    </button>
+    <h5>Suggestions from previous episodes</h5>
+    @for (term of suggestions; track term.id) {
+      <div class="fields">
+        <div class="seven wide field">
+          <strong>{{term.source}} &rarr; {{term.target}}</strong>
+          @if (term.scope) { ({{term.scope}}) }
+          <div>
+            @if (term.episodeNo != null) { Episode {{term.episodeNo}} }
+            @if (term.cueIds?.length) { &middot; {{term.cueIds.join(', ')}} }
+          </div>
+        </div>
+        <div class="four wide field">
+          <select [attr.aria-label]="'Review ' + term.source" [(ngModel)]="term.decision">
+            <option value="">Keep as suggestion</option>
+            <option value="approve">Approve</option>
+            <option value="correct">Correct and approve</option>
+            <option value="reject">Reject</option>
+          </select>
+        </div>
+        @if (term.decision === 'correct') {
+          <div class="five wide field">
+            <input [attr.aria-label]="'Correction for ' + term.source" [(ngModel)]="term.replacement">
+          </div>
+        }
+      </div>
+    } @empty {
+      <p>No suggestions yet.</p>
+    }
+    <button type="button" class="ui primary button" (click)="save()"
+            [disabled]="busy || conflict || language.trim() !== loadedLanguage">Save guide</button>
+    @if (saved) { <span role="status">Guide saved.</span> }
+  }
+</section>

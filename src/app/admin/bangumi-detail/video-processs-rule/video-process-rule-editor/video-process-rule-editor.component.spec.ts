@@ -73,6 +73,32 @@ describe('VideoProcessRuleEditorComponent', () => {
         component.ngOnDestroy();
     });
 
+    it('round-trips AI translation settings independently of required subtitles and conversion notes', () => {
+        const component = createComponent();
+        component.bangumiId = 'bgm-1';
+        component.ngOnInit();
+        component.onUseAgentChange(true);
+        component.agentConfigForm.patchValue({
+            allowAiTranslation: true, translationFormat: 'srt',
+            translationPrompt: '  Keep titles  ', requirement: 'Prefer Japanese audio'
+        });
+        component.save();
+        const saved = dialogRef.close.calls.mostRecent().args[0] as VideoProcessRule;
+        expect(saved.agentConfig).toEqual({
+            subtitleRequired: false, allowAiTranslation: true, translationFormat: 'srt',
+            translationPrompt: 'Keep titles', requirement: 'Prefer Japanese audio'
+        });
+        const editor = createComponent();
+        editor.rule = saved;
+        editor.ngOnInit();
+        expect(editor.agentConfigForm.value).toEqual(jasmine.objectContaining(saved.agentConfig));
+        editor.agentConfigForm.patchValue({allowAiTranslation: false, subtitleRequired: true});
+        editor.save();
+        expect(saved.agentConfig).toEqual({subtitleRequired: true, requirement: 'Prefer Japanese audio'});
+        component.ngOnDestroy();
+        editor.ngOnDestroy();
+    });
+
     it('blocks saving a manual rule with empty actions and preserves actions across toggle changes', () => {
         const component = createComponent();
         component.bangumiId = 'bgm-1';

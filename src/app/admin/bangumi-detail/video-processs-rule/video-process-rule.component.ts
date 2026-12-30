@@ -4,6 +4,7 @@ import { UIDialog, UIToast, UIToastComponent, UIToastRef, DARK_THEME, DarkThemeS
 import { VideoProcessRuleEditorComponent } from './video-process-rule-editor/video-process-rule-editor.component';
 import { filter, mergeMap, switchMap } from 'rxjs/operators';
 import { VideoProcessRuleService } from './video-process-rule.service';
+import { TranslationGuideComponent } from './translation-guide.component';
 import { from, Subscription } from 'rxjs';
 import { AdminService } from '../../admin.service';
 import { VideoProcessRuleItemComponent } from './video-process-rule-item/video-process-rule-item.component';
@@ -16,7 +17,7 @@ import { VideoFileAdminEntity } from '../../../entity/admin/VideoFileAdminEntity
     templateUrl: './video-process-rule.html',
     styleUrls: ['./video-process-rule.less'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [VideoProcessRuleItemComponent, ConfirmDialogDirective]
+    imports: [VideoProcessRuleItemComponent, ConfirmDialogDirective, TranslationGuideComponent]
 })
 export class VideoProcessRuleComponent implements OnInit, OnDestroy {
     private subscription = new Subscription();
@@ -31,6 +32,7 @@ export class VideoProcessRuleComponent implements OnInit, OnDestroy {
     videoProcessRuleList: VideoProcessRule[];
 
     isWorkingOnReprocess = false;
+    showTranslationGuide = false;
 
     constructor(private _uiDialog: UIDialog,
                 private _videoProcessRuleService: VideoProcessRuleService,

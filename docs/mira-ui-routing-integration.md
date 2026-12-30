@@ -360,6 +360,13 @@ synchronously. That initializes titles, resolution, start position, and player
 dimensions without waiting for a network request. Route resolution changes only
 `mediaUrl`; it does not replace the `VideoFile` or recalculate metadata/layout.
 
+`VideoFile.subtitleTracks`, when present, belongs to that release. The player
+uses each track's own URL, never the video's route token. A route change for
+the same video preserves the selection. Changing releases removes the old
+track, cancels pending SubRip downloads and revokes temporary WebVTT URLs.
+The first AI track starts enabled; choose **Off** in playback settings to
+disable it. Subtitle load failures do not trigger video failover.
+
 Preferred flow:
 
 ```mermaid

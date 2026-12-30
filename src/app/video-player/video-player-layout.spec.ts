@@ -1,16 +1,18 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { UIDialog, UIPopover } from '@irohalab/deneb-ui';
-import { Subject } from 'rxjs';
+import { UIDialog, UIPopover, UIPopoverRef, UIToast } from '@irohalab/deneb-ui';
+import { of, Subject } from 'rxjs';
 import { Bangumi, Episode } from '../entity';
 import { VideoFile } from '../entity/video-file';
 import { PersistStorage } from '../user-service';
+import { VideoConfigPanelComponent } from './controls/config-button/config-panel/config-panel.component';
 import { VideoTheaterButton } from './controls/theater-button/theater-button.component';
 import { VideoWebFullscreenButton } from './controls/web-fullscreen-button/web-fullscreen-button.component';
 import { CONTROL_FADE_OUT_TIME } from './core/helpers';
 import { CorePlayer } from './core/settings';
 import { VideoCapture } from './core/video-capture.service';
+import { PlaybackRoutingService } from './routing/playback-routing.service';
 import { VideoPlayer } from './video-player.component';
 
 describe('VideoPlayer cinema layout and theater mode', () => {
@@ -42,7 +44,7 @@ describe('VideoPlayer cinema layout and theater mode', () => {
         };
 
         await TestBed.configureTestingModule({
-            imports: [VideoPlayer, NoopAnimationsModule],
+            imports: [VideoPlayer, VideoConfigPanelComponent, NoopAnimationsModule],
             providers: [
                 provideZoneChangeDetection(),
                 {
@@ -57,6 +59,11 @@ describe('VideoPlayer cinema layout and theater mode', () => {
                 },
                 { provide: UIDialog, useValue: { open: jasmine.createSpy('open') } },
                 { provide: UIPopover, useValue: { createPopover: jasmine.createSpy('createPopover') } },
+                { provide: UIPopoverRef, useValue: jasmine.createSpyObj('UIPopoverRef', ['close', 'updatePosition']) },
+                { provide: PlaybackRoutingService, useValue: {
+                    preference: {mode: 'auto'}, activeRouteChanged: of(null), listActiveBackends: () => of([])
+                } },
+                { provide: UIToast, useValue: { makeText: () => ({show: jasmine.createSpy('show')}) } },
                 { provide: PersistStorage, useValue: persistStorageStub }
             ]
         }).compileComponents();
@@ -64,6 +71,46 @@ describe('VideoPlayer cinema layout and theater mode', () => {
         fixture = TestBed.createComponent(VideoPlayer);
         player = fixture.componentInstance;
     });
+
+    it('switches WebVTT off in playback settings and hides the control for a burn-in release', fakeAsync(() => {
+        const url = URL.createObjectURL(new Blob(['WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nHi\n'], {type: 'text/vtt'}));
+        const file = new VideoFile();
+        file.id = 'a';
+        file.subtitleTracks = [{language: 'zh-Hans', origin: 'ai', format: 'vtt', url}];
+        const next = new VideoFile();
+        next.id = 'b';
+        const episode = new Episode();
+        episode.id = 'ep-1';
+        file.episode = episode;
+        next.episode = episode;
+        const series = new Bangumi();
+        try {
+            player.setData(episode, series, episode, file, 0);
+            fixture.detectChanges();
+            const el: HTMLTrackElement = fixture.nativeElement.querySelector('video track');
+            expect(el.track.mode).toBe('showing');
+            expect(el.src).toBe(url);
+            expect(el.srclang).toBe('zh-Hans');
+            const panel = TestBed.createComponent(VideoConfigPanelComponent);
+            panel.componentInstance.subtitles = player.subtitles;
+            panel.detectChanges();
+            tick();
+            const select: HTMLSelectElement = panel.nativeElement.querySelector('#playback-subtitle');
+            expect(select.selectedOptions[0].text).toBe('zh-Hans (AI)');
+            select.selectedIndex = 0;
+            select.dispatchEvent(new Event('change'));
+            expect(fixture.nativeElement.querySelector('track')).toBeNull();
+            select.selectedIndex = 1;
+            select.dispatchEvent(new Event('change'));
+            expect(fixture.nativeElement.querySelector('track')).not.toBeNull();
+            player.setData(episode, series, episode, next, 0);
+            panel.detectChanges();
+            expect(fixture.nativeElement.querySelector('track')).toBeNull();
+            expect(panel.nativeElement.querySelector('#playback-subtitle')).toBeNull();
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }));
 
     it('bounds player width to its .theater-backdrop column in two-column mode and expands in theater mode', fakeAsync(() => {
         const backdrop = document.createElement('div');

@@ -4,5 +4,6 @@ export enum ActionType {
     Fragment = 'fragment',
     Merge = 'merge',
     Extract = 'extract',
-    Validate = 'validate'
+    Validate = 'validate',
+    TranslateSubtitle = 'translate_subtitle'
 }

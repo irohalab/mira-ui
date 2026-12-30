@@ -7,6 +7,8 @@ export interface AgentConfig {
     subtitleRequired?: boolean;
     preferredAudioLanguage?: string;
     allowAiTranslation?: boolean;
+    translationFormat?: 'vtt' | 'srt';
+    translationPrompt?: string;
 }
 
 export class VideoProcessRule {

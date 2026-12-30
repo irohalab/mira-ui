@@ -15,6 +15,26 @@ type ReqData = {
     params?: {[key: string]: string};
 }
 
+export interface TranslationTerm {
+    source: string;
+    target: string;
+    scope?: string;
+    aliases?: string[];
+}
+
+export interface TranslationGuide {
+    revision: number;
+    prompt: string;
+    approvedTerms: TranslationTerm[];
+    suggestions: (TranslationTerm & {id: string; episodeNo?: number; cueIds?: string[]})[];
+}
+
+export interface TermDecision {
+    id: string;
+    action: 'approve' | 'correct' | 'reject';
+    target?: string;
+}
+
 const convertUrl = `${environment.resourceProvider}/admin/video-process/proxy`;
 
 @Injectable({
@@ -34,10 +54,25 @@ export class VideoProcessRuleService extends BaseService {
     }
 
     private handleRuleError(resp: unknown): Observable<never> {
-        if (resp instanceof HttpErrorResponse && resp.status === 400) {
+        if (resp instanceof HttpErrorResponse && (resp.status === 400 || resp.status === 409)) {
             return throwError(() => new ClientError(extractErrorMessage(resp), resp.status));
         }
         return this.handleError(resp);
+    }
+
+    getTranslationGuide(bangumiId: string, language: string): Observable<TranslationGuide> {
+        return this.sendRequest<{data: TranslationGuide}>({
+            method: 'GET', url: `/rule/bangumi/${bangumiId}/translation-guide/${encodeURIComponent(language)}`
+        }).pipe(map(res => res.data));
+    }
+
+    saveTranslationGuide(bangumiId: string, language: string, guide: TranslationGuide,
+                         decisions: TermDecision[]): Observable<TranslationGuide> {
+        const {revision, prompt, approvedTerms} = guide;
+        return this.sendRequest<{data: TranslationGuide}>({
+            method: 'PUT', url: `/rule/bangumi/${bangumiId}/translation-guide/${encodeURIComponent(language)}`,
+            body: {revision, prompt, approvedTerms, decisions}
+        }).pipe(map(res => res.data));
     }
 
     addRule(rule: VideoProcessRule): Observable<VideoProcessRule> {
