@@ -108,13 +108,52 @@
     </table>
   </div>
   <div class="vertex-log-container section-container">
-    <div class="ui header">Vertex Log</div>
-    @if (!shouldShowVertexLog) {
+    @if (vertex.actionType === eActionType.TranslateSubtitle) {
+      <div class="ui secondary pointing menu" [ngClass]="{inverted: isDarkTheme}">
+        <button type="button" class="item" [class.active]="!showingTranslatorChat"
+                [attr.aria-pressed]="!showingTranslatorChat" (click)="showingTranslatorChat = false">Vertex Log</button>
+        <button type="button" class="item" [class.active]="showingTranslatorChat"
+                [attr.aria-pressed]="showingTranslatorChat" (click)="showTranslatorChat()">AI Translator Chat Log</button>
+      </div>
+    } @else {
+      <div class="ui header">Vertex Log</div>
+    }
+    @if (showingTranslatorChat) {
+      <div class="translator-chat">
+        @if (translatorLogError) {
+          <div class="ui negative message" role="alert">
+            Could not load translator replies.
+            <button type="button" class="ui small button" (click)="showTranslatorChat()">Retry</button>
+          </div>
+        } @else if (translatorStreaming) {
+          <span class="ui mini teal label" role="status">Streaming replies</span>
+        } @else if (!translatorReplies.length) {
+          <p>No translator replies were recorded for this vertex.</p>
+        }
+        @for (turn of translatorReplies; track $index) {
+          <details>
+            <summary>
+              <strong>{{turn.stage | titlecase}}</strong> ·
+              @if (turn.stage === 'listen') {
+                {{turn.response.windowId}} ·
+              }
+              {{turn.range}}
+              @if (turn.attempt > 1) {
+                <span class="ui mini orange label">Attempt {{turn.attempt}}</span>
+              }
+              <span>{{turn.model}} · {{turn.timestamp | date:'mediumTime'}}</span>
+            </summary>
+            <pre>{{turn.stage === 'listen' ? turn.response.content : (turn.response | json)}}</pre>
+          </details>
+        }
+      </div>
+    }
+    @if (!showingTranslatorChat && !shouldShowVertexLog) {
       <div class="vertex-log-action">
         <button class="ui button" (click)="showLog()">Show Vertex Log</button>
       </div>
     }
-    <div class="log-wrapper" #vertexLogWrapper>
+    <div class="log-wrapper" #vertexLogWrapper [hidden]="showingTranslatorChat">
       @if (shouldShowVertexLog) {
         <stream-log-viewer [logLineSource]="vertexLogLines"></stream-log-viewer>
       }

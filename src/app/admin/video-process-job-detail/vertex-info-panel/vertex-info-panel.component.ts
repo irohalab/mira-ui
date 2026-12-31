@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { LogType } from '../../video-process-manager/LogType';
+import { LogType, TranslatorReply } from '../../video-process-manager/LogType';
 import { Vertex } from '../../../entity/Vertex';
 import { Subject, Subscription } from 'rxjs';
 import { VideoProcessManagerService } from '../../video-process-manager/video-process-manager.service';
@@ -11,14 +11,14 @@ import { ActionType } from '../../../entity/action-type';
 import { ProfileType } from '../../../entity/ProfileType';
 import { DARK_THEME, DarkThemeService, UIDialogRef } from '@irohalab/deneb-ui';
 import { StreamLogViewerComponent } from '../stream-log-viewer/stream-log-viewer.component';
-import { NgClass } from '@angular/common';
+import { DatePipe, JsonPipe, NgClass, TitleCasePipe } from '@angular/common';
 
 @Component({
     selector: 'vertex-info-panel',
     templateUrl: './vertex-info-panel.html',
     styleUrls: ['./vertex-info-panel.less'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [StreamLogViewerComponent, NgClass]
+    imports: [StreamLogViewerComponent, NgClass, DatePipe, JsonPipe, TitleCasePipe]
 })
 export class VertexInfoPanelComponent implements OnInit, OnDestroy {
     private _subscription = new Subscription();
@@ -32,6 +32,10 @@ export class VertexInfoPanelComponent implements OnInit, OnDestroy {
     @Input()
     vertex: Vertex;
     shouldShowVertexLog = false;
+    showingTranslatorChat = false;
+    translatorReplies?: TranslatorReply[];
+    translatorStreaming = false;
+    translatorLogError = false;
 
     @HostBinding('class.dark-theme')
     isDarkTheme: boolean;
@@ -52,6 +56,27 @@ export class VertexInfoPanelComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this._subscription.unsubscribe();
+    }
+
+    showTranslatorChat(): void {
+        this.showingTranslatorChat = true;
+        if (this.translatorReplies && !this.translatorLogError) {
+            return;
+        }
+        this.translatorReplies = [];
+        this.translatorLogError = false;
+        this.translatorStreaming = true;
+        this._subscription.add(
+            this._videoProcessManagerService.streamingTranslatorLog(this.vertex.jobId, this.vertex.id)
+                .subscribe({
+                    next: reply => this.translatorReplies.push(reply),
+                    error: () => {
+                        this.translatorStreaming = false;
+                        this.translatorLogError = true;
+                    },
+                    complete: () => { this.translatorStreaming = false; }
+                })
+        );
     }
 
     showLog(): void {

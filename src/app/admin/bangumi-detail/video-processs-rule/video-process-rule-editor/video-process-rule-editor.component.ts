@@ -80,25 +80,22 @@ export class VideoProcessRuleEditorComponent implements OnInit, OnDestroy {
             this.actions = this.rule.actions;
             this.bangumiId = this.rule.bangumiId;
             this.videoId = this.rule.videoFileId;
-            const cfg = this.rule.agentConfig || {};
-            this.agentConfigForm = this._fb.group({
-                targetSubtitleLanguage: [cfg.targetSubtitleLanguage || ''],
-                subtitleRequired: [Boolean(cfg.subtitleRequired)],
-                preferredAudioLanguage: [cfg.preferredAudioLanguage || ''],
-                requirement: [cfg.requirement || '']
-            });
         } else {
             this.basicInfoForm = this._fb.group({
                 name: [''],
                 condition: new FormControl('', {asyncValidators: this.ruleConditionValidator()})
             }, {updateOn: 'blur'});
-            this.agentConfigForm = this._fb.group({
-                targetSubtitleLanguage: [''],
-                subtitleRequired: [false],
-                preferredAudioLanguage: [''],
-                requirement: ['']
-            });
         }
+        const cfg = this.rule?.agentConfig || {};
+        this.agentConfigForm = this._fb.group({
+            targetSubtitleLanguage: [cfg.targetSubtitleLanguage || ''],
+            subtitleRequired: [Boolean(cfg.subtitleRequired)],
+            preferredAudioLanguage: [cfg.preferredAudioLanguage || ''],
+            requirement: [cfg.requirement || ''],
+            allowAiTranslation: [Boolean(cfg.allowAiTranslation)],
+            translationFormat: [cfg.translationFormat || 'vtt'],
+            translationPrompt: [cfg.translationPrompt || '']
+        });
     }
 
     onUseAgentChange(enabled: boolean): void {
@@ -121,6 +118,13 @@ export class VideoProcessRuleEditorComponent implements OnInit, OnDestroy {
         }
         if (raw.requirement?.trim()) {
             cfg.requirement = raw.requirement.trim();
+        }
+        if (raw.allowAiTranslation) {
+            cfg.allowAiTranslation = true;
+            cfg.translationFormat = raw.translationFormat;
+            if (raw.translationPrompt?.trim()) {
+                cfg.translationPrompt = raw.translationPrompt.trim();
+            }
         }
         return cfg;
     }

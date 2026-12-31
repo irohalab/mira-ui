@@ -104,7 +104,7 @@
     <div class="ui segment section-card agent-log-card" [ngClass]="{inverted: isDarkTheme}">
       <div class="agent-log-header">
         <div class="agent-log-title-group">
-          <div class="ui header" [ngClass]="{inverted: isDarkTheme}">AI Agent Chat Log</div>
+          <div class="ui header" [ngClass]="{inverted: isDarkTheme}">AI Planner Chat Log</div>
           @if (agentLogStreaming) {
             <span class="ui mini teal label"><i class="notched circle loading icon"></i>Live WebSocket</span>
           }
@@ -143,10 +143,12 @@
 
       @if (agentLog) {
         <div class="agent-chat-timeline">
-          <details class="agent-details-block">
-            <summary>Initial User Prompt &amp; Rule Context</summary>
-            <pre class="agent-json-block">{{agentLog.initialPrompt}}</pre>
-          </details>
+          @if (agentLog.initialPrompt) {
+            <details class="agent-details-block">
+              <summary>Initial User Prompt &amp; Rule Context</summary>
+              <pre class="agent-json-block">{{agentLog.initialPrompt}}</pre>
+            </details>
+          }
 
           @for (turn of agentLog.turns; track turn.turn) {
             <div class="agent-turn-card">

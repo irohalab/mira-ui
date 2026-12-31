@@ -1,4 +1,16 @@
 <form class="config-panel-container ui form">
+    @if (subtitles?.tracks.length) {
+        <div class="subtitle-field field">
+            <label for="playback-subtitle">字幕</label>
+            <select id="playback-subtitle" name="subtitle"
+                    [ngModel]="subtitles.selected" (ngModelChange)="subtitles.select($event)">
+                <option [ngValue]="null">关闭</option>
+                @for (track of subtitles.tracks; track track.url) {
+                    <option [ngValue]="track">{{track.language}} (AI)</option>
+                }
+            </select>
+        </div>
+    }
     <div class="inline field">
         <ui-toggle text="截图之后直接下载图片" [(ngModel)]="directDownload" name="direct_download"></ui-toggle>
     </div>

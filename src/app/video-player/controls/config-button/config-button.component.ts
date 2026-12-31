@@ -56,6 +56,7 @@ export class VideoPlayerConfigButton implements OnDestroy {
             VideoConfigPanelComponent,
             this._controls.configPopoverPlacement
         );
+        this._popoverRef.componentInstance.subtitles = this._videoPlayer.subtitles;
         this._configPanelOpen = true;
         this._subscription.add(
             this._popoverRef.afterClosed()

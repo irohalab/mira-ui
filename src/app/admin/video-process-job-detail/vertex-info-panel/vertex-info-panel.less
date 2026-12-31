@@ -16,7 +16,7 @@
   right: 0;
   position: absolute;
   background-color: #fff;
-  overflow: hidden;
+  overflow: auto;
   box-shadow: -5px 0 5px #5f5f5f;
 }
 
@@ -73,6 +73,29 @@
   }
   > .log-wrapper {
     height: 40rem;
+  }
+}
+
+.translator-chat {
+  details {
+    margin: 0.75rem 0;
+    border: 1px solid fade(#888, 35%);
+    border-radius: 0.35rem;
+  }
+  summary {
+    padding: 0.75rem;
+    cursor: pointer;
+    span:last-child {
+      margin-left: 0.75rem;
+      font-size: 0.85rem;
+    }
+  }
+  pre {
+    margin: 0;
+    padding: 0.75rem;
+    background: fade(#888, 10%);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 

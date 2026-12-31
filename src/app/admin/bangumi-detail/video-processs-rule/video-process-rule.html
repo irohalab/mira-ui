@@ -9,6 +9,10 @@
     </div>
     <div class="buttons-container">
       <a class="anchor-button" (click)="onAddRule()"><i class="plus icon"></i>Add Rule</a>
+      <button type="button" class="ui compact basic button" [class.inverted]="isDarkTheme"
+              [attr.aria-expanded]="showTranslationGuide" (click)="showTranslationGuide = !showTranslationGuide">
+        <i class="language icon"></i>Translation guide
+      </button>
       @if (!isWorkingOnReprocess) {
         <a class="anchor-button"
           title="Re-process All Episodes"
@@ -20,5 +24,8 @@
           <span>Working on...</span>
         }
       </div>
+      @if (showTranslationGuide) {
+        <translation-guide [bangumiId]="bangumi.id" [darkTheme]="isDarkTheme"></translation-guide>
+      }
     </div>
   }
