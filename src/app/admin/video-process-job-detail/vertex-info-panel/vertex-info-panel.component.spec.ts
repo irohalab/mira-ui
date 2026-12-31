@@ -60,6 +60,23 @@ describe('Vertex translator chat', () => {
         expect(stream).not.toHaveBeenCalled();
     });
 
+    it('shows the exact unparsed listener reply as text with its window and attempt', () => {
+        const {fixture, element, replies} = setup(ActionType.TranslateSubtitle);
+        element.querySelectorAll<HTMLButtonElement>('.vertex-log-container .menu button')[1].click();
+        const content = '  ```json\n{"note":"<em>incomplete</em>"\n```  ';
+        replies.next({
+            stage: 'listen', range: 'c1-c26', attempt: 3, timestamp: '2026-12-31T17:21:45Z', model: 'listener',
+            response: {windowId: 'w1', content}
+        });
+        fixture.detectChanges();
+        const summary = element.querySelector('summary').textContent;
+        expect(summary).toContain('w1');
+        expect(summary).toContain('c1-c26');
+        expect(summary).toContain('Attempt 3');
+        expect(element.querySelector('pre').textContent).toBe(content);
+        expect(element.querySelector('pre em')).toBeNull();
+    });
+
     it('distinguishes a failed stream from a vertex with no recorded replies', () => {
         const {fixture, element, replies, stream} = setup(ActionType.TranslateSubtitle);
         element.querySelectorAll<HTMLButtonElement>('.vertex-log-container .menu button')[1].click();

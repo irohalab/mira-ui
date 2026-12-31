@@ -6,11 +6,12 @@ export type LogType = {
     msg: string
 }
 
-export interface TranslatorReply {
+export type TranslatorReply = {
     timestamp: string;
     model: string;
-    stage: 'read' | 'reconcile' | 'draft' | 'review' | 'repair' | 'recheck';
     range: string;
     attempt: number;
-    response: Record<string, unknown>;
-}
+} & (
+    {stage: 'listen'; response: {windowId: string; content: string}} |
+    {stage: 'read' | 'reconcile' | 'draft' | 'review' | 'repair' | 'recheck'; response: Record<string, unknown>}
+);

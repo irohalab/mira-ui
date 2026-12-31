@@ -133,13 +133,17 @@
         @for (turn of translatorReplies; track $index) {
           <details>
             <summary>
-              <strong>{{turn.stage | titlecase}}</strong> · {{turn.range}}
+              <strong>{{turn.stage | titlecase}}</strong> ·
+              @if (turn.stage === 'listen') {
+                {{turn.response.windowId}} ·
+              }
+              {{turn.range}}
               @if (turn.attempt > 1) {
                 <span class="ui mini orange label">Attempt {{turn.attempt}}</span>
               }
               <span>{{turn.model}} · {{turn.timestamp | date:'mediumTime'}}</span>
             </summary>
-            <pre>{{turn.response | json}}</pre>
+            <pre>{{turn.stage === 'listen' ? turn.response.content : (turn.response | json)}}</pre>
           </details>
         }
       </div>
