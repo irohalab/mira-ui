@@ -106,6 +106,17 @@ After a successful transfer the editor closes and the source list refreshes.
 Transfers opened from the resource-group view refresh all groups for the current
 bangumi so both source and destination rows stay accurate.
 
+## Conversion progress
+
+In job details, select a **Convert** vertex and open **Show Vertex Log**.
+The latest FFmpeg status updates in place below the scrolling log. Warnings
+and errors remain in the log, including when replaying a saved conversion.
+
+The percentage estimates progress from output `time` and the video input's
+`Duration`. `frame` counts processed frames, not the total. If either time is
+unavailable, the status still updates without a percentage. Only a successful
+conversion reaches 100%.
+
 ## AI subtitle rules
 
 In **Video processing rules**, enable the conversion agent and explicitly

@@ -156,6 +156,21 @@
     <div class="log-wrapper" #vertexLogWrapper [hidden]="showingTranslatorChat">
       @if (shouldShowVertexLog) {
         <stream-log-viewer [logLineSource]="vertexLogLines"></stream-log-viewer>
+        @if (ffmpeg?.status) {
+          <div class="ffmpeg-status">
+            @if (ffmpeg.percent !== undefined) {
+              <div class="ffmpeg-progress">
+                <strong>FFmpeg</strong>
+                <progress aria-label="Conversion progress" max="100" [value]="ffmpeg.percent"></progress>
+                <span>{{ffmpeg.percent}}% of {{ffmpeg.duration}}</span>
+              </div>
+            }
+            <code>{{ffmpeg.status}}</code>
+          </div>
+        }
+        @if (vertexLogError) {
+          <div class="ui negative message" role="alert">Could not stream the vertex log.</div>
+        }
       }
     </div>
   </div>

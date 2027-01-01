@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, HostBinding, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { LogType, TranslatorReply } from '../../video-process-manager/LogType';
 import { Vertex } from '../../../entity/Vertex';
 import { Subject, Subscription } from 'rxjs';
@@ -12,6 +12,7 @@ import { ProfileType } from '../../../entity/ProfileType';
 import { DARK_THEME, DarkThemeService, UIDialogRef } from '@irohalab/deneb-ui';
 import { StreamLogViewerComponent } from '../stream-log-viewer/stream-log-viewer.component';
 import { DatePipe, JsonPipe, NgClass, TitleCasePipe } from '@angular/common';
+import { FfmpegLog } from './ffmpeg-log';
 
 @Component({
     selector: 'vertex-info-panel',
@@ -32,6 +33,8 @@ export class VertexInfoPanelComponent implements OnInit, OnDestroy {
     @Input()
     vertex: Vertex;
     shouldShowVertexLog = false;
+    ffmpeg?: FfmpegLog;
+    vertexLogError = false;
     showingTranslatorChat = false;
     translatorReplies?: TranslatorReply[];
     translatorStreaming = false;
@@ -82,17 +85,29 @@ export class VertexInfoPanelComponent implements OnInit, OnDestroy {
     showLog(): void {
         const containerElement = this.vertexLogContainer.nativeElement as HTMLElement;
         this.vertexLogContainerMaxCharacter = getMaxCharacterPerLineForContainer(containerElement);
+        if (this.vertex.actionType === ActionType.Convert) {
+            this.ffmpeg = new FfmpegLog();
+        }
         this._subscription.add(
             this._videoProcessManagerService.streamingVertexLog(this.vertex.jobId, this.vertex.id)
-                .subscribe((line: LogType) => {
-                    const logLines: LogType[] = [];
-                    processLineForStreamLogViewer(line, this.vertexLogContainerMaxCharacter, logLines);
-                    logLines.forEach(logLine => {
-                        this.vertexLogLines.next(logLine);
-                    })
+                .subscribe({
+                    next: line => this.appendLogLines(this.ffmpeg ? this.ffmpeg.read(line) : [line]),
+                    complete: () => this.appendLogLines(this.ffmpeg?.flush() ?? []),
+                    error: () => {
+                        this.appendLogLines(this.ffmpeg?.flush() ?? []);
+                        this.vertexLogError = true;
+                    }
                 })
         );
         this.shouldShowVertexLog = true;
+    }
+
+    private appendLogLines(lines: LogType[]): void {
+        const logLines: LogType[] = [];
+        for (const line of lines) {
+            processLineForStreamLogViewer(line, this.vertexLogContainerMaxCharacter, logLines);
+        }
+        logLines.forEach(line => this.vertexLogLines.next(line));
     }
 
     closePanel(): void {
