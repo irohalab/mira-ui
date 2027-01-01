@@ -142,23 +142,41 @@
       }
 
       @if (agentLog) {
-        <div class="agent-chat-timeline">
+        @let summaryInChat = agentLog.summary && agentLog.summary === agentLog.turns.at(-1)?.assistantContent;
+        <div class="agent-chat-timeline" role="log" aria-label="AI planner conversation">
           @if (agentLog.initialPrompt) {
-            <details class="agent-details-block">
-              <summary>Initial User Prompt &amp; Rule Context</summary>
-              <pre class="agent-json-block">{{agentLog.initialPrompt}}</pre>
-            </details>
+            @let prompt = agentLog.initialPrompt.split('\n');
+            <div class="agent-request">
+              <strong>Job request</strong>
+              <div>{{prompt[0]}}</div>
+              @if (prompt.length > 1) {
+                <details class="agent-details-block">
+                  <summary>Rule context</summary>
+                  <pre class="agent-json-block">{{prompt.slice(1).join('\n')}}</pre>
+                </details>
+              }
+            </div>
           }
 
           @for (turn of agentLog.turns; track turn.turn) {
             <div class="agent-turn-card">
               <div class="agent-turn-header">
-                <span class="turn-badge">Turn #{{turn.turn}}</span>
-                <span class="turn-timestamp">{{turn.timestamp}}</span>
+                <strong class="turn-badge">AI Planner</strong>
+                <span>Turn #{{turn.turn}}</span>
+                <time [attr.datetime]="turn.timestamp" [title]="turn.timestamp">{{turn.timestamp | date:'mediumTime'}}</time>
+                @if ($last && summaryInChat) {
+                  <span class="ui mini green label">Summary</span>
+                } @else if (!turn.assistantContent?.trim() && !turn.toolCalls.length) {
+                  <em>No reply recorded</em>
+                }
                 @if (turn.usage?.totalTokens) {
                   <span class="turn-tokens">{{turn.usage.promptTokens || 0}} in / {{turn.usage.completionTokens || 0}} out</span>
                 }
               </div>
+
+              @if (turn.assistantContent?.trim()) {
+                <div class="agent-assistant-msg">{{turn.assistantContent}}</div>
+              }
 
               @if (turn.reasoningSummary) {
                 <details class="agent-details-block reasoning-block">
@@ -167,16 +185,13 @@
                 </details>
               }
 
-              @if (turn.assistantContent) {
-                <div class="agent-assistant-msg">{{turn.assistantContent}}</div>
-              }
-
               @if (turn.toolCalls && turn.toolCalls.length > 0) {
                 <div class="agent-tool-list">
                   @for (tc of turn.toolCalls; track tc.toolCallId) {
                     <div class="agent-tool-item" [ngClass]="{'has-error': !!tc.error || tc.output?.['valid'] === false}">
                       <div class="tool-item-bar">
-                        <span class="ui mini blue label"><i class="wrench icon"></i>{{tc.toolName}}</span>
+                        <i class="wrench icon"></i>
+                        <code [title]="tc.toolCallId">{{tc.toolName}}</code>
                         @if (tc.pending) {
                           <span class="ui mini teal label"><i class="notched circle loading icon"></i>Running...</span>
                         } @else if (tc.durationMs !== null) {
@@ -190,15 +205,21 @@
                           <span class="ui mini green label">Dry-run verified</span>
                         }
                       </div>
-                      <details class="agent-details-block">
-                        <summary>Arguments</summary>
-                        <pre class="agent-json-block">{{tc.arguments | json}}</pre>
-                      </details>
-                      @if (tc.output !== undefined) {
-                        <details class="agent-details-block" [open]="tc.output?.['valid'] === false">
+                      @if (hasFields(tc.arguments)) {
+                        <details class="agent-details-block" open>
+                          <summary>Arguments</summary>
+                          <pre class="agent-json-block">{{tc.arguments | json}}</pre>
+                        </details>
+                      } @else if (tc.toolName !== 'inspect_job_media' && tc.toolName !== 'list_installed_fonts') {
+                        <em>Arguments not recorded</em>
+                      }
+                      @if (hasFields(tc.output)) {
+                        <details class="agent-details-block" open>
                           <summary>Tool Output</summary>
                           <pre class="agent-json-block">{{tc.output | json}}</pre>
                         </details>
+                      } @else if (!tc.pending && !tc.error) {
+                        <em>Tool output not recorded</em>
                       }
                       @if (tc.error) {
                         <div class="tool-error-text">{{tc.error}}</div>
@@ -217,7 +238,7 @@
                 <pre class="agent-json-block">{{agentLog.errorEvidence}}</pre>
               }
             </div>
-          } @else if (agentLog.summary) {
+          } @else if (agentLog.summary && !summaryInChat) {
             <div class="agent-outcome-banner success">
               <strong>Agent Summary:</strong> {{agentLog.summary}}
             </div>

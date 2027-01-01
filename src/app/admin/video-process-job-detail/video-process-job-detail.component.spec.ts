@@ -1,4 +1,5 @@
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DARK_THEME, DarkThemeService, UIDialog, UIDialogRef, UIToast } from '@irohalab/deneb-ui';
@@ -139,6 +140,95 @@ describe('VideoProcessJobDetailComponent', () => {
         expect(component.errorInfo?.message).toBe('No Chinese subtitle stream found');
         component.ngOnDestroy();
     });
+
+    it('shows the actual calls and matched tool results without needing assistant text', () => {
+        const {stream, fixture, chat, timestamp} = setupChat();
+        const args = {nodes: [{id: 'v', type: 'validate'}]};
+        stream.next({
+            type: 'assistant_turn', turn: 1, timestamp, assistantContent: null,
+            toolCalls: [
+                {toolCallId: 'inspect', toolName: 'inspect_job_media', arguments: {}},
+                {toolCallId: 'compile', toolName: 'compile_and_dry_run_plan', arguments: args}
+            ]
+        });
+        fixture.detectChanges();
+        const [inspect, compile] = chat.querySelectorAll<HTMLElement>('.agent-tool-item');
+        expect(inspect.innerText).toContain('inspect_job_media');
+        expect(inspect.innerText).not.toContain('Arguments');
+        expect(compile.innerText).toContain('compile_and_dry_run_plan');
+        expect(compile.innerText).toContain('validate');
+        expect(JSON.parse(compile.querySelector('pre').textContent)).toEqual(args);
+        expect(chat.innerText).toContain('Running...');
+
+        stream.next({
+            type: 'tool_result', turn: 1, timestamp, toolCallId: 'compile', toolName: 'compile_and_dry_run_plan',
+            durationMs: 50, output: {valid: true, actionIds: ['v']}
+        });
+        stream.next({
+            type: 'tool_result', turn: 1, timestamp, toolCallId: 'inspect', toolName: 'inspect_job_media',
+            durationMs: 21, output: {videoFile: {subtitleStreamCount: 0, title: '<em>title</em>'}}
+        });
+        const summary = 'Verified passthrough.';
+        stream.next({type: 'assistant_turn', turn: 2, timestamp, assistantContent: summary, toolCalls: []});
+        stream.next({type: 'finish', timestamp, status: 'succeeded', summary});
+        stream.complete();
+        fixture.detectChanges();
+        expect(inspect.innerText).toContain('subtitleStreamCount');
+        expect(inspect.innerText).toContain('<em>title</em>');
+        expect(inspect.querySelector('pre em')).toBeNull();
+        expect(compile.innerText).toContain('actionIds');
+        expect(compile.innerText).toContain('Dry-run verified');
+        expect(chat.textContent.split(summary).length).toBe(2);
+        expect(chat.innerText).not.toContain('Running...');
+        inspect.querySelector('summary').click();
+        expect(inspect.innerText).not.toContain('subtitleStreamCount');
+    });
+
+    it('distinguishes missing historical tool payloads from a live call and keeps errors visible', () => {
+        const {stream, fixture, chat, timestamp} = setupChat();
+        stream.next({
+            type: 'assistant_turn', turn: 1, timestamp, assistantContent: null,
+            toolCalls: [{toolCallId: 'sample', toolName: 'sample_subtitle', arguments: {}}]
+        });
+        stream.next({
+            type: 'tool_result', turn: 1, timestamp, toolCallId: 'sample', toolName: 'sample_subtitle',
+            durationMs: 21, output: {}
+        });
+        stream.next({type: 'finish', timestamp, status: 'aborted', errorMessage: 'Missing audio track'});
+        fixture.detectChanges();
+        expect(chat.innerText).toContain('Arguments not recorded');
+        expect(chat.innerText).toContain('Tool output not recorded');
+        expect(chat.querySelector('.agent-tool-item details')).toBeNull();
+        expect(chat.querySelector('.agent-assistant-msg')).toBeNull();
+        expect(chat.innerText).toContain('Missing audio track');
+    });
+
+    function setupChat() {
+        const stream = new Subject<AgentLogStreamEvent>();
+        job.jobMessage.useAgent = true;
+        managerService.streamingAgentLog.and.returnValue(stream);
+        TestBed.configureTestingModule({
+            imports: [VideoProcessJobDetailComponent],
+            providers: [
+                provideZoneChangeDetection(),
+                {provide: ActivatedRoute, useValue: {params: of({id: job.id})}},
+                {provide: Router, useValue: router},
+                {provide: Title, useValue: title},
+                {provide: UIDialog, useValue: {}},
+                {provide: UIToast, useValue: {makeText: () => ({show: jasmine.createSpy('show')})}},
+                {provide: DarkThemeService, useValue: {themeChange: of(DARK_THEME)}},
+                {provide: VideoProcessManagerService, useValue: managerService},
+                {provide: AdminService, useValue: adminService}
+            ]
+        });
+        const fixture = TestBed.createComponent(VideoProcessJobDetailComponent);
+        fixture.detectChanges();
+        const timestamp = '2026-12-11T15:00:00.000Z';
+        stream.next({type: 'start', timestamp, model: 'planner', initialPrompt: ''});
+        fixture.detectChanges();
+        const chat = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role=log]');
+        return {stream, fixture, chat, timestamp};
+    }
 
     function createComponent(route: ActivatedRoute,
                              dialogRef?: UIDialogRef<VideoProcessJobDetailComponent>): VideoProcessJobDetailComponent {

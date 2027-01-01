@@ -24,18 +24,20 @@
   }
   .agent-rule-note,
   .agent-log-empty,
-  .agent-turn-header .turn-timestamp,
-  .agent-turn-header .turn-tokens,
+  .agent-turn-header,
   .agent-tool-item .tool-duration {
     color: darken(@darkForeground, 20%);
   }
-  .agent-turn-card {
-    background-color: darken(@darkPanelBg, 2%);
-    border-color: @darkBorderColor;
+  .agent-turn-header .turn-badge {
+    color: #56dacf;
   }
-  .agent-assistant-msg,
-  .agent-tool-item {
-    background-color: @darkPanelBg;
+  .agent-request {
+    background-color: mix(#4285d4, @darkPanelBg, 18%);
+  }
+  .agent-assistant-msg {
+    background-color: mix(#00b5ad, @darkPanelBg, 14%);
+  }
+  .agent-tool-item:not(.has-error) {
     border-color: @darkBorderColor;
   }
   .agent-json-block {

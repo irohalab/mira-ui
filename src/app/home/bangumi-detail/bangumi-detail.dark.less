@@ -32,7 +32,11 @@
 
 .dark-episode-list() {
   .episode-list {
-    background-color: transparent;
+    background-color: @darkBackground;
+    .dark-dropdown();
+    .extend-menu-button {
+      color: @darkLinkColor;
+    }
     .episode-layout-button-groups {
       > .layout-button {
         color: @darkLinkColor;
