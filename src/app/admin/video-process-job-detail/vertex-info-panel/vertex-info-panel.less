@@ -73,6 +73,34 @@
   }
   > .log-wrapper {
     height: 40rem;
+    &:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+    }
+    stream-log-viewer {
+      flex: 1;
+      min-height: 0;
+    }
+  }
+}
+
+.ffmpeg-status {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid @darkBorderColor;
+  background: #1f1f1f;
+  color: @darkForeground;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  .ffmpeg-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    progress {
+      flex: 1;
+      min-width: 0;
+      accent-color: #21baad;
+    }
   }
 }
 
