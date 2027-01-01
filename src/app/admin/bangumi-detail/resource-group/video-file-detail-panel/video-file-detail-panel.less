@@ -85,7 +85,8 @@
 
 .panel-actions {
   display: flex;
-  flex: 0 0 auto;
+  flex-wrap: wrap;
+  max-width: 70%;
   align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
@@ -456,7 +457,7 @@
   }
 
   .panel-actions {
-    flex-wrap: wrap;
+    max-width: none;
   }
 
   .video-file-switcher {

@@ -10,6 +10,7 @@ export class VideoFileAdminEntity {
     torrentId?: string;
     downloadUrl?: string;
     status!: number;
+    retranslatableLanguages?: string[];
     resolutionW?: number;
     resolutionH?: number;
     duration?: number;

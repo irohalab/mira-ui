@@ -67,7 +67,10 @@
           <tr>
             <td>Mode:</td>
             <td colspan="3">
-              @if (job.jobMessage?.useAgent) {
+              @if (job.jobMessage?.operation === 'retranslate') {
+                <span class="ui mini teal label">Retranslation</span>
+                {{job.jobMessage.targetSubtitleLanguage}}
+              } @else if (hasPlanner) {
                 <span class="ui mini teal label">AI Agent</span>
                 @if (job.jobMessage?.agentConfig?.requirement) {
                   <span class="agent-rule-note">{{job.jobMessage.agentConfig.requirement}}</span>
@@ -83,7 +86,9 @@
       </table>
     </div>
   }
-  @if (job && job.status === eJobStatus.UnrecoverableError ) {
+  @if (job?.jobMessage?.retranslationError) {
+    <div class="ui negative message" role="alert">{{job.jobMessage.retranslationError}}</div>
+  } @else if (job && job.status === eJobStatus.UnrecoverableError ) {
     <div class="ui segment section-card" [ngClass]="{inverted: isDarkTheme}">
       <div class="ui header">Error Info</div>
       @if (errorInfo) {
@@ -100,7 +105,7 @@
       }
     </div>
   }
-  @if (job?.jobMessage?.useAgent) {
+  @if (hasPlanner) {
     <div class="ui segment section-card agent-log-card" [ngClass]="{inverted: isDarkTheme}">
       <div class="agent-log-header">
         <div class="agent-log-title-group">

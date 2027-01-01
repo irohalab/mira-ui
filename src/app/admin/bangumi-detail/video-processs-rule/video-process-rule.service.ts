@@ -141,4 +141,11 @@ export class VideoProcessRuleService extends BaseService {
             null
         ).pipe(catchError(this.handleError));
     }
+
+    retranslateSubtitles(videoFileId: string, language: string): Observable<{requestId: string}> {
+        return this._httpClient.post<{requestId: string}>(
+            `${environment.resourceProvider}/admin/video-process/video-file/${videoFileId}/retranslate`,
+            {language}
+        ).pipe(catchError(error => this.handleRuleError(error)));
+    }
 }

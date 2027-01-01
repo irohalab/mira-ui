@@ -52,6 +52,22 @@
             Re-process
           </button>
         }
+        @if (isPersisted && videoFile?.status === videoFileStatus.downloaded) {
+          @for (language of videoFile.retranslatableLanguages; track language) {
+            <button
+              class="ui small basic labeled icon button"
+              [ngClass]="{inverted: isDarkTheme}"
+              type="button"
+              [disabled]="handlingConvert || saving || deleting || ownershipChanged"
+              confirmDialog
+              dialogTitle="Retranslate {{language}} subtitles?"
+              dialogContent="Run AI translation again using the saved video’s audio, archived original subtitles, current rule and latest guide. Only the {{language}} subtitle will be replaced. The video will not change."
+              (onConfirm)="retranslateSubtitles(language)">
+              <i class="language icon" aria-hidden="true"></i>
+              Retranslate subtitles ({{language}})
+            </button>
+          }
+        }
       }
       @if (!loading && !loadError && videoFileForm) {
         @if (isPersisted && ownershipChanged) {
@@ -397,12 +413,21 @@
                 @if (videoProcessJob) {
                   <dl class="job-facts">
                     <div><dt>Job ID</dt><dd>{{videoProcessJob.id}}</dd></div>
-                    <div><dt>Action</dt><dd>{{videoProcessJob.progress + 1}} / {{videoProcessJob.jobMessage?.actions?.length || 0}}</dd></div>
+                    @if (videoProcessJob.jobMessage?.operation === 'retranslate') {
+                      <div><dt>Target</dt><dd>{{videoProcessJob.jobMessage.targetSubtitleLanguage}}</dd></div>
+                      @if (videoProcessJob.jobMessage.retranslationError) {
+                        <div role="alert"><dt>Error</dt><dd>{{videoProcessJob.jobMessage.retranslationError}}</dd></div>
+                      }
+                    } @else {
+                      <div><dt>Action</dt><dd>{{videoProcessJob.progress + 1}} / {{videoProcessJob.jobMessage?.actions?.length || 0}}</dd></div>
+                    }
                     <div>
                       <dt>Type</dt>
                       <dd>
                         {{videoProcessJob.jobMessage?.jobType || 'N/A'}}
-                        @if (videoProcessJob.jobMessage?.useAgent) {
+                        @if (videoProcessJob.jobMessage?.operation === 'retranslate') {
+                          <span class="ui mini teal label">Retranslation</span>
+                        } @else if (videoProcessJob.jobMessage?.useAgent) {
                           <span class="ui mini teal label">AI Agent</span>
                         }
                       </dd>

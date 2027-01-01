@@ -1,7 +1,8 @@
 import { FormBuilder } from '@angular/forms';
+import { fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DARK_THEME, DarkThemeService, UIDialog, UIDialogRef, UIToast } from '@irohalab/deneb-ui';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { DownloadJob } from '../../../../entity/DownloadJob';
 import { DownloadJobStatus } from '../../../../entity/DownloadJobStatus';
 import { VideoFileAdminEntity } from '../../../../entity/admin/VideoFileAdminEntity';
@@ -85,7 +86,8 @@ describe('VideoFileDetailPanelComponent', () => {
         ruleService = jasmine.createSpyObj<VideoProcessRuleService>('VideoProcessRuleService', [
             'listRulesByBangumi',
             'deleteRule',
-            'createJobFromVideoFile'
+            'createJobFromVideoFile',
+            'retranslateSubtitles'
         ]);
         downloadManagerService = jasmine.createSpyObj<DownloadManagerService>('DownloadManagerService', [
             'list_jobs',
@@ -198,6 +200,34 @@ describe('VideoFileDetailPanelComponent', () => {
         expect(component.hasBangumiWideRule).toBeTrue();
         expect(component.hasApplicableRule).toBeTrue();
     });
+
+    it('requests only a published language and links the new job instead of an older conversion', fakeAsync(() => {
+        videoFile.retranslatableLanguages = ['zh-Hans'];
+        const accepted = new Subject<{requestId: string}>();
+        ruleService.retranslateSubtitles.and.returnValue(accepted);
+        const previous = {
+            id: 'old', status: VideoProcessJobStatus.Finished, jobMessage: {videoId: videoFile.id}
+        } as VideoProcessJob;
+        const replacement = {
+            id: 'new', status: VideoProcessJobStatus.Finished,
+            jobMessage: {videoId: videoFile.id, operation: 'retranslate', requestId: 'request'}
+        } as VideoProcessJob;
+        videoProcessManagerService.listJobs.and.returnValues(of([previous]), of([previous]), of([previous, replacement]));
+        component.ngOnInit();
+        component.retranslateSubtitles('fr');
+        component.retranslateSubtitles('zh-Hans');
+        component.retranslateSubtitles('zh-Hans');
+        expect(ruleService.retranslateSubtitles).toHaveBeenCalledOnceWith(videoFile.id, 'zh-Hans');
+        expect(ruleService.createJobFromVideoFile).not.toHaveBeenCalled();
+        expect(toastShow).not.toHaveBeenCalled();
+        accepted.next({requestId: 'request'});
+        accepted.complete();
+        tick();
+        expect(toastShow).toHaveBeenCalledWith('Retranslation requested.');
+        expect(component.videoProcessJob).toBe(previous);
+        tick(5000);
+        expect(component.videoProcessJob).toBe(replacement);
+    }));
 
     it('resolves one linked job of each type using the existing video ID predicates', () => {
         const downloadJob = {

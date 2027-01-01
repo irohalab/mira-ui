@@ -8,6 +8,10 @@ export class VideoProcessJobMessage implements MQMessage {
     public id: string;
     public bangumiId: string;
     public videoId: string;
+    public operation?: 'retranslate';
+    public requestId?: string;
+    public targetSubtitleLanguage?: string;
+    public retranslationError?: string;
     public actions: Action[];
     public useAgent?: boolean;
     public agentConfig?: AgentConfig | null;
