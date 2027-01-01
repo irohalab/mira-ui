@@ -1,11 +1,9 @@
 
-import {fromEvent as observableFromEvent,  Subscription ,  Observable } from 'rxjs';
+import { fromEvent as observableFromEvent, Subscription } from 'rxjs';
 
 import {map, tap, filter} from 'rxjs/operators';
 import { VideoPlayer } from '../video-player.component';
-import { VideoPlayerService } from '../video-player.service';
 import { VideoCapture } from './video-capture.service';
-export type KeyMapDict = {[key: string]: number};
 export const KEY_MAP = {
     ENTER: 13,
     ESC: 27,
@@ -14,6 +12,7 @@ export const KEY_MAP = {
     RIGHT_ARROW: 39,
     C: 67,
     M: 77,
+    S: 83,
     EQUAL_SIGN: 187,
     COMMA: 188,
     DASH: 189,
@@ -45,17 +44,20 @@ export class VideoPlayerShortcuts {
                     this.focus = false
                 })
         );
+        const keyCode = (event: KeyboardEvent) => event.key?.toLowerCase() === 's' ? KEY_MAP.S : event.which;
+        const handlesShortcut = (event: KeyboardEvent) => {
+            if (event.which === KEY_MAP.ESC) {
+                return videoPlayer.isWebFullscreen
+                    && !(event.target instanceof Element && event.target.closest('video-player-help-dialog'));
+            }
+            if (keyCode(event) === KEY_MAP.S) {
+                return this.focus && !!videoPlayer.subtitles.tracks().length
+                    && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+            }
+            return this.focus && Object.values(KEY_MAP).includes(event.which);
+        };
         this._subscription.add(
-            observableFromEvent<KeyboardEvent>(_hostElement, 'keydown').pipe(
-                filter((event: KeyboardEvent) => {
-                    if (event.which === KEY_MAP.ESC) {
-                        return videoPlayer.isWebFullscreen
-                            && !(event.target instanceof Element && event.target.closest('video-player-help-dialog'));
-                    }
-                    return this.focus && Object.keys(KEY_MAP)
-                        .map(name => (KEY_MAP as KeyMapDict)[name])
-                        .some(code => event.which === code);
-                }),)
+            observableFromEvent<KeyboardEvent>(_hostElement, 'keydown').pipe(filter(handlesShortcut))
                 .subscribe((event: KeyboardEvent) => {
                     event.preventDefault();
                     event.stopPropagation();
@@ -63,22 +65,12 @@ export class VideoPlayerShortcuts {
         );
         this._subscription.add(
             observableFromEvent<KeyboardEvent>(_hostElement, 'keyup').pipe(
-                filter((event: KeyboardEvent) => {
-                    if (event.which === KEY_MAP.ESC) {
-                        return videoPlayer.isWebFullscreen
-                            && !(event.target instanceof Element && event.target.closest('video-player-help-dialog'));
-                    }
-                    return this.focus && Object.keys(KEY_MAP)
-                        .map(name => (KEY_MAP as KeyMapDict)[name])
-                        .some(code => event.which === code);
-                }),
+                filter(handlesShortcut),
                 tap((event: KeyboardEvent) => {
                     event.preventDefault();
                     event.stopPropagation();
                 }),
-                map((event: KeyboardEvent) => {
-                    return event.which;
-                }),)
+                map(keyCode),)
                 .subscribe((code: number) => {
                     switch (code) {
                         case KEY_MAP.ESC:
@@ -108,6 +100,9 @@ export class VideoPlayerShortcuts {
                             break;
                         case KEY_MAP.M:
                             videoPlayer.toggleMuted();
+                            break;
+                        case KEY_MAP.S:
+                            videoPlayer.subtitles.toggle();
                             break;
                         case KEY_MAP.C:
                             if (!videoPlayer.isFloatPlay) {

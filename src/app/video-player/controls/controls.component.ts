@@ -30,6 +30,7 @@ import { VideoPlayButton } from './play-button/play-button.component';
 import { VideoVolumeControl } from './volume-control/volume-control.component';
 import { VideoTimeIndicator } from './time-indicator/time-indicator.component';
 import { VideoPlayerHelpButton } from './help-button/help-button.component';
+import { VideoSubtitleButton } from './subtitle-button/subtitle-button.component';
 import { VideoPlayerConfigButton } from './config-button/config-button.component';
 import { VideoCaptureButton } from './capture-button/capture-button.component';
 import { VideoTheaterButton } from './theater-button/theater-button.component';
@@ -76,7 +77,7 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from './control-host';
     },
     providers: [{provide: VIDEO_CONTROL_HOST, useExisting: forwardRef(() => VideoControls)}],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoTheaterButton, VideoWebFullscreenButton, VideoFullscreenButton]
+    imports: [NgClass, CapturedFrameList, VideoNextEpisodeOverlay, LastPositionOverlayComponent, VideoPlayerScrubBar, VideoPlayButton, VideoVolumeControl, VideoTimeIndicator, VideoSubtitleButton, VideoPlayerHelpButton, VideoPlayerConfigButton, VideoCaptureButton, VideoTheaterButton, VideoWebFullscreenButton, VideoFullscreenButton]
 })
 export class VideoControls implements OnInit, OnDestroy, AfterViewInit, VideoControlHost {
     private _subscription = new Subscription();

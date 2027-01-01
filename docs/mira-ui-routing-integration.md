@@ -364,8 +364,29 @@ dimensions without waiting for a network request. Route resolution changes only
 uses each track's own URL, never the video's route token. A route change for
 the same video preserves the selection. Changing releases removes the old
 track, cancels pending SubRip downloads and revokes temporary WebVTT URLs.
-The first AI track starts enabled; choose **Off** in playback settings to
-disable it. Subtitle load failures do not trigger video failover.
+The first AI track starts enabled by default. Use **CC** on the desktop or
+touch controls, or **S** with the player focused, to toggle subtitles. **C**
+still captures a frame. **Settings → Subtitles** selects a language, changes
+the appearance, or merges line breaks within individual cues. The player
+remembers the enabled state, preferred language and style, not track URLs.
+If a release lacks the preferred language, it uses the first available track
+without replacing that preference. Subtitle load failures do not trigger
+video failover.
+
+`VideoSubtitlesDirective` binds the release's tracks to the `<video>` element.
+Angular cancels its SubRip resource and runs track cleanup when the selection
+changes or the directive is destroyed. `SubtitleSettingsService` is scoped to
+the player so the controls and overlay share preferences without reloading
+tracks on style changes.
+
+The browser parses and times WebVTT, including converted SubRip.
+`VideoSubtitleOverlayComponent` draws active cues over the visible picture.
+At 100% scale, text is 5% of the picture height (minimum 12px).
+Unpositioned cues stack upward from the
+configured bottom margin, clearing the controls while visible. Use WebVTT
+`line:5%` or a leading SubRip `{\an8}` for top text; overlap alone does not
+identify on-screen text. Video-only fullscreen, Picture-in-Picture and complex
+WebVTT layouts use the browser renderer, where appearance controls may differ.
 
 Preferred flow:
 

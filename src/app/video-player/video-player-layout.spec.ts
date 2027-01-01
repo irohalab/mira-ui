@@ -9,7 +9,7 @@ import { PersistStorage } from '../user-service';
 import { VideoConfigPanelComponent } from './controls/config-button/config-panel/config-panel.component';
 import { VideoTheaterButton } from './controls/theater-button/theater-button.component';
 import { VideoWebFullscreenButton } from './controls/web-fullscreen-button/web-fullscreen-button.component';
-import { CONTROL_FADE_OUT_TIME } from './core/helpers';
+import { CONTROL_FADE_OUT_TIME, VideoPlayerHelpers } from './core/helpers';
 import { CorePlayer } from './core/settings';
 import { VideoCapture } from './core/video-capture.service';
 import { PlaybackRoutingService } from './routing/playback-routing.service';
@@ -54,11 +54,12 @@ describe('VideoPlayer cinema layout and theater mode', () => {
                         unregisterVideoElement: jasmine.createSpy('unregisterVideoElement'),
                         registerPreviewContainer: jasmine.createSpy('registerPreviewContainer'),
                         unregisterPreviewContainer: jasmine.createSpy('unregisterPreviewContainer'),
+                        capture: jasmine.createSpy('capture'),
                         capturedFrames: new Subject()
                     }
                 },
                 { provide: UIDialog, useValue: { open: jasmine.createSpy('open') } },
-                { provide: UIPopover, useValue: { createPopover: jasmine.createSpy('createPopover') } },
+                UIPopover,
                 { provide: UIPopoverRef, useValue: jasmine.createSpyObj('UIPopoverRef', ['close', 'updatePosition']) },
                 { provide: PlaybackRoutingService, useValue: {
                     preference: {mode: 'auto'}, activeRouteChanged: of(null), listActiveBackends: () => of([])
@@ -70,6 +71,25 @@ describe('VideoPlayer cinema layout and theater mode', () => {
 
         fixture = TestBed.createComponent(VideoPlayer);
         player = fixture.componentInstance;
+    });
+
+    it('binds subtitles on the first render when the video file is supplied as an Angular input', () => {
+        const file = Object.assign(new VideoFile(), {url: '/preview.mp4', episode: new Episode()});
+        spyOn(HTMLMediaElement.prototype, 'load');
+        spyOn(player, 'play');
+        fixture.componentRef.setInput('videoFile', file);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('track')).toBeNull();
+
+        const url = URL.createObjectURL(new Blob(['WEBVTT\n\n'], {type: 'text/vtt'}));
+        try {
+            fixture.componentRef.setInput('videoFile', {...file,
+                subtitleTracks: [{language: 'en', origin: 'ai', format: 'vtt', url}]});
+            fixture.detectChanges();
+            expect(fixture.nativeElement.querySelector('track').src).toBe(url);
+        } finally {
+            URL.revokeObjectURL(url);
+        }
     });
 
     it('switches WebVTT off in playback settings and hides the control for a burn-in release', fakeAsync(() => {
@@ -88,29 +108,190 @@ describe('VideoPlayer cinema layout and theater mode', () => {
             player.setData(episode, series, episode, file, 0);
             fixture.detectChanges();
             const el: HTMLTrackElement = fixture.nativeElement.querySelector('video track');
-            expect(el.track.mode).toBe('showing');
+            expect(el.track.mode).toBe('hidden');
             expect(el.src).toBe(url);
             expect(el.srclang).toBe('zh-Hans');
             const panel = TestBed.createComponent(VideoConfigPanelComponent);
             panel.componentInstance.subtitles = player.subtitles;
             panel.detectChanges();
+            expect(panel.nativeElement.querySelector('#playback-subtitle')).toBeNull();
+            panel.nativeElement.querySelector('.subtitle-menu').click();
+            panel.detectChanges();
             tick();
+            expect(panel.nativeElement.querySelector('#playback-route')).toBeNull();
+            const scale: HTMLInputElement = panel.nativeElement.querySelector('input[type=range]');
+            scale.value = '120';
+            scale.dispatchEvent(new Event('input'));
+            expect(player.subtitles.settings.preferences().fontScale).toBe(120);
+            panel.nativeElement.querySelector('.subtitle-style button').click();
+            expect(player.subtitles.settings.preferences().fontScale).toBe(100);
             const select: HTMLSelectElement = panel.nativeElement.querySelector('#playback-subtitle');
             expect(select.selectedOptions[0].text).toBe('zh-Hans (AI)');
             select.selectedIndex = 0;
             select.dispatchEvent(new Event('change'));
+            fixture.detectChanges();
             expect(fixture.nativeElement.querySelector('track')).toBeNull();
             select.selectedIndex = 1;
             select.dispatchEvent(new Event('change'));
+            fixture.detectChanges();
             expect(fixture.nativeElement.querySelector('track')).not.toBeNull();
             player.setData(episode, series, episode, next, 0);
+            fixture.detectChanges();
             panel.detectChanges();
             expect(fixture.nativeElement.querySelector('track')).toBeNull();
             expect(panel.nativeElement.querySelector('#playback-subtitle')).toBeNull();
+            expect(panel.nativeElement.querySelector('#playback-route')).not.toBeNull();
+            expect(fixture.nativeElement.querySelector('video-subtitle-button button')).toBeNull();
         } finally {
             URL.revokeObjectURL(url);
         }
     }));
+
+    for (const touch of [false, true]) {
+        it(`toggles subtitles independently of playback on ${touch ? 'touch' : 'desktop'} controls`, () => {
+            spyOn(VideoPlayerHelpers, 'isMobileDevice').and.returnValue(touch);
+            const episode = new Episode();
+            const url = URL.createObjectURL(new Blob(['WEBVTT\n\n'], {type: 'text/vtt'}));
+            const file = Object.assign(new VideoFile(), {id: 'video', episode,
+                subtitleTracks: [{language: 'en', origin: 'ai', format: 'vtt', url}]});
+            const host: HTMLElement = fixture.nativeElement;
+            const togglePlay = spyOn(player, 'togglePlayAndPause');
+            try {
+                player.setData(episode, new Bangumi(), episode, file, 0);
+                fixture.detectChanges();
+                const controls = host.querySelector(touch ? 'video-touch-controls' : 'video-controls');
+                const button = controls.querySelector('video-subtitle-button button') as HTMLButtonElement;
+                expect(button.getAttribute('aria-pressed')).toBe('true');
+                button.click();
+                fixture.detectChanges();
+                expect(button.getAttribute('aria-pressed')).toBe('false');
+                expect(host.querySelector('track')).toBeNull();
+                button.click();
+                fixture.detectChanges();
+                expect(host.querySelector('track').srclang).toBe('en');
+                expect(togglePlay).not.toHaveBeenCalled();
+                if (touch) {
+                    controls.querySelector<HTMLElement>('video-player-config-button').click();
+                    TestBed.tick();
+                    const popup = document.querySelector('video-config-panel');
+                    popup.querySelector<HTMLButtonElement>('.subtitle-menu').click();
+                    TestBed.tick();
+                    const margin = popup.querySelector<HTMLInputElement>('input[max="30"]');
+                    margin.value = '15';
+                    margin.dispatchEvent(new Event('input'));
+                    expect(player.subtitles.settings.preferences().bottomMargin).toBe(15);
+                    popup.querySelector<HTMLButtonElement>('.subtitle-menu').click();
+                    TestBed.tick();
+                    expect(popup.querySelector('#playback-route')).not.toBeNull();
+                    fixture.destroy();
+                    TestBed.tick();
+                    expect(popup.isConnected).toBeFalse();
+                } else {
+                    host.focus();
+                    const key = (keyCode: number, ctrlKey = false) => new KeyboardEvent('keyup', {keyCode, ctrlKey, cancelable: true});
+                    expect(host.dispatchEvent(key(83, true))).toBeTrue();
+                    expect(host.dispatchEvent(key(67))).toBeFalse();
+                    expect(TestBed.inject(VideoCapture).capture).toHaveBeenCalledTimes(1);
+                    expect(host.querySelector('track')).not.toBeNull();
+                    expect(host.dispatchEvent(new KeyboardEvent('keyup', {key: 's', cancelable: true}))).toBeFalse();
+                    fixture.detectChanges();
+                    expect(host.querySelector('track')).toBeNull();
+                }
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        });
+    }
+
+    it('lays out overlapping native cues inside the picture and switches rendering for video-only playback', async () => {
+        const webvtt = `WEBVTT
+
+00:00:00.000 --> 00:00:30.000 line:5%
+Sign
+
+00:00:00.000 --> 00:00:20.000
+One &amp; two
+Three
+
+00:00:00.000 --> 00:00:10.000
+Second speaker
+`;
+        const url = URL.createObjectURL(new Blob([webvtt], {type: 'text/vtt'}));
+        const host: HTMLElement = fixture.nativeElement;
+        const episode = new Episode();
+        const file = Object.assign(new VideoFile(), {id: 'video', episode, resolutionW: 1920, resolutionH: 1080,
+            subtitleTracks: [{language: 'en', origin: 'ai', format: 'vtt', url}]});
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 180;
+        const stream = canvas.captureStream();
+        try {
+            player.setData(episode, new Bangumi(), episode, file, 0);
+            fixture.detectChanges();
+            const video = host.querySelector('video');
+            const track = host.querySelector('track').track;
+            const cuesReady = new Promise<void>(resolve => {
+                track.addEventListener('cuechange', () => resolve(), {once: true});
+            });
+            video.srcObject = stream;
+            video.muted = true;
+            canvas.getContext('2d').fillRect(0, 0, 320, 180);
+            await Promise.all([video.play(), cuesReady]);
+            video.pause();
+            host.style.width = '640px';
+            host.style.height = '480px';
+            fixture.detectChanges();
+            const picture = host.querySelector<HTMLElement>('.subtitle-picture');
+            const [sign, dialogue, speaker] = host.querySelectorAll<HTMLElement>('video-subtitle-cue');
+            expect(picture.offsetHeight).toBe(360);
+            expect(getComputedStyle(picture).fontSize).toBe('18px');
+            const text = dialogue.querySelector('span');
+            expect(getComputedStyle(text).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+            expect(parseFloat(getComputedStyle(text).webkitTextStrokeWidth)).toBeGreaterThan(0);
+            expect(sign.offsetTop).toBe(18);
+            expect(dialogue.innerText).toBe('One & two\nThree');
+            expect(dialogue.offsetTop + dialogue.offsetHeight).toBeCloseTo(342, 0);
+            expect(speaker.getBoundingClientRect().bottom).toBeLessThanOrEqual(dialogue.getBoundingClientRect().top);
+
+            host.style.height = '360px';
+            fixture.detectChanges();
+            expect(dialogue.offsetTop + dialogue.offsetHeight).toBeLessThan(330);
+            host.querySelector('video-controls').dispatchEvent(new MouseEvent('mouseleave'));
+            player.subtitles.settings.updateStyle({fontScale: 150, bottomMargin: 10, mergeLines: true,
+                outline: false, color: '#ffff00', backdrop: true, opacity: 80});
+            fixture.detectChanges();
+            expect(getComputedStyle(picture).fontSize).toBe('27px');
+            expect(dialogue.innerText).toBe('One & two Three');
+            expect(speaker.innerText).toBe('Second speaker');
+            expect(speaker.getBoundingClientRect().bottom).toBeLessThanOrEqual(dialogue.getBoundingClientRect().top);
+            expect(getComputedStyle(text).webkitTextStrokeWidth).toBe('0px');
+            expect(getComputedStyle(text).color).toBe('rgb(255, 255, 0)');
+            expect(getComputedStyle(text).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+            expect(getComputedStyle(picture).opacity).toBe('0.8');
+            expect(dialogue.offsetTop + dialogue.offsetHeight).toBeCloseTo(324, 0);
+            expect(sign.offsetTop).toBe(18);
+
+            video.dispatchEvent(new Event('enterpictureinpicture'));
+            fixture.detectChanges();
+            expect(track.mode).toBe('showing');
+            expect(host.querySelector('.subtitle-picture')).toBeNull();
+            const positioned = track.cues[0] as VTTCue;
+            positioned.line = 100;
+            video.dispatchEvent(new Event('leavepictureinpicture'));
+            fixture.detectChanges();
+            expect(track.mode).toBe('hidden');
+            expect(host.querySelectorAll('video-subtitle-cue').length).toBe(3);
+            const bottom = host.querySelector('video-subtitle-cue').getBoundingClientRect().bottom;
+            expect(bottom).toBeCloseTo(video.getBoundingClientRect().bottom, 0);
+            player.subtitles.toggle();
+            fixture.detectChanges();
+            expect(host.querySelector('track')).toBeNull();
+            expect(host.querySelector('.subtitle-picture')).toBeNull();
+        } finally {
+            stream.getTracks().forEach(track => track.stop());
+            URL.revokeObjectURL(url);
+        }
+    });
 
     it('bounds player width to its .theater-backdrop column in two-column mode and expands in theater mode', fakeAsync(() => {
         const backdrop = document.createElement('div');
