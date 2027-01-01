@@ -21,7 +21,7 @@ import { AdminNavbar } from '../admin-navbar/admin-navbar.component';
 import { ConfirmDialogDirective } from '../../confirm-dialog/confirm-dialog.directive';
 import { VertexGraphComponent } from './vertex-graph/vertex-graph.component';
 import { StreamLogViewerComponent } from './stream-log-viewer/stream-log-viewer.component';
-import { JsonPipe, NgClass } from '@angular/common';
+import { DatePipe, JsonPipe, NgClass } from '@angular/common';
 import { ResourceGroup } from '../../entity/ResourceGroup';
 import { VideoFile } from '../../entity/video-file';
 import { BangumiAdminEntity } from '../../entity/admin/BangumiAdminEntity';
@@ -36,7 +36,7 @@ import { reportError } from '../../../helpers/error-reporting';
     templateUrl: './video-process-job-detail.html',
     styleUrls: ['./video-process-job-detail.less'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [AdminNavbar, ConfirmDialogDirective, VertexGraphComponent, StreamLogViewerComponent, NgClass, JsonPipe]
+    imports: [AdminNavbar, ConfirmDialogDirective, VertexGraphComponent, StreamLogViewerComponent, NgClass, JsonPipe, DatePipe]
 })
 export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterViewInit {
     private _subscription = new Subscription();
@@ -306,6 +306,10 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
                     this.agentLogStreaming = false;
                 }
             });
+    }
+
+    hasFields(value: Record<string, unknown> | undefined): boolean {
+        return !!value && Object.keys(value).length > 0;
     }
 
     private applyAgentLogEvent(event: AgentLogStreamEvent): void {
