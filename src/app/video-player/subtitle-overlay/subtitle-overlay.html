@@ -1,0 +1,18 @@
+@let prefs = preferences();
+<div class="subtitle-picture"
+     [class.controls-visible]="controlsVisible()"
+     [class.merge-lines]="prefs.mergeLines"
+     [class.outlined]="prefs.outline"
+     [class.backdrop]="prefs.backdrop"
+     [style.--aspect]="aspectRatio()"
+     [style.--font-scale]="prefs.fontScale / 100"
+     [style.--bottom-margin]="prefs.bottomMargin + '%'"
+     [style.--outline-color]="prefs.outlineColor"
+     [style.--backdrop-color]="prefs.backdropColor"
+     [style.--backdrop-opacity]="prefs.backdropOpacity + '%'"
+     [style.color]="prefs.color"
+     [style.opacity]="prefs.opacity / 100">
+    @for (cue of cues(); track cue) {
+        <video-subtitle-cue [cue]="cue"></video-subtitle-cue>
+    }
+</div>

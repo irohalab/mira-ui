@@ -11,6 +11,7 @@ import { VideoFullscreenButton } from '../controls/fullscreen-button/fullscreen-
 import { VideoPlayButton } from '../controls/play-button/play-button.component';
 import { VideoPlayerScrubBar } from '../controls/scrub-bar/scrub-bar.component';
 import { VideoPlayerConfigButton } from '../controls/config-button/config-button.component';
+import { VideoSubtitleButton } from '../controls/subtitle-button/subtitle-button.component';
 import { VIDEO_CONTROL_HOST, VideoControlHost } from '../controls/control-host';
 
 @Component({
@@ -29,7 +30,7 @@ import { VIDEO_CONTROL_HOST, VideoControlHost } from '../controls/control-host';
             transition('hide => show', animate('200ms ease-in'))
         ])
     ],
-    imports: [VideoFullscreenButton, VideoPlayButton, VideoPlayerScrubBar, VideoPlayerConfigButton],
+    imports: [VideoFullscreenButton, VideoPlayButton, VideoPlayerScrubBar, VideoPlayerConfigButton, VideoSubtitleButton],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{provide: VIDEO_CONTROL_HOST, useExisting: forwardRef(() => VideoTouchControls)}]
 })

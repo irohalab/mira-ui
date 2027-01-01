@@ -70,8 +70,11 @@ export class VideoPlayerConfigButton implements OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this._controls.keepShow(false);
         this._subscription.unsubscribe();
+        if (this._configPanelOpen) {
+            this._popoverRef.close();
+        }
+        this._controls.keepShow(false);
     }
 
 }

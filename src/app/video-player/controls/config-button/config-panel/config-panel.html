@@ -1,71 +1,125 @@
 <form class="config-panel-container ui form">
-    @if (subtitles?.tracks.length) {
+    @if (subtitles?.tracks().length) {
+        <button type="button" class="subtitle-menu" (click)="subtitleMenu = !subtitleMenu">
+            @if (subtitleMenu) {
+                <i class="chevron left icon" aria-hidden="true"></i>返回设置
+            } @else {
+                字幕
+                <span>{{subtitles.selected()?.language || '关闭'}}</span>
+                <i class="chevron right icon" aria-hidden="true"></i>
+            }
+        </button>
+    }
+    @if (subtitleMenu && subtitles?.tracks().length) {
+        @let settings = subtitles.settings;
+        @let prefs = settings.preferences();
         <div class="subtitle-field field">
-            <label for="playback-subtitle">字幕</label>
+            <label for="playback-subtitle">字幕语言</label>
             <select id="playback-subtitle" name="subtitle"
-                    [ngModel]="subtitles.selected" (ngModelChange)="subtitles.select($event)">
+                    [ngModel]="subtitles.selected()" (ngModelChange)="subtitles.select($event)">
                 <option [ngValue]="null">关闭</option>
-                @for (track of subtitles.tracks; track track.url) {
+                @for (track of subtitles.tracks(); track track.url) {
                     <option [ngValue]="track">{{track.language}} (AI)</option>
                 }
             </select>
         </div>
-    }
-    <div class="inline field">
-        <ui-toggle text="截图之后直接下载图片" [(ngModel)]="directDownload" name="direct_download"></ui-toggle>
-    </div>
-    <div class="inline field">
-        <ui-toggle text="自动播放下一集" [(ngModel)]="autoPlayNext" name="auto_play_next"></ui-toggle>
-    </div>
-    <div class="inline field">
-        <ui-toggle text="自动浮动播放器模式（滚动）" [(ngModel)]="autoFloatPlayWhenScroll" name="auto_float_play_when_scroll"></ui-toggle>
-    </div>
-    <div class="inline field">
-        <ui-toggle text="自动浮动播放器模式（外部）" [(ngModel)]="autoFloatPlayWhenLeave" name="auto_float_play_when_leave"></ui-toggle>
-    </div>
-    <div class="inline field">
-        <ui-toggle text="自动从上次播放的位置开始" [(ngModel)]="autoPlayFromLastPosition" name="auto_play_from_last_position"></ui-toggle>
-    </div>
-    <div class="routing-field field">
-        <label for="playback-route">播放线路</label>
-        <div class="routing-select-row">
-            <select id="playback-route"
-                    name="playback_route"
-                    [ngModel]="routeSelection"
-                    (ngModelChange)="onRouteSelectionChange($event)">
-                <option value="auto">自动（推荐）</option>
-                @if (preferredBackendUnavailable) {
-                    <option [value]="routeSelection" disabled>已保存的节点（当前不可用）</option>
+        <div class="subtitle-style">
+            <label>字体大小
+                <input #scale type="range" min="50" max="200" step="5" [value]="prefs.fontScale"
+                       (input)="settings.updateStyle({fontScale: scale.valueAsNumber})">
+                <span>{{prefs.fontScale}}%</span>
+            </label>
+            <label>底部边距
+                <input #margin type="range" min="0" max="30" [value]="prefs.bottomMargin"
+                       (input)="settings.updateStyle({bottomMargin: margin.valueAsNumber})">
+                <span>{{prefs.bottomMargin}}%</span>
+            </label>
+            <label>字体颜色
+                <input #color type="color" [value]="prefs.color" (input)="settings.updateStyle({color: color.value})">
+            </label>
+            <label>字幕不透明度
+                <input #opacity type="range" min="0" max="100" [value]="prefs.opacity"
+                       (input)="settings.updateStyle({opacity: opacity.valueAsNumber})">
+                <span>{{prefs.opacity}}%</span>
+            </label>
+            <ui-toggle text="描边" name="outline" [ngModel]="prefs.outline"
+                       (ngModelChange)="settings.updateStyle({outline: $event})"></ui-toggle>
+            <label>描边颜色
+                <input #outline type="color" [disabled]="!prefs.outline" [value]="prefs.outlineColor"
+                       (input)="settings.updateStyle({outlineColor: outline.value})">
+            </label>
+            <ui-toggle text="背景" name="backdrop" [ngModel]="prefs.backdrop"
+                       (ngModelChange)="settings.updateStyle({backdrop: $event})"></ui-toggle>
+            <label>背景颜色
+                <input #backdrop type="color" [disabled]="!prefs.backdrop" [value]="prefs.backdropColor"
+                       (input)="settings.updateStyle({backdropColor: backdrop.value})">
+            </label>
+            <label>背景不透明度
+                <input #alpha type="range" min="0" max="100" [disabled]="!prefs.backdrop" [value]="prefs.backdropOpacity"
+                       (input)="settings.updateStyle({backdropOpacity: alpha.valueAsNumber})">
+                <span>{{prefs.backdropOpacity}}%</span>
+            </label>
+            <ui-toggle text="合并字幕行" name="mergeLines" [ngModel]="prefs.mergeLines"
+                       (ngModelChange)="settings.updateStyle({mergeLines: $event})"></ui-toggle>
+            <button type="button" class="ui small inverted basic button" (click)="settings.resetStyle()">恢复默认字幕样式</button>
+        </div>
+    } @else {
+        <div class="inline field">
+            <ui-toggle text="截图之后直接下载图片" [(ngModel)]="directDownload" name="direct_download"></ui-toggle>
+        </div>
+        <div class="inline field">
+            <ui-toggle text="自动播放下一集" [(ngModel)]="autoPlayNext" name="auto_play_next"></ui-toggle>
+        </div>
+        <div class="inline field">
+            <ui-toggle text="自动浮动播放器模式（滚动）" [(ngModel)]="autoFloatPlayWhenScroll" name="auto_float_play_when_scroll"></ui-toggle>
+        </div>
+        <div class="inline field">
+            <ui-toggle text="自动浮动播放器模式（外部）" [(ngModel)]="autoFloatPlayWhenLeave" name="auto_float_play_when_leave"></ui-toggle>
+        </div>
+        <div class="inline field">
+            <ui-toggle text="自动从上次播放的位置开始" [(ngModel)]="autoPlayFromLastPosition" name="auto_play_from_last_position"></ui-toggle>
+        </div>
+        <div class="routing-field field">
+            <label for="playback-route">播放线路</label>
+            <div class="routing-select-row">
+                <select id="playback-route"
+                        name="playback_route"
+                        [ngModel]="routeSelection"
+                        (ngModelChange)="onRouteSelectionChange($event)">
+                    <option value="auto">自动（推荐）</option>
+                    @if (preferredBackendUnavailable) {
+                        <option [value]="routeSelection" disabled>已保存的节点（当前不可用）</option>
+                    }
+                    @for (group of backendGroups; track group.region) {
+                        <optgroup [label]="group.label">
+                            @for (backend of group.backends; track backend.id) {
+                                <option [value]="'backend:' + backend.id"
+                                        [disabled]="!isBackendAvailable(backend)">
+                                    {{backend.label}}{{isBackendAvailable(backend) ? '' : '（不可用）'}}
+                                </option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                @if (loadingBackends) {
+                    <i class="notched circle loading icon" title="正在加载线路"></i>
                 }
-                @for (group of backendGroups; track group.region) {
-                    <optgroup [label]="group.label">
-                        @for (backend of group.backends; track backend.id) {
-                            <option [value]="'backend:' + backend.id"
-                                    [disabled]="!isBackendAvailable(backend)">
-                                {{backend.label}}{{isBackendAvailable(backend) ? '' : '（不可用）'}}
-                            </option>
-                        }
-                    </optgroup>
+                @if (backendLoadFailed) {
+                    <button type="button" class="routing-retry-button" title="重新加载线路" (click)="loadBackends()">
+                        <i class="refresh icon"></i>
+                    </button>
                 }
-            </select>
-            @if (loadingBackends) {
-                <i class="notched circle loading icon" title="正在加载线路"></i>
+            </div>
+            @if (activeRoute?.selectedBackend) {
+                <div class="routing-status">当前节点：{{activeRoute.selectedBackend.label}}</div>
+            } @else if (activeRoute && !activeRoute.routed) {
+                <div class="routing-status">当前使用默认线路</div>
             }
-            @if (backendLoadFailed) {
-                <button type="button" class="routing-retry-button" title="重新加载线路" (click)="loadBackends()">
-                    <i class="refresh icon"></i>
-                </button>
+            @if (activeRoute?.selection?.reason === 'preferred-backend-unavailable') {
+                <div class="routing-warning">首选节点当前不可用，已自动选择其他节点</div>
+            } @else if (preferredBackendUnavailable) {
+                <div class="routing-warning">已保存的节点不在当前可用列表中，请选择其他线路</div>
             }
         </div>
-        @if (activeRoute?.selectedBackend) {
-            <div class="routing-status">当前节点：{{activeRoute.selectedBackend.label}}</div>
-        } @else if (activeRoute && !activeRoute.routed) {
-            <div class="routing-status">当前使用默认线路</div>
-        }
-        @if (activeRoute?.selection?.reason === 'preferred-backend-unavailable') {
-            <div class="routing-warning">首选节点当前不可用，已自动选择其他节点</div>
-        } @else if (preferredBackendUnavailable) {
-            <div class="routing-warning">已保存的节点不在当前可用列表中，请选择其他线路</div>
-        }
-    </div>
+    }
 </form>

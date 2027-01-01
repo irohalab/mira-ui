@@ -1,5 +1,6 @@
 <div class="touch-control-wrapper" [@controlState]="controlState">
     <div class="top-section">
+        <video-subtitle-button class="interact-element" [showControls]="showControls"></video-subtitle-button>
         <video-player-config-button class="interact-element"></video-player-config-button>
         <video-fullscreen-button [controlVisibleState]="showControls" class="interact-element"></video-fullscreen-button>
     </div>

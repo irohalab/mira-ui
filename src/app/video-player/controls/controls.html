@@ -16,6 +16,7 @@
       <video-volume-control (motion)="onMotion()"></video-volume-control>
       <video-time-indicator></video-time-indicator>
       <div class="right-aligned-controls">
+        <video-subtitle-button [showControls]="showControls"></video-subtitle-button>
         <video-player-help-button></video-player-help-button>
         <video-player-config-button></video-player-config-button>
         <video-capture-button></video-capture-button>

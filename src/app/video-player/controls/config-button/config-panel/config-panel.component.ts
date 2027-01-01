@@ -5,7 +5,7 @@ import { filter } from 'rxjs/operators';
 import { UIPopoverContent, UIPopoverRef, UIToggle } from '@irohalab/deneb-ui';
 import { AfterViewInit, Component, ElementRef, OnDestroy, Self, ChangeDetectionStrategy } from '@angular/core';
 import { Capture, CorePlayer, FloatPlayer, PlayList } from '../../../core/settings';
-import { VideoSubtitles } from '../../../core/video-subtitles';
+import { VideoSubtitlesDirective } from '../../../core/video-subtitles.directive';
 import { PersistStorage } from '../../../../user-service';
 import { FormsModule } from '@angular/forms';
 import { PlaybackRoutingService } from '../../../routing/playback-routing.service';
@@ -36,7 +36,8 @@ export class VideoConfigPanelComponent extends UIPopoverContent implements After
     activeRoute: ResolvedMediaRoute | null = null;
     loadingBackends = false;
     backendLoadFailed = false;
-    subtitles?: VideoSubtitles;
+    subtitles?: VideoSubtitlesDirective;
+    subtitleMenu = false;
 
     set directDownload(v: boolean) {
         this._directDownload = v;
@@ -186,6 +187,10 @@ export class VideoConfigPanelComponent extends UIPopoverContent implements After
     }
 
     ngAfterViewInit() {
+        // The popover normally lives under body, outside the fullscreen top layer.
+        if (document.fullscreenElement) {
+            document.fullscreenElement.appendChild(this._selfElementRef.nativeElement);
+        }
         this._subscription.add(
             observableFromEvent<MouseEvent>(document.body, 'click').pipe(
                 filter((event: MouseEvent) => {

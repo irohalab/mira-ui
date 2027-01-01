@@ -1,0 +1,45 @@
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.subtitle-picture {
+  // Match the contained video, excluding any letterbox or pillarbox bars.
+  --picture-height: ~"min(100cqh, 100cqw / var(--aspect))";
+  position: relative;
+  width: ~"min(100cqw, 100cqh * var(--aspect))";
+  height: var(--picture-height);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse;
+  white-space: pre-line;
+  font-size: ~"max(12px, var(--picture-height) * 0.05 * var(--font-scale))";
+  line-height: 1.25;
+
+  &::before {
+    content: '';
+    flex: 0 0 var(--bottom-margin);
+  }
+
+  &.controls-visible::before {
+    flex-basis: ~"max(var(--bottom-margin), 3.25rem - (100cqh - var(--picture-height)) / 2)";
+  }
+
+  &.merge-lines {
+    white-space: normal;
+  }
+
+  &.outlined {
+    -webkit-text-stroke: 0.12em var(--outline-color);
+    paint-order: stroke fill;
+  }
+
+  &.backdrop {
+    --subtitle-background: color-mix(in srgb, var(--backdrop-color) var(--backdrop-opacity), transparent);
+  }
+}

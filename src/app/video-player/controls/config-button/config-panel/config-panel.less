@@ -35,8 +35,69 @@
   }
 }
 
-.routing-field {
+.subtitle-menu, .routing-field {
   min-width: min(24rem, 75vw);
+}
+
+.subtitle-menu {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.65rem 0;
+  margin-bottom: 1rem;
+  border: none;
+  border-bottom: 1px solid #333;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  span {
+    margin-left: auto;
+    margin-right: 0.5rem;
+    color: #bbb;
+  }
+}
+
+.subtitle-style {
+  display: grid;
+  gap: 0.65rem;
+
+  > label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+  }
+
+  input {
+    min-width: 0;
+    cursor: pointer;
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+
+  input[type=range] {
+    flex: 1;
+    height: 2rem;
+  }
+
+  input[type=color] {
+    margin-left: auto;
+    background: none;
+    border: 1px solid #888;
+    border-radius: 4px;
+  }
+
+  span {
+    width: 3rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.routing-field {
   margin-top: 1rem !important;
   padding-top: 1rem;
   border-top: 1px solid #333;

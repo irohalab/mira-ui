@@ -1,10 +1,19 @@
 <video #media
+       videoSubtitles #subtitles="videoSubtitles"
+       [subtitleTracks]="videoFile?.subtitleTracks"
        preload="none"
        crossorigin
        playsinline
        [id]="playerId">
     <source [src]="mediaUrl" [type]="mediaType">
 </video>
+@let cues = subtitles.activeCues();
+@if (cues.length) {
+    <video-subtitle-overlay [cues]="cues"
+                            [controlsVisible]="controls.showControls"
+                            [aspectRatio]="media.videoWidth / media.videoHeight || videoFile?.resolutionW / videoFile?.resolutionH || 16 / 9">
+    </video-subtitle-overlay>
+}
 <div class="overlay" #overlay [ngClass]="{show: showLoader}">
     <div class="ui active medium loader"></div>
 </div>

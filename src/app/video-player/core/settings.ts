@@ -5,7 +5,23 @@ export class CorePlayer {
     static prefix = `${PREFIX}:${CorePlayer.className}`;
     static AUTO_PLAY_FROM_LAST_POSITION = `${CorePlayer.prefix}:AutoPlayFromLastPosition`;
     static THEATER_MODE = `${CorePlayer.prefix}:TheaterMode`;
+    static SUBTITLES = `${CorePlayer.prefix}:Subtitles`;
 }
+
+export const DEFAULT_SUBTITLE_STYLE = {
+    fontScale: 100,
+    bottomMargin: 5,
+    color: '#ffffff',
+    opacity: 100,
+    outline: true,
+    outlineColor: '#000000',
+    backdrop: false,
+    backdropColor: '#000000',
+    backdropOpacity: 60,
+    mergeLines: false
+};
+
+export type SubtitleStyle = typeof DEFAULT_SUBTITLE_STYLE;
 
 export class Capture {
     static className = 'Capture';
