@@ -2,7 +2,6 @@ import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@a
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UIDialog, UIDialogRef, UIToast, UIToastComponent, UIToastRef, UIDropdown, UIToggle, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
 import { Subscription } from 'rxjs';
-import { Bangumi, Episode } from '../../../entity';
 import { Item } from '../../../entity/item';
 import { FeedService } from '../feed.service';
 import { DownloadEditorComponent } from './download-editor/download-editor.component';
@@ -39,6 +38,8 @@ export class ResourceScannerEditor implements OnInit, OnDestroy {
 
     @Input()
     resourceGroupId: string;
+
+    availableEpisodeSorts: Set<number>;
 
     scannerForm!: FormGroup;
 
@@ -133,26 +134,24 @@ export class ResourceScannerEditor implements OnInit, OnDestroy {
 
     downloadItemDirectly(index: number, item: Item): void {
         const dialogRef = this.uiDialog.open(DownloadEditorComponent, {stickyDialog: true, backdrop: true});
-        dialogRef.componentInstance.files = item.files
-        dialogRef.componentInstance.eps_mapping = item.eps_no_list.map(entry => {
-            const episode = this.bangumi.episodes.find(eps => {
-                return eps.episodeNo === entry.eps_no;
-            })
+        const available = new Set(this.availableEpisodeSorts);
+        dialogRef.componentInstance.files = item.files.map((file, i) => {
+            const epsNo = item.eps_no_list[i]?.eps_no;
             return {
-                eps_no: entry.eps_no,
-                format: entry.format,
-                selected: episode ? episode.status === Episode.STATUS_NOT_DOWNLOADED : false
+                file,
+                epsNo: epsNo === -1 ? null : epsNo,
+                role: epsNo !== -1 && available.delete(epsNo) ? 'video' : 'skip'
             };
         });
-        dialogRef.componentInstance.downloadUrl = item.magnet_uri;
+        dialogRef.componentInstance.downloadUrl = item.magnet_uri || item.torrent_url;
         dialogRef.componentInstance.bangumiId = this.bangumi.id;
         dialogRef.componentInstance.torrentTitle = item.title;
         dialogRef.componentInstance.resourceGroupId = this.resourceGroupId;
 
         this.subscription.add(dialogRef.afterClosed().subscribe({
-            next: (result: boolean) => {
+            next: (result: {prepared: number, skipped: number}) => {
                 if (result) {
-                    this.toastRef.show('已添加下载');
+                    this.toastRef.show(result.skipped ? `已添加 ${result.prepared} 集，跳过 ${result.skipped} 项` : '已添加下载');
                     this.dialogRef.close(ResourceScannerEditor.DIALOG_RESULT_DOWNLOAD_DIRECTLY);
                 }
             }

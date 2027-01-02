@@ -10,31 +10,59 @@
     <table class="file-list-table ui striped table" [ngClass]="{inverted: isDarkTheme}">
       <thead>
         <tr>
-          <th>File Path</th>
-          <th>Size</th>
-          <th>Episode</th>
-          <th>Select</th>
+          <th>文件路径</th>
+          <th>大小</th>
+          <th>集数</th>
+          <th>绑定视频</th>
+          @if (partialDownload) {
+            <th>附加文件</th>
+          }
         </tr>
       </thead>
       <tbody>
-        @for (file of files; track file; let i = $index) {
+        @for (row of files; track row) {
           <tr>
-            <td>{{file.path}}</td>
-            <td>{{file.size | readableUnit:'byte':2}}</td>
-            <td class="episode-number"><input type="number" [(ngModel)]="eps_mapping[i].eps_no" /></td>
+            <td>{{row.file.path}}</td>
+            <td>{{row.file.size | readableUnit:'byte':2}}</td>
+            <td class="episode-number">
+              <input type="number" step="any" [(ngModel)]="row.epsNo" [disabled]="row.role === 'other'"
+                     [attr.aria-label]="'集数 ' + row.file.path" />
+            </td>
             <td>
               <div class="ui checkbox">
-                <input type="checkbox" [(ngModel)]="eps_mapping[i].selected">
+                <input type="checkbox" [checked]="row.role === 'video'" [attr.aria-label]="'绑定视频 ' + row.file.path"
+                       (change)="row.role = $event.target.checked ? 'video' : 'skip'">
                 <label></label>
               </div>
             </td>
+            @if (partialDownload) {
+              <td>
+                <div class="ui checkbox">
+                  <input type="checkbox" [checked]="row.role === 'other'" [attr.aria-label]="'附加文件 ' + row.file.path"
+                         (change)="row.role = $event.target.checked ? 'other' : 'skip'">
+                  <label></label>
+                </div>
+              </td>
+            }
           </tr>
         }
       </tbody>
     </table>
   </div>
   <div class="footer">
-    <button class="ui button" (click)="cancel()">取消</button>
-    <button class="ui primary button" (click)="download()">下载</button>
+    <div class="selection-mode">
+      <ui-toggle text="仅下载所选文件" [ngModel]="partialDownload" (ngModelChange)="setPartialDownload($event)"></ui-toggle>
+      <small>勾选“绑定视频”并填写集数，为对应剧集创建视频。</small>
+      <small aria-live="polite">
+        @if (partialDownload) {
+          未勾选的文件不会下载。勾选“附加文件”可让所有绑定的剧集共用字幕等文件。
+        } @else {
+          默认下载整个种子。未勾选的文件也会下载，但不会单独创建视频。
+        }
+      </small>
+    </div>
+    <button class="ui small button" (click)="clearSelection()">清空选择</button>
+    <button class="ui button" (click)="cancel()" [disabled]="submitting">取消</button>
+    <button class="ui primary button" (click)="download()" [disabled]="submitting" [class.loading]="submitting">下载</button>
   </div>
 </div>

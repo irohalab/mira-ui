@@ -218,12 +218,14 @@ export class AdminService extends BaseService {
 
     downloadDirectly(bangumiId: string,
                      rgId: string,
-                     urlEpsList: {downloadUrl: string, epsNo: number, filePath: string, fileName: string}[]): Observable<any> {
-        return this.http.post<any>(`${baseUrl}/episode/download-directly`, {
+                     urlEpsList: {downloadUrl: string, epsNo: number, filePath: string, fileName: string}[],
+                     partialDownload = false, otherFiles: string[] = []): Observable<{prepared: number, skipped: number}> {
+        return this.http.post<{prepared: number, skipped: number}>(`${baseUrl}/episode/download-directly`, {
             bangumiId,
             rgId,
-            urlEpsList
-        }).pipe(catchError(this.handleError),);
+            urlEpsList,
+            ...(partialDownload ? {partialDownload, otherFiles} : {})
+        });
     }
 
     syncEpisodes(bangumiId: string): Observable<{

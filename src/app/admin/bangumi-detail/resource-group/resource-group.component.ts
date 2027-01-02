@@ -6,7 +6,7 @@ import { UIDialog, UIToast, UIToastComponent, UIToastRef, DARK_THEME, DarkThemeS
 import { ResourceScannerEditor } from '../resource-scanner-editor/resource-scanner-editor.component';
 import { FeedService } from '../feed.service';
 import { ResourceScanner } from '../../../entity/ResourceScanner';
-import { filter, finalize, map, switchMap, takeWhile } from 'rxjs/operators';
+import { finalize, map, switchMap, takeWhile } from 'rxjs/operators';
 import { nanoid } from 'nanoid';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { VideoProcessManagerService } from '../../video-process-manager/video-process-manager.service';
@@ -54,8 +54,6 @@ export class ResourceGroupComponent implements OnInit, OnDestroy {
         Downloading: VideoFileAdminEntity.STATUS_DOWNLOADING,
         Downloaded: VideoFileAdminEntity.STATUS_DOWNLOADED
     };
-
-    eDefaultRgId = 'DEFAULT_RG_ID';
 
     reconcileHelpPopover = {
         title: 'Reconcile',
@@ -261,28 +259,22 @@ export class ResourceGroupComponent implements OnInit, OnDestroy {
 
     addResourceGroup(): void {
         const rg = new ResourceGroup();
-        rg.id = this.eDefaultRgId;
         rg.displayName = `Resource Group ${this.resourceGroupList.length}`;
         rg.alertThresholdDay = 2;
         rg.bangumi = this.bangumi;
-        this.resourceGroupList.push(rg);
-        this.rgFormDict[rg.id] = this.formBuilder.group({
-            displayName: [rg.displayName, Validators.required],
-            alertThresholdDay: [rg.alertThresholdDay]
-        });
-
         this.subscription.add(
             this.adminService.addResourceGroup(rg)
                 .subscribe({
                     next: (resourceGroup) => {
-                        if (this.bangumi.episodes) {
-                            this.episodeVideoFileStatus[rg.id] = this.bangumi.episodes.map(episode => {
-                                return {
-                                    episode,
-                                    videoFiles: []
-                                } as EpisodeVideoFileStatus;
-                            });
-                        }
+                        resourceGroup.videoFiles = [];
+                        this.resourceGroupList.push(resourceGroup);
+                        this.rgFormDict[resourceGroup.id] = this.formBuilder.group({
+                            displayName: [resourceGroup.displayName, Validators.required],
+                            alertThresholdDay: [resourceGroup.alertThresholdDay]
+                        });
+                        this.episodeVideoFileStatus[resourceGroup.id] = this.bangumi.episodes.map<EpisodeVideoFileStatus>(episode => ({
+                            episode, videoFiles: []
+                        }));
                     },
                     error: (error) => {
                         this.toastRef.show(error.error?.message || 'Unknown error');
@@ -430,18 +422,26 @@ export class ResourceGroupComponent implements OnInit, OnDestroy {
         dialogRef.componentInstance.feedList = this.feedList;
         dialogRef.componentInstance.scanner = scanner;
         dialogRef.componentInstance.resourceGroupId = group.id;
+        dialogRef.componentInstance.availableEpisodeSorts = new Set(this.episodeVideoFileStatus[group.id]
+            .filter(status => !status.episode.deleteMark && !status.videoFiles.length)
+            .map(status => status.episode.sort));
         const index = group.scanner.findIndex(sc => sc.id === scanner.id);
         dialogRef.componentInstance.scannerIndex = index >= 0 ? index : group.scanner.length;
         dialogRef.componentInstance.isEditing = isEditing;
         this.subscription.add(
             dialogRef.afterClosed().pipe(
-                filter((result: any) => !!result),
-                switchMap((result: any) => {
-                    this.scannerLoadingState = true;
-                    if (result.result === ResourceScannerEditor.DIALOG_RESULT_DOWNLOAD_DIRECTLY) {
+                switchMap(result => {
+                    if (!result) {
+                        return EMPTY;
+                    }
+                    if (result === ResourceScannerEditor.DIALOG_RESULT_DOWNLOAD_DIRECTLY) {
+                        this.pauseRefreshRG = false;
+                        this.reloadResourceGroups();
                         this.episodeChanged.emit(this.bangumi.id);
                         return EMPTY;
-                    } else if (result === ResourceScannerEditor.DIALOG_RESULT_DELETE) {
+                    }
+                    this.scannerLoadingState = true;
+                    if (result === ResourceScannerEditor.DIALOG_RESULT_DELETE) {
                         if (index >= 0) {
                             group.scanner.splice(index, 1);
                             return this.adminService.updateResourceGroup(group);
@@ -457,16 +457,16 @@ export class ResourceGroupComponent implements OnInit, OnDestroy {
                         }
                         return this.adminService.updateResourceGroup(group);
                     }
-                }),)
+                }),
+                finalize(() => {
+                    this.pauseRefreshRG = false;
+                    this.scannerLoadingState = false;
+                }))
                 .subscribe({
                     next: () => {
-                        this.pauseRefreshRG = false;
-                        this.scannerLoadingState = false;
                         this.toastRef.show('更新成功');
                     },
                     error: (error) => {
-                        this.pauseRefreshRG = false;
-                        this.scannerLoadingState = false;
                         this.toastRef.show(error.message);
                     }
                 })
