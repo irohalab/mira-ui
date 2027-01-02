@@ -1,4 +1,5 @@
 import { FormBuilder } from '@angular/forms';
+import { EventEmitter } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DARK_THEME, DarkThemeService, UIDialog, UIDialogRef, UIToast } from '@irohalab/deneb-ui';
@@ -11,6 +12,7 @@ import { VideoProcessJob } from '../../../../entity/VideoProcessJob';
 import { VideoProcessJobStatus } from '../../../../entity/VideoProcessJobStatus';
 import { VideoProcessRule } from '../../../../entity/VideoProcessRule';
 import { DownloadManagerService } from '../../../download-manager/download-manager.service';
+import { DownloadJobDetailComponent } from '../../../download-manager/download-job-detail/download-job-detail.component';
 import { VideoProcessManagerService } from '../../../video-process-manager/video-process-manager.service';
 import { AdminService } from '../../../admin.service';
 import { VideoProcessRuleService } from '../../video-processs-rule/video-process-rule.service';
@@ -280,6 +282,29 @@ describe('VideoFileDetailPanelComponent', () => {
 
         expect(component.downloadJob).toBe(downloadJob);
         expect(component.videoProcessJob).toBe(processJob);
+    });
+
+    it('passes the currently selected video to the download job after switching files', () => {
+        const second = {...videoFile, id: 'video-2'};
+        const job = Object.assign(new DownloadJob(), {
+            status: DownloadJobStatus.Complete,
+            fileMapping: [videoFile, second].map(file => ({videoId: file.id, filePath: file.filePath}))
+        });
+        const detail = jasmine.createSpyObj<DownloadJobDetailComponent>('detail', [], {
+            navigationRequested: new EventEmitter<string[]>()
+        });
+        const ref = jasmine.createSpyObj<UIDialogRef<DownloadJobDetailComponent>>('dialog', ['afterClosed'], {componentInstance: detail});
+        ref.afterClosed.and.returnValue(of(null));
+        dialog.open.and.returnValue(ref);
+        adminService.getEpisodeVideoFiles.and.returnValue(of([videoFile, second]));
+        downloadManagerService.list_jobs.and.returnValue(of([job]));
+        component.videoFileId = videoFile.id;
+        component.ngOnInit();
+        component.selectVideoFile(second);
+        component.openDownloadJobDetail();
+
+        expect(detail.job).toBe(job);
+        expect(detail.defaultVideoId).toBe(second.id);
     });
 
     it('deletes the one attached rule after deleting its VideoFile', () => {

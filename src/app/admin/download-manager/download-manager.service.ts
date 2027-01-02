@@ -1,8 +1,8 @@
 import { BaseService } from '../../../helpers/base.service';
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DownloadJobStatus } from '../../entity/DownloadJobStatus';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { DownloadJob } from '../../entity/DownloadJob';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { FileMapping } from '../../entity/FileMapping';
@@ -13,6 +13,8 @@ import { environment } from '../../../environments/environment';
 import { FinishMessageResendState } from '../../entity/FinishMessageResendState';
 import { BangumiAdminEntity } from '../../entity/admin/BangumiAdminEntity';
 import { reportError } from '../../../helpers/error-reporting';
+import { ClientError } from '../../../helpers/error/ClientError';
+import { extractErrorMessage } from '../../../helpers/http-error-helper';
 
 type ReqData = {
     method: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -37,7 +39,12 @@ export class DownloadManagerService extends BaseService {
     private sendRequest<T>(reqData: ReqData): Observable<T> {
         return this._httpClient.post<T>(`${baseUrl}/proxy`, reqData)
             .pipe(
-                catchError(this.handleError)
+                catchError(error => {
+                    if (error instanceof HttpErrorResponse && error.status === 400) {
+                        return throwError(() => new ClientError(extractErrorMessage(error), error.status));
+                    }
+                    return this.handleError(error);
+                })
             );
     }
 
@@ -112,11 +119,14 @@ export class DownloadManagerService extends BaseService {
                 catchError(this.handleError));
     }
 
-    public resendJobCompleteMessage(jobId: string): Observable<FinishMessageResendState> {
+    public resendJobCompleteMessage(jobId: string, videoIds?: string[]): Observable<FinishMessageResendState> {
         const reqData: ReqData = {
             method: 'PUT',
             url: `/download/job/${jobId}/resend-finish-message`
         };
+        if (videoIds !== undefined) {
+            reqData.body = {videoIds};
+        }
         return this.sendRequest<{data: FinishMessageResendState, message: string, status: number}>(reqData)
             .pipe(
                 map(res => {
@@ -124,8 +134,7 @@ export class DownloadManagerService extends BaseService {
                         throw new Error(res.message || 'Unable to start message resend');
                     }
                     return res.data;
-                }),
-                catchError(this.handleError)
+                })
             );
     }
 

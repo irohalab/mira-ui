@@ -3,11 +3,12 @@ import { DARK_THEME, DarkThemeService, UIDialogRef, UIToast, UIToastComponent, U
 import { DownloadJob } from '../../../entity/DownloadJob';
 import { concat, Observable, of, Subscription, timer } from 'rxjs';
 import { DownloadManagerService } from '../download-manager.service';
-import { catchError, filter, finalize, map, switchMap, takeWhile } from 'rxjs/operators';
+import { catchError, filter, finalize, map, startWith, switchMap, takeWhile } from 'rxjs/operators';
 import { DownloadJobStatus } from '../../../entity/DownloadJobStatus';
+import { FileMapping } from '../../../entity/FileMapping';
 import { TorrentFile } from '../../../entity/TorrentFile';
 import { Router } from '@angular/router';
-import { DatePipe, NgClass, PercentPipe } from '@angular/common';
+import { AsyncPipe, DatePipe, NgClass, PercentPipe } from '@angular/common';
 import { ReadableUnit } from '../../../pipes/readable-unit';
 import { FinishMessageResendState } from '../../../entity/FinishMessageResendState';
 
@@ -24,7 +25,7 @@ interface FinishMessageResendUpdate {
     templateUrl: './download-job-detail.html',
     styleUrls: ['./download-job-detail.less'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, PercentPipe, DatePipe, ReadableUnit]
+    imports: [AsyncPipe, NgClass, PercentPipe, DatePipe, ReadableUnit]
 })
 export class DownloadJobDetailComponent implements OnInit, OnDestroy {
     private _subscription = new Subscription();
@@ -35,6 +36,9 @@ export class DownloadJobDetailComponent implements OnInit, OnDestroy {
     @Input()
     job: DownloadJob;
 
+    @Input()
+    defaultVideoId?: string;
+
     @Output()
     navigationRequested = new EventEmitter<any[]>();
 
@@ -42,6 +46,8 @@ export class DownloadJobDetailComponent implements OnInit, OnDestroy {
     activeTab: JobDetailTab = 'details';
     isResendingCompleteMessage: boolean = false;
     finishMessageResend?: FinishMessageResendState;
+    resendMapping$?: Observable<FileMapping[]>;
+    selectedVideoIds = new Set<string>();
 
     @HostBinding('class.dark-theme')
     isDarkTheme: boolean;
@@ -71,12 +77,53 @@ export class DownloadJobDetailComponent implements OnInit, OnDestroy {
     }
 
     resendCompleteMessage(): void {
-        if (this.isResendingCompleteMessage) {
+        if (this.isResendingCompleteMessage || this.resendMapping$) {
             return;
         }
+        const mapping = this.job.fileMapping;
+        if (this.defaultVideoId !== undefined) {
+            const linked = mapping?.length
+                ? mapping.some(entry => entry.videoId === this.defaultVideoId)
+                : this.job.videoId === this.defaultVideoId;
+            if (!linked) {
+                this._toastRef.show('This video is no longer linked to the download job. Reopen the job.');
+                return;
+            }
+        }
+        if (!mapping?.length) {
+            this.monitorFinishMessageResend(this._downloadManagerService.resendJobCompleteMessage(this.job.id));
+            return;
+        }
+        this.selectedVideoIds = new Set(this.defaultVideoId === undefined
+            ? mapping.map(entry => entry.videoId) : [this.defaultVideoId]);
+        this.resendMapping$ = this._downloadManagerService.enhance_file_mapping(mapping).pipe(
+            startWith(mapping),
+            catchError(error => {
+                this._toastRef.show(`Unable to load episode details: ${this.getErrorMessage(error)}`);
+                return of(mapping);
+            })
+        );
+    }
 
+    selectAllVideos(mapping: FileMapping[], checked: boolean): void {
+        this.selectedVideoIds = new Set(checked ? mapping.map(entry => entry.videoId) : []);
+    }
+
+    selectVideo(videoId: string, checked: boolean): void {
+        if (checked) {
+            this.selectedVideoIds.add(videoId);
+        } else {
+            this.selectedVideoIds.delete(videoId);
+        }
+    }
+
+    confirmResend(): void {
+        if (!this.resendMapping$ || !this.selectedVideoIds.size || this.isResendingCompleteMessage) {
+            return;
+        }
+        this.resendMapping$ = undefined;
         this.monitorFinishMessageResend(
-            this._downloadManagerService.resendJobCompleteMessage(this.job.id)
+            this._downloadManagerService.resendJobCompleteMessage(this.job.id, [...this.selectedVideoIds])
         );
     }
 

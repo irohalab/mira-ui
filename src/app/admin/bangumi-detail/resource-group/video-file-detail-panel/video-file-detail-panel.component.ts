@@ -524,7 +524,7 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
     }
 
     openDownloadJobDetail(): void {
-        if (!this.downloadJob) {
+        if (!this.downloadJob || !this.videoFile?.id) {
             return;
         }
         const detailRef = this.dialog.open(DownloadJobDetailComponent, {
@@ -532,6 +532,7 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
             backdrop: false
         });
         detailRef.componentInstance.job = this.downloadJob;
+        detailRef.componentInstance.defaultVideoId = this.videoFile.id;
         const navigationSubscription = detailRef.componentInstance.navigationRequested
             .subscribe(commands => {
                 detailRef.close(null);

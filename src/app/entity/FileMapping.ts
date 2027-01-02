@@ -19,5 +19,6 @@ import { Episode } from './episode';
 export class FileMapping {
     filePath: string;
     videoId: string;
+    episodeNo?: string;
     episode?: Episode;
 }

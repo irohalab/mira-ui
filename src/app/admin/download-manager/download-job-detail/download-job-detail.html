@@ -15,17 +15,49 @@
     }
   </div>
   @if (job.status === mJobStatus.Complete) {
-    <div class="job-actions" role="toolbar" aria-label="Job actions">
-      <button
-        class="ui small basic labeled icon button"
-        type="button"
-        [ngClass]="{inverted: isDarkTheme}"
-        [disabled]="isResendingCompleteMessage"
-        (click)="resendCompleteMessage()">
-        <i class="redo icon" aria-hidden="true"></i>
-        {{isResendingCompleteMessage ? 'Resending...' : 'Resend Complete Message'}}
-      </button>
-    </div>
+    @if (resendMapping$ | async; as mapping) {
+      <section class="ui segment resend-selection" [class.inverted]="isDarkTheme" aria-label="Select videos to reprocess">
+        <h4>Select videos to reprocess</h4>
+        <div class="ui checkbox">
+          <input type="checkbox" id="resend-all" [checked]="selectedVideoIds.size === mapping.length"
+                 [indeterminate]="selectedVideoIds.size > 0 && selectedVideoIds.size < mapping.length"
+                 (change)="selectAllVideos(mapping, $event.target.checked)">
+          <label for="resend-all">Select all ({{selectedVideoIds.size}} of {{mapping.length}} selected)</label>
+        </div>
+        <div class="ui relaxed divided list resend-files" [class.inverted]="isDarkTheme">
+          @for (entry of mapping; track entry.videoId) {
+            <div class="item">
+              <div class="ui checkbox">
+                <input type="checkbox" [id]="'resend-' + entry.videoId" [checked]="selectedVideoIds.has(entry.videoId)"
+                       (change)="selectVideo(entry.videoId, $event.target.checked)">
+                <label [for]="'resend-' + entry.videoId">
+                  <strong>Episode {{entry.episodeNo ?? entry.episode?.sort ?? entry.episode?.episodeNo ?? '?'}}</strong>
+                  {{entry.episode?.nameCn || entry.episode?.name}}
+                  <br>Video ID: <code>{{entry.videoId}}</code>
+                </label>
+              </div>
+            </div>
+          }
+        </div>
+        <div class="job-actions">
+          <button class="ui small button" type="button" (click)="resendMapping$ = undefined">Cancel</button>
+          <button class="ui small primary button" type="button" [disabled]="!selectedVideoIds.size"
+                  (click)="confirmResend()">Resend selected ({{selectedVideoIds.size}})</button>
+        </div>
+      </section>
+    } @else {
+      <div class="job-actions" role="toolbar" aria-label="Job actions">
+        <button
+          class="ui small basic labeled icon button"
+          type="button"
+          [ngClass]="{inverted: isDarkTheme}"
+          [disabled]="isResendingCompleteMessage"
+          (click)="resendCompleteMessage()">
+          <i class="redo icon" aria-hidden="true"></i>
+          {{isResendingCompleteMessage ? 'Resending...' : 'Resend Complete Message'}}
+        </button>
+      </div>
+    }
   }
   @if (finishMessageResend) {
     <section class="resend-status" aria-live="polite">
