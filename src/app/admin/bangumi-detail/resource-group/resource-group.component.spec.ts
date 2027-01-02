@@ -11,6 +11,7 @@ import { VideoProcessManagerService } from '../../video-process-manager/video-pr
 import { AdminService } from '../../admin.service';
 import { FeedService } from '../feed.service';
 import { ResourceGroupComponent } from './resource-group.component';
+import { ResourceScannerEditor } from '../resource-scanner-editor/resource-scanner-editor.component';
 
 describe('ResourceGroupComponent', () => {
   let component: ResourceGroupComponent;
@@ -46,7 +47,8 @@ describe('ResourceGroupComponent', () => {
       }]
     };
 
-    adminService = jasmine.createSpyObj<AdminService>('AdminService', ['getEpisodeVideoFiles', 'listResourceGroups']);
+    adminService = jasmine.createSpyObj<AdminService>('AdminService',
+      ['getEpisodeVideoFiles', 'listResourceGroups', 'addResourceGroup', 'updateResourceGroup']);
     adminService.getEpisodeVideoFiles.and.returnValue(of([videoFile]));
     dialog = jasmine.createSpyObj<UIDialog>('UIDialog', ['open']);
     dialogComponentInstance = {};
@@ -72,6 +74,28 @@ describe('ResourceGroupComponent', () => {
   });
 
   afterEach(() => component.ngOnDestroy());
+
+  it('offers completed episodes in a new group and refreshes a direct download without saving the scanner', () => {
+    const episode = Object.assign(new EpisodeAdminEntity(), {
+      id: 'episode-1', sort: 0.5, status: EpisodeAdminEntity.STATUS_DOWNLOADED
+    });
+    component.bangumi.episodes = [episode];
+    component.feedList = ['feed'];
+    const created = Object.assign(new ResourceGroup(), {id: 'new-group'});
+    adminService.addResourceGroup.and.returnValue(of(created));
+    adminService.listResourceGroups.and.returnValue(of([created]));
+    dialogClosedResult = ResourceScannerEditor.DIALOG_RESULT_DOWNLOAD_DIRECTLY;
+    component.addResourceGroup();
+    component.addScanner(component.resourceGroupList[0]);
+
+    expect(dialogComponentInstance.resourceGroupId).toBe('new-group');
+    expect(dialogComponentInstance.availableEpisodeSorts).toEqual(new Set([0.5]));
+    expect(adminService.listResourceGroups).toHaveBeenCalledWith('bangumi-1', true);
+    expect(adminService.updateResourceGroup).not.toHaveBeenCalled();
+    expect(created.scanner).toEqual([]);
+    expect(component.pauseRefreshRG).toBeFalse();
+    expect(component.scannerLoadingState).toBeFalse();
+  });
 
   it('opens the single-file panel with the current linked jobs', () => {
     component.viewEpisode(resourceGroup, episodeStatus);

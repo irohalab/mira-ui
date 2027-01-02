@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { MediaFile } from '../../../../entity/MediaFile';
-import { UIDialogRef, UIToast, UIToastComponent, UIToastRef, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
-import { Subscription } from 'rxjs';
+import { UIDialogRef, UIToast, UIToastComponent, UIToastRef, UIToggle, DARK_THEME, DarkThemeService } from '@irohalab/deneb-ui';
+import { finalize, Subscription } from 'rxjs';
 import { AdminService } from '../../../admin.service';
 import { copyElementValueToClipboard } from '../../../../../helpers/clipboard';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +13,7 @@ import { NgClass } from '@angular/common';
     templateUrl: './download-editor.html',
     styleUrls: ['./download-editor.less'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReadableUnit, NgClass]
+    imports: [FormsModule, ReadableUnit, NgClass, UIToggle]
 })
 export class DownloadEditorComponent implements OnInit, OnDestroy {
     private subscription = new Subscription();
@@ -24,9 +24,9 @@ export class DownloadEditorComponent implements OnInit, OnDestroy {
     torrentTitle: string;
     downloadUrl: string;
 
-    files: MediaFile[];
-
-    eps_mapping: {eps_no: number, format: string, selected: boolean}[];
+    files: {file: MediaFile, epsNo: number | null, role: 'video' | 'other' | 'skip'}[] = [];
+    partialDownload = false;
+    submitting = false;
 
     bangumiId: string;
 
@@ -51,30 +51,42 @@ export class DownloadEditorComponent implements OnInit, OnDestroy {
         copyElementValueToClipboard(downloadUrlInput)
         this.toastRef.show('已经复制到剪贴板');
     }
-    download(): void {
-        const result = [];
-        for (let i = 0; i < this.eps_mapping.length; i++) {
-            let mapping = this.eps_mapping[i];
-            if (mapping.selected) {
-                result.push({
-                    downloadUrl: this.downloadUrl,
-                    epsNo: mapping.eps_no,
-                    filePath: this.files[i].path,
-                    fileName: this.files[i].name
-                });
+    setPartialDownload(enabled: boolean): void {
+        this.partialDownload = enabled;
+        if (!enabled) {
+            for (const row of this.files) {
+                if (row.role === 'other') row.role = 'skip';
             }
         }
+    }
+
+    clearSelection(): void {
+        for (const row of this.files) row.role = 'skip';
+    }
+
+    download(): void {
+        if (this.submitting) return;
+        const videos = this.files.filter(row => row.role === 'video');
+        if (!videos.length || videos.some(row => !Number.isFinite(row.epsNo))) {
+            this.toastRef.show('请至少选择一个视频，并填写对应集数');
+            return;
+        }
+        if (new Set(videos.map(row => row.epsNo)).size !== videos.length) {
+            this.toastRef.show('每集只能选择一个视频');
+            return;
+        }
+        const bindings = videos.map(({file, epsNo}) => ({
+            downloadUrl: this.downloadUrl, epsNo, filePath: file.path, fileName: file.name
+        }));
+        const otherFiles = this.files.filter(row => row.role === 'other').map(row => row.file.path);
+        this.submitting = true;
         this.subscription.add(
-            this.adminService.downloadDirectly(
-                this.bangumiId,
-                this.resourceGroupId,
-                result)
+            this.adminService.downloadDirectly(this.bangumiId, this.resourceGroupId, bindings, this.partialDownload, otherFiles)
+                .pipe(finalize(() => this.submitting = false))
                 .subscribe({
-                    next: () => {
-                        this.dialogRef.close(true);
-                    },
+                    next: result => this.dialogRef.close(result),
                     error: (error) => {
-                        this.toastRef.show(error?.message);
+                        this.toastRef.show(error?.error?.message || error.message);
                     }
                 })
         );
