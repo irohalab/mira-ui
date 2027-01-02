@@ -82,6 +82,17 @@ describe('VideoProcessJobDetailComponent', () => {
         component.ngOnDestroy();
     });
 
+    it('does not open a planner log for a fixed retranslation graph', () => {
+        job.jobMessage.useAgent = true;
+        job.jobMessage.operation = 'retranslate';
+        const component = createComponent({params: of({id: job.id})} as unknown as ActivatedRoute);
+        component.ngOnInit();
+        component.startStreamingAgentLog();
+        expect(component.hasPlanner).toBeFalse();
+        expect(managerService.streamingAgentLog).not.toHaveBeenCalled();
+        component.ngOnDestroy();
+    });
+
     it('streams AI Agent events in real time over WebSocket and surfaces abort diagnostics in errorInfo', () => {
         const stream$ = new Subject<AgentLogStreamEvent>();
         job.status = VideoProcessJobStatus.Running;

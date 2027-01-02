@@ -6,7 +6,9 @@
     <div class="start-time">{{job.startTime}}</div>
     <div class="finished-time">{{job.finishedTime}}</div>
   </div>
-  @if (job.jobMessage.jobType === eJobType.META_JOB) {
+  @if (job.jobMessage.operation === 'retranslate') {
+    <div class="ui top left attached mini teal label">Retranslation</div>
+  } @else if (job.jobMessage.jobType === eJobType.META_JOB) {
     <div class="ui top left attached mini grey label">META</div>
   } @else if (job.jobMessage.useAgent) {
     <div class="ui top left attached mini teal label">AI AGENT</div>

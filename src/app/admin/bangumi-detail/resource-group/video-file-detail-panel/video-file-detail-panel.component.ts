@@ -13,7 +13,7 @@ import {
     UIToggle
 } from '@irohalab/deneb-ui';
 import { forkJoin, of, Subscription, timer } from 'rxjs';
-import { catchError, finalize, map, switchMap, takeWhile } from 'rxjs/operators';
+import { catchError, defaultIfEmpty, exhaustMap, filter, finalize, map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { ConfirmDialogDirective } from '../../../../confirm-dialog/confirm-dialog.directive';
 import { DownloadJob } from '../../../../entity/DownloadJob';
 import { DownloadJobStatus } from '../../../../entity/DownloadJobStatus';
@@ -477,6 +477,50 @@ export class VideoFileDetailPanelComponent implements OnInit, OnDestroy {
                     error: error => this.toastRef.show(`Unable to start processing: ${error.message || error}`)
                 })
         );
+    }
+
+    retranslateSubtitles(language: string): void {
+        const file = this.videoFile;
+        if (!file?.id || file.status !== VideoFileAdminEntity.STATUS_DOWNLOADED ||
+            !file.retranslatableLanguages?.includes(language) || this.handlingConvert) {
+            return;
+        }
+        this.handlingConvert = true;
+        this.subscription.add(this.videoProcessRuleService.retranslateSubtitles(file.id, language)
+            .pipe(finalize(() => { this.handlingConvert = false; }))
+            .subscribe({
+                next: ({requestId}) => {
+                    this.toastRef.show('Retranslation requested.');
+                    this.linkRetranslation(file.id, requestId);
+                },
+                error: error => this.toastRef.show(`Unable to request retranslation: ${error.message || error}`)
+            }));
+    }
+
+    private linkRetranslation(videoId: string, requestId: string): void {
+        this.linkedJobsSubscription?.unsubscribe();
+        // The scheduler creates the job asynchronously after the request is accepted.
+        this.linkedJobsSubscription = timer(0, LINKED_JOB_REFRESH_INTERVAL).pipe(
+            take(12),
+            exhaustMap(() => this.videoProcessManagerService.listJobs('all', this.episode.bangumi.id)),
+            map(jobs => jobs.find(job => job.jobMessage?.videoId === videoId && job.jobMessage.requestId === requestId)),
+            filter(job => !!job),
+            take(1),
+            defaultIfEmpty(undefined)
+        ).subscribe({
+            next: job => {
+                if (!job) {
+                    this.toastRef.show('Retranslation job not found yet. Check Video Process Manager.');
+                    return;
+                }
+                this.videoProcessJob = job;
+                if (job.jobMessage.retranslationError) {
+                    this.toastRef.show(job.jobMessage.retranslationError);
+                }
+                this.startLinkedJobPolling();
+            },
+            error: error => this.toastRef.show(`Unable to refresh retranslation job: ${error.message || error}`)
+        });
     }
 
     openDownloadJobDetail(): void {

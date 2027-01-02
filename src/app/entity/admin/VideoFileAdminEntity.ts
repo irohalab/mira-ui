@@ -1,5 +1,11 @@
 import { AdminEntityReference } from './AdminEntityReference';
 
+export interface SubtitleStorageEntry {
+    url: string;
+    origin: 'ai' | 'source';
+    language?: string;
+}
+
 export class VideoFileAdminEntity {
     id!: string;
     bangumi!: AdminEntityReference;
@@ -10,6 +16,7 @@ export class VideoFileAdminEntity {
     torrentId?: string;
     downloadUrl?: string;
     status!: number;
+    retranslatableLanguages?: string[];
     resolutionW?: number;
     resolutionH?: number;
     duration?: number;
@@ -20,6 +27,7 @@ export class VideoFileAdminEntity {
     kfFrameHeight?: number;
     kfImagePathList?: string[];
     blobStorageUrlV0?: string;
+    subtitleStorage?: SubtitleStorageEntry[];
 
     static STATUS_DOWNLOAD_PENDING = 1;
     static STATUS_DOWNLOADING = 2;

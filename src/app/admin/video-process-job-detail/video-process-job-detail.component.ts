@@ -129,7 +129,7 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
                         this.agentLog = null;
                         this.getEpisode();
                         this.getVertices();
-                        if (this.job?.jobMessage?.useAgent) {
+                        if (this.hasPlanner) {
                             this.startStreamingAgentLog();
                         } else {
                             this._agentLogSubscription?.unsubscribe();
@@ -284,8 +284,12 @@ export class VideoProcessJobDetailComponent implements OnInit, OnDestroy, AfterV
         );
     }
 
+    get hasPlanner(): boolean {
+        return !!this.job?.jobMessage?.useAgent && this.job.jobMessage.operation !== 'retranslate';
+    }
+
     startStreamingAgentLog(): void {
-        if (!this.job?.id || !this.job.jobMessage?.useAgent) {
+        if (!this.job?.id || !this.hasPlanner) {
             return;
         }
         this._agentLogSubscription?.unsubscribe();

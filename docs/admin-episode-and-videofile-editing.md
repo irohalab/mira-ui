@@ -82,6 +82,10 @@ without error (clicking an individual file badge in the resource-group view
 pre-selects that file). To add a file, select a resource group and select
 **Add VideoFile**.
 
+The **Details** tab shows read-only S3 URLs for translated subtitles and
+archived originals when available. These storage URLs are only returned by the
+admin API; the public playback API still uses separate playable track URLs.
+
 For SuperAdmin, the enhanced editor also provides **Ownership**:
 
 1. Enable **Edit ownership**.
