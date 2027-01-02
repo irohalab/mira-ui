@@ -36,8 +36,9 @@
         </div>
       }
       <div class="ui container episode-info-container">
+        @let bangumiTitle = episode.bangumi.nameCn || episode.bangumi.name;
         <h3 class="episode-title">
-          <span class="bangumi-name">{{episode.bangumi.nameCn}}</span>
+          <span class="bangumi-name">{{bangumiTitle}}</span>
           <span class="episode-no">{{episode.episodeNo}}</span>
           @if (!!episode.nameCn || !!episode.name) {
             <span class="episode-name">{{episode.nameCn || episode.name}}</span>
@@ -59,7 +60,7 @@
           <div class="bangumi-basic-info">
             <h2 class="bangumi-title name-cn">
               <a [routerLink]="['/bangumi', episode.bangumi.id]">
-                {{episode.bangumi.nameCn}}
+                {{bangumiTitle}}
               </a>
               <a class="external-link" [href]="'https://box.moe/item/' + episode.bangumi.itemId" target="_blank"
                  title="在box.moe页面查看">
@@ -70,7 +71,9 @@
                 <i class="bgm-emo-47 bgm-link-icon"></i>
               </a>
             </h2>
-            <h4 class="bangumi-title name">{{episode.bangumi.name}}</h4>
+            @if (episode.bangumi.name && episode.bangumi.name !== bangumiTitle) {
+              <h4 class="bangumi-title name">{{episode.bangumi.name}}</h4>
+            }
             <favorite-chooser [bangumi]="episode.bangumi"></favorite-chooser>
             <div class="summary">
               {{episode.bangumi.summary}}

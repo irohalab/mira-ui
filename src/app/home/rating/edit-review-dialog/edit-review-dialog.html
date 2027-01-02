@@ -13,8 +13,8 @@
                                 originalWidth: bangumi.coverImage.width,
                                 originalHeight: bangumi.coverImage.height}"
     [background]="bangumi.coverImage.dominantColor"></ui-responsive-image>
-    @if (bangumi.nameCn) {
-      <div class="bangumi-name-cn">{{bangumi.nameCn}}</div>
+    @if (bangumi.nameCn || bangumi.name; as title) {
+      <div class="bangumi-name-cn">{{title}}</div>
     }
   </div>
   <form class="ui form" [formGroup]="reviewForm" (submit)="onSubmit($event)" [ngClass]="{inverted: isDarkTheme}">
