@@ -337,6 +337,25 @@
                 </div>
               </section>
 
+              @if (videoFile?.subtitleStorage?.length) {
+                <section class="form-section">
+                  <div class="section-heading"><h3>Subtitle storage</h3></div>
+                  <dl class="identity-grid">
+                    @for (subtitle of videoFile.subtitleStorage; track subtitle) {
+                      <div>
+                        <dt>
+                          {{subtitle.origin === 'source' ? 'Archived original subtitle S3 URL' : 'Translated subtitle S3 URL'}}
+                          @if (subtitle.language) {
+                            ({{subtitle.language}})
+                          }
+                        </dt>
+                        <dd>{{subtitle.url}}</dd>
+                      </div>
+                    }
+                  </dl>
+                </section>
+              }
+
               <section class="form-section diagnostics-section">
                 <button
                   class="diagnostics-toggle"

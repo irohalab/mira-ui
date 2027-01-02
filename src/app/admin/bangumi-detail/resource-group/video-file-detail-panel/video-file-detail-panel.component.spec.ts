@@ -1,5 +1,5 @@
 import { FormBuilder } from '@angular/forms';
-import { fakeAsync, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DARK_THEME, DarkThemeService, UIDialog, UIDialogRef, UIToast } from '@irohalab/deneb-ui';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
@@ -127,6 +127,39 @@ describe('VideoFileDetailPanelComponent', () => {
     });
 
     afterEach(() => component.ngOnDestroy());
+
+    it('shows translated and archived subtitle S3 URLs as read-only details for an Admin', () => {
+        user.next(new User('test-user', 'Test', User.ADMIN_ROLE, '', false));
+        videoFile.subtitleStorage = [
+            {origin: 'ai', language: 'zh-Hans', url: 's3://subtitles/translated.vtt'},
+            {origin: 'source', language: 'en', url: 's3://archives/original.srt'}
+        ];
+        TestBed.configureTestingModule({
+            imports: [VideoFileDetailPanelComponent],
+            providers: [
+                {provide: UIDialogRef, useValue: dialogRef},
+                {provide: AdminService, useValue: adminService},
+                {provide: UIDialog, useValue: dialog},
+                {provide: VideoProcessRuleService, useValue: ruleService},
+                {provide: DownloadManagerService, useValue: downloadManagerService},
+                {provide: VideoProcessManagerService, useValue: videoProcessManagerService},
+                {provide: DarkThemeService, useValue: {themeChange: of(DARK_THEME)}},
+                {provide: Router, useValue: router},
+                {provide: UIToast, useValue: {makeText: () => ({show: toastShow})}},
+                {provide: UserService, useValue: {userInfo: user.asObservable()}}
+            ]
+        });
+        const fixture = TestBed.createComponent(VideoFileDetailPanelComponent);
+        fixture.componentRef.setInput('episode', episode);
+        fixture.componentRef.setInput('resourceGroup', resourceGroup);
+        fixture.detectChanges();
+
+        const host: HTMLElement = fixture.nativeElement;
+        const details = Array.from(host.querySelectorAll('dt'), term =>
+            [term.innerText.trim(), term.nextElementSibling?.textContent.trim()]);
+        expect(details).toContain(['Translated subtitle S3 URL (zh-Hans)', 's3://subtitles/translated.vtt']);
+        expect(details).toContain(['Archived original subtitle S3 URL (en)', 's3://archives/original.srt']);
+    });
 
     it('locks system-managed controls while keeping presentation fields editable', () => {
         component.ngOnInit();
