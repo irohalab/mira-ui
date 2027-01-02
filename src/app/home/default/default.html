@@ -132,7 +132,7 @@
 <!--                   }">{{FAVORITE_LABEL[bangumi.favorite_status]}}-->
 <!--            </div>-->
             <a class="content" [routerLink]="['/bangumi', bangumi.id]">
-                <span>{{bangumi.nameCn}}</span>
+                <span>{{bangumi.nameCn || bangumi.name}}</span>
             </a>
         </div>
 }

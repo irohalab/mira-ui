@@ -7,6 +7,7 @@ import { DefaultComponent } from './default.component';
 import { HomeService } from '../home.service';
 import { AlmanacService } from '../../almanac/almanac.service';
 import { PersistStorage, UserService } from '../../user-service';
+import { Bangumi } from '../../entity/bangumi';
 import { User } from '../../entity/user';
 import { AlmanacHomeResponse } from '../../entity/almanac';
 import { MultiFormatGenerateSrcService } from '../../MultiFormatGenerateSrcService';
@@ -97,6 +98,20 @@ describe('DefaultComponent (Almanac home showcase)', () => {
         fixture = TestBed.createComponent(DefaultComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+    });
+
+    it('uses the original on-air title when the Chinese name is missing or empty', () => {
+        const {coverImage} = sampleHome.bangumiRecommends[0].bangumi;
+        component.onAirBangumi = [
+            Object.assign(new Bangumi(), {id: 'missing', name: 'First', coverImage}),
+            Object.assign(new Bangumi(), {id: 'empty', name: 'Second', nameCn: '', coverImage}),
+            Object.assign(new Bangumi(), {id: 'translated', name: 'Third', nameCn: '第三部', coverImage}),
+        ];
+        fixture.detectChanges();
+
+        const el: HTMLElement = fixture.nativeElement;
+        const titles = el.querySelectorAll('.bangumi-card .content');
+        expect(Array.from(titles, title => title.textContent.trim())).toEqual(['First', 'Second', '第三部']);
     });
 
     it('hides dismiss buttons for anonymous users and renders banners with internal links', () => {
